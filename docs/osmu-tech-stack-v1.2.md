@@ -4,7 +4,10 @@ Liv-ay Studio가 단순한 웹 에디터 수준을 넘어 **'OSMU 트랜스미�
 
 기존의 React/TypeScript(프론트엔드)와 Rust/Python(백엔드) 아키텍처 위에 플러그인 형태로 얹어지는 구체적인 라이브러리와 AI 모델 셋업 안이다.
 
-관련 문서: [export-targets.md](./export-targets.md)
+관련 문서:
+
+- [export-targets.md](./export-targets.md) — 익스포트 타겟 정의 및 개발 우선순위
+- [osmu-multi-exporter-spec-v1.2.md](./osmu-multi-exporter-spec-v1.2.md) — 멀티 익스포터 기능 사양서
 
 ---
 

@@ -54,7 +54,7 @@
 ### 2.3 신규 개발 범위
 
 1. **Studio Web Frontend** — React 19 + TypeScript 신규 웹앱 (기존 Flutter 앱과 별개)
-2. **Studio API 모듈** — 기존 FastAPI에 `/api/v1/studio/*` 라우트 추가
+2. **Studio API** — 기존 FastAPI 코드베이스를 재사용하는 `/api/v1/studio/*` 서비스. 단, 기존 앱 API와 **별도 Cloud Run 배포 단위**로 운영 (D15, [분산 체제 검토서](./server-decomposition-plan-v1.0.md))
 3. **Export Worker 계층** — 미디어 처리 전용 비동기 워커 (신규 컨테이너, 기존 Cloud Run과 분리)
 4. **Unity SDK** — 별도 Git 저장소로 배포하는 C# 패키지
 
@@ -232,10 +232,11 @@ World ──── Character ──── Story
         │ HTTPS (Bearer Firebase ID Token — 기존 인증 체계)
         ▼
 +------------------------------------------------------------------+
-|            FASTAPI BACKEND (기존 Cloud Run, 확장)                 |
-|  - 기존: auth / content / game / image / audio / media routes    |
-|  - 신규: /api/v1/studio/* (프로젝트 CRUD, 익스포트 잡 접수)       |
-|  - 재화: credit_engine 재사용 (익스포트 과금)                     |
+|         FASTAPI BACKEND (동일 코드베이스, 배포 분리 — D15)        |
+|  ① livay-app-api (기존): auth/content/game/multi/credit/shop     |
+|  ② livay-studio-api (신규): /api/v1/studio/* CRUD, 잡 접수       |
+|  ③ livay-media-api (분리): image/video/tts/bgm 생성 게이트웨이   |
+|  - 재화: credit_engine 공유 라이브러리 (Firestore 트랜잭션)       |
 |  - 잡 큐: Cloud Tasks → Export Worker 위임                        |
 +------------------------------------------------------------------+
         │ (Task Delegation)
@@ -261,7 +262,7 @@ World ──── Character ──── Story
 
 1. **미디어 처리 분리 (초안 가이드라인 채택):** FFmpeg 인코딩·이미지 프로세싱은 API 서버와 컨테이너 단위로 분리하여 스튜디오 반응 속도를 방어한다. Cloud Run Jobs로 익스포트 잡 단위 스케일링.
 2. **GPU 비보유 원칙:** Real-ESRGAN, SAM, Image-to-Video 등 GPU 모델은 전부 호스팅 추론(Replicate/FAL/Runway/Luma) 호출. 기존 이미지 생성과 동일한 패턴이며, 트래픽 검증 전 GPU 인프라 고정비를 지지 않는다.
-3. **단일 백엔드 언어:** Python(FastAPI + 워커)으로 통일. 별도 게이트웨이 언어 도입 없음.
+3. **단일 백엔드 언어, 분리된 배포 단위:** Python(FastAPI + 워커)으로 통일하되, 배포는 워크로드 특성별 4개 단위(app-api / studio-api / media-api / export-workers)로 분리한다. Studio API는 기존 백엔드 코드베이스를 재사용하지만 **별도 Cloud Run 서비스로 배포**하며, 기존 앱 API 프로세스에 라우트를 추가하지 않는다. 상세: [server-decomposition-plan-v1.0.md](./server-decomposition-plan-v1.0.md) (D15)
 4. **신규 DB 없음 (Phase 1~2):** Firestore + pgvector + GCS + Redis로 충분. PostgreSQL/Qdrant 도입은 실측 병목이 확인될 때 재검토.
 5. **재화 통제 승계:** 익스포트도 기존 원칙(재화/로직 100% 서버 통제, 선차감 후처리 롤백)을 따른다.
 
@@ -300,6 +301,7 @@ World ──── Character ──── Story
 | D12 | **변경** | Whisper STT로 자막 타임스탬프 추출 | TTS 제공 타임스탬프 우선, Whisper는 강제 정렬 폴백 | 대본 텍스트를 이미 보유. 아는 텍스트를 STT로 재인식하는 것은 비용·오류 낭비 |
 | D13 | **유지** | 미디어 워커 물리 분리 (Architect's Note) | 채택 — Cloud Run Jobs 분리 | 초안 가이드라인이 타당. API 서버 반응성 방어 |
 | D14 | **변경** | gRPC 프론트-백 통신 | HTTPS REST + Firebase 실시간 구독 | 기존 앱과 동일 패턴. gRPC-web은 프록시 계층 추가 비용 대비 이득 없음 |
+| D15 | **변경** | Studio 라우트를 기존 백엔드 프로세스에 통합 (본 문서 초판 §2.3) | 코드베이스는 재사용하되 별도 배포 단위로 분리 (모듈러 모놀리스 + 4개 배포 단위) | 기존 backend 비대화 방지 (실측 26,000줄 단일 배포). 스케일 프로파일이 다른 워크로드의 배포 결합 해소. 상세: [server-decomposition-plan-v1.0.md](./server-decomposition-plan-v1.0.md) |
 
 ---
 

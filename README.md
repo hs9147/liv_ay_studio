@@ -9,6 +9,7 @@
 | 문서 | 내용 | 상태 |
 |------|------|------|
 | [**studio-final-spec-v1.3.md**](./docs/studio-final-spec-v1.3.md) | 통합 기획서 최종본 — 확정 사양, 아키텍처, 로드맵, Decision Log | ✅ **확정** |
+| [**server-decomposition-plan-v1.0.md**](./docs/server-decomposition-plan-v1.0.md) | 서버 기능별 분산 체제 검토 — backend 비대화 방지, 4개 배포 단위 | ✅ **확정** |
 | [export-targets.md](./docs/export-targets.md) | 익스포트 타겟 정의 및 개발 우선순위 | 초안 |
 | [osmu-multi-exporter-spec-v1.2.md](./docs/osmu-multi-exporter-spec-v1.2.md) | 멀티 익스포터 기능 사양 | 초안 |
 | [osmu-tech-stack-v1.2.md](./docs/osmu-tech-stack-v1.2.md) | 분야별 기술 스택 제안 | 초안 |

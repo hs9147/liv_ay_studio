@@ -166,6 +166,8 @@ World ──── Character ──── Story
 ### 5.4 보드게임 크리에이터 (Print & Play) — Phase 3
 
 > "피지컬 플랫폼으로의 확장 — 집에서 인쇄해서 바로 플레이"
+>
+> **확장:** 보드게임은 디지털 실행까지 포함하는 **Game Definition 기반 범용 런타임 시스템**으로 확대 기획되었다. Print & Play PDF와 디지털(Unity) 실행이 동일한 Game Definition에서 출력된다. 상세·로드맵 세분화(Phase 3a~3c): [boardgame-runtime-final-v1.1.md](./boardgame-runtime-final-v1.1.md)
 
 **기능**
 

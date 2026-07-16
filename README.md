@@ -1,1 +1,25 @@
-# liv_ay_studio
+# Liv-ay Studio
+
+하나의 Source Content를 다양한 콘텐츠로 변환하는 OSMU(One Source Multi-Use) 트랜스미디어 스튜디오.
+
+기존 Liv-ay 플랫폼(Flutter 앱 + FastAPI 백엔드)과 데이터·인증·AI 파이프라인을 공유하는 신규 웹 제품이다.
+
+## 문서
+
+| 문서 | 내용 | 상태 |
+|------|------|------|
+| [**studio-final-spec-v1.3.md**](./docs/studio-final-spec-v1.3.md) | 통합 기획서 최종본 — 확정 사양, 아키텍처, 로드맵, Decision Log | ✅ **확정** |
+| [export-targets.md](./docs/export-targets.md) | 익스포트 타겟 정의 및 개발 우선순위 | 초안 |
+| [osmu-multi-exporter-spec-v1.2.md](./docs/osmu-multi-exporter-spec-v1.2.md) | 멀티 익스포터 기능 사양 | 초안 |
+| [osmu-tech-stack-v1.2.md](./docs/osmu-tech-stack-v1.2.md) | 분야별 기술 스택 제안 | 초안 |
+
+초안과 최종본이 충돌하면 최종본을 따른다.
+
+## 개발 로드맵 요약
+
+| Phase | 범위 |
+|-------|------|
+| 1 | Studio 웹 기반 + Visual Novel 퍼블리시 + 전자책 |
+| 2 | POD 굿즈 + 웹툰/코믹스 |
+| 3 | 보드게임 + Unity Runtime |
+| 4 | 애니/실사화 쇼츠 |

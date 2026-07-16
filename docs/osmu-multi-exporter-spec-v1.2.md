@@ -1,3 +1,5 @@
+ > **⚠️ 초안 문서** — 검토를 거친 확정 사양은 [studio-final-spec-v1.3.md](./studio-final-spec-v1.3.md)를 참조. 충돌 시 최종본이 우선한다.
+
 # Liv-ay Studio v1.2 — OSMU 멀티 익스포터 사양서
 
 IP의 비즈니스 가치를 극대화하는 OSMU(One Source Multi-Use) 트랜스미디어 엔진으로의 확장 사양.

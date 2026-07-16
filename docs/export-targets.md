@@ -1,3 +1,5 @@
+ > **⚠️ 초안 문서** — 검토를 거친 확정 사양은 [studio-final-spec-v1.3.md](./studio-final-spec-v1.3.md)를 참조. 충돌 시 최종본이 우선한다.
+
 # Export Target
 
 Liv-ay Studio는 하나의 Source Content를 다양한 콘텐츠로 변환하는 OSMU(One Source Multi Use) 플랫폼이다.

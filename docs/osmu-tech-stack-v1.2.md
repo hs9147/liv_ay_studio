@@ -1,3 +1,5 @@
+ > **⚠️ 초안 문서** — 검토를 거친 확정 사양은 [studio-final-spec-v1.3.md](./studio-final-spec-v1.3.md)를 참조. 충돌 시 최종본이 우선한다. (Rust 게이트웨이, PostgreSQL/Qdrant 등 일부 제안은 최종본에서 기각됨 — Decision Log 참조)
+
 # OSMU 5대 분야별 전용 기술 스택 (v1.2 기술 스펙)
 
 Liv-ay Studio가 단순한 웹 에디터 수준을 넘어 **'OSMU 트랜스미디어 공장'**으로 작동하기 위해 백엔드와 프론트엔드단에 추가되어야 할 분야별 전용 기술 스택.

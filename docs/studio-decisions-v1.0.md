@@ -1,0 +1,92 @@
+# Studio 확정 사항 및 논의 필요 사항 (v1.0)
+
+> **문서 지위: 구현 기준 단일 참조 문서.** 지금까지의 논의·검토 과정은 생략하고 **결론만** 기재한다. 근거·검토 이력이 필요하면 각 항목의 원문 문서를 본다. 본 문서와 원문이 충돌하면 본 문서(최신 결론)가 우선하며, 새 결정은 본 문서에 먼저 반영한다.
+> 구성: [§1 확정 사항](#1-확정-사항-구현-기준) — 그대로 구현한다 / [§2 논의 필요 사항](#2-논의-필요-사항) — 결정 전에는 구현하지 않는다.
+
+---
+
+## 1. 확정 사항 (구현 기준)
+
+### 1.1 접근·과금
+
+| # | 확정 | 원문 |
+|---|------|------|
+| 1 | Studio 접근 = **Pro 구독 단일 기준** (`subscription.plan == "pro"`). 서버 의존성 2종으로 강제: 조회·다운로드 = `require_studio_read`(만료 포함), 생성·편집·AI·발행 = `require_pro`(미만료만). 매 요청 Firestore 사용자 문서 조회. `creator_grade`는 접근 판정에 관여하지 않음 | A-1 |
+| 2 | 과금 구조: **Pro 구독 = Studio 접근, 보석(크레딧) = AI 생성, 클라이언트 익스포트 = 무과금.** AI 생성은 `credit_engine` 선차감·실패 롤백 | C10 |
+| 3 | 앱 공개(publish) 게이트의 `creator_grade` 요건은 **현행 유지** — Pro 구독으로 대체하지 않음. 발행→평가→등록→공개의 기존 관문 승계 (`eval_score ≥ 60` 등) | 매핑 명세 §5 |
+
+### 1.2 데이터 원칙
+
+| # | 확정 | 원문 |
+|---|------|------|
+| 4 | **단일 원본(A-4):** 작품당 편집 가능한 원본은 정확히 하나. Studio 관할 콘텐츠는 `contents_public.managed_by_studio` 마커로 표시, 마커가 있는 동안 앱 사용자 편집 경로는 서버 403 (`STUDIO_MANAGED_CONTENT`). admin·모더레이션 경로는 예외. 소비·수익·정산·모더레이션은 기존 플랫폼 정책 유지 | [단일 원본 확정안](./existing-content-editing-final-v1.1.md) |
+| 5 | **이관(import):** 본인 소유 기존 콘텐츠를 역매핑으로 Studio 프로젝트화 + 마커 설정. **해제(release):** 마커 해제 → 앱 편집권 복귀, Studio 연결 종료(이후 신규 content_id 발행만 가능). 만료 아카이브·프로젝트 삭제 시 **자동 해제.** release는 만료자도 호출 가능(`require_studio_read`) | 〃 §2.2 |
+| 6 | **재발행 = 기존 수정 의미론 승계:** 공개 중 재발행 시 자동 언퍼블리시(`status→saved`) + 재평가·재등록·재공개. 특례 없음. `character_id`는 이름 기준 승계로 보존 | 매핑 명세 §4 |
+| 7 | **버전관리 = 경계 스냅샷:** `import / publish / export / release / restore-backup` 5종 이벤트에서만 불변 스냅샷 생성. 자동 저장은 버전 아님. 번호는 프로젝트 단위 단조 증가 | [버전관리 확정안](./content-versioning-final-v1.0.md) |
+| 8 | 버전 저장: Firestore `versions/` 메타 + GCS `studio_versions/{uid}/{pid}/v{n}.json`. **직렬화 모듈은 버전·A-2 아카이브·export-snapshot 3용도 공용 1개.** 에셋 바이너리는 미포함(URL 참조) | 〃 §3 |
+| 9 | 버전 보존: import/publish/release = 프로젝트 수명 동안, export/restore-backup = 최근 10개. A-2 수명주기(아카이브 클래스 전환·+1년 삭제·즉시 삭제)가 `studio_versions/`에 동일 적용 | 〃 §6 |
+| 10 | 복원(restore): 현재 프로젝트 덮어쓰기(분기 생성 없음), 직전 상태 자동 백업, 발행물 무영향(재발행 별도) | 〃 §4 |
+| 11 | 추적성: 발행물에 `studio_meta.source_version_no` 기록, EPUB에 판번호 기입 | 〃 §5 |
+| 12 | **git 개념 모델 채택 (개념만):** main=발행 이력, 브랜치=Studio 프로젝트(작품당 1개), 커밋=경계 스냅샷, branch protection=관할 마커. **main은 fast-forward 전용 — 병합 충돌 비존재.** 실제 git 엔진 내부 사용 기각. 크리에이터 UI에 git 용어 비노출 | [git 모델 검토](./git-model-review-v1.0.md) |
+| 13 | **수명주기(A-2):** 만료 → 읽기 전용(1개월) → 아카이브(GCS 이관, 재구독 복원 제공) → +1년 영구 삭제. 즉시 삭제는 단계 무관·확인 절차 필수. 범위는 Studio 결과물 한정 — 발행물·계정·재화는 대상 아님 | 요구사항 A-2 |
+| 14 | **locale 축(I3):** 표시 문자열 필드는 전부 `*_i18n` 맵(ko/en/ja/zh) + `primary_locale` 폴백. 원문 우선 편집, 번역은 파생물. UI도 4개 국어, 하드코딩 문자열 CI 차단(I2) | 클라 익스포트·i18n v1.1 |
+
+### 1.3 스키마·매핑 (M0 확정)
+
+| # | 확정 | 원문 |
+|---|------|------|
+| 15 | Source Content: `studio_projects/{pid}` + `nodes/{nid}`(world/character/story/scene/event/asset — **노드=문서 단위**) + `versions/`. **발행 단위 = story 노드.** 참조는 전부 노드 ID. 한도: 프로젝트 20/사용자, 노드 2,000/프로젝트, 티어 한도는 기존 `_get_tier_limits` 승계 | [스키마 명세](./source-content-schema-v1.0.md) |
+| 16 | VN 발행 파이프라인: 검증 → publish 버전 스냅샷 → 에셋 복제(`studio_assets/`→`contents/`, 발행물에 `studio_assets/` URL 0건) → context 합본 → `contents_public/private` 생성(기존 `create_content` 경로 재사용, 마커 설정) → 이력 기록. 필드 매핑은 명세 §3 표 그대로 | [매핑 명세](./vn-publish-mapping-v1.0.md) |
+
+### 1.4 아키텍처
+
+| # | 확정 | 원문 |
+|---|------|------|
+| 17 | 배포 단위: ① app-api(기존) ② studio-api(신설 완료) ③ media-api(실측 후 분리) ④ export-workers(**건설 이연** — C9). 코드는 backend 모노레포 `domains/` + `shared/` + `entrypoints/`, 도메인 간 import 금지(import-linter, 기존 위반 동결 목록) | 분산 체제 v1.0, C9 |
+| 18 | 클라이언트 익스포트: EPUB=JSZip 직조립, PDF=Paged.js, Web Worker 실행(postMessage 3종 프로토콜), 데스크톱 기준, 탭 소실 허용, GCS 업로드 없음. 서버 신뢰 경계: 클라 산출물은 미검증 입력 — 플랫폼 유입 시 서버 검증 필수 | C1~C8 |
+| 19 | 프론트 확정: React 19+TS+Vite, TanStack Query(쓰기 REST)+Firestore 구독(읽기 전용 캐시 무효화), i18next, feature 경계, 자동 저장은 `updated_at` 조건부 쓰기(409, CRDT 없음), studio-api CORS 오리진 분리 | 아키텍처 설계 AD1~AD6 |
+| 20 | firestore.rules: `studio_projects`는 owner 읽기 전용, 쓰기 전면 차단(쓰기는 studio-api 단일 경로) | 아키텍처 설계 §4.3 |
+
+### 1.5 구현 현황과 잔여 (Phase 1)
+
+| 구분 | 내용 |
+|------|------|
+| ✅ 완료 | M0(명세 2건) · M1(backend 도메인 재편 — 테스트 153 그린) · M2(studio-api + Pro 게이트 + NFR-8 자동 테스트) · M3(웹 스캐폴드 — i18n 첫 커밋, 검증 그린) |
+| 다음 | **M4** 에디터+Asset Library → **M5** VN 퍼블리시(마커·publish 버전·직렬화 모듈 포함) → **M6** 전자책 익스포터+수명주기+버전 API |
+| 부가 트랙 (M5 직후, 게이트 불포함) | 이관(import)/해제(release) · 발행 전 diff · import/release 버전 기록 |
+| Phase 1 게이트 (불변) | ① 스튜디오 작성 콘텐츠가 앱에서 플레이 완주 ② 4개 locale EPUB/PDF 다운로드 |
+
+---
+
+## 2. 논의 필요 사항
+
+**결정 전에는 해당 항목을 구현하지 않는다.** 각 항목은 기한(트리거)이 오기 전까지 결정 불요.
+
+### 2.1 총괄 결정 대기 (기한 명시)
+
+| # | 항목 | 결정 기한 |
+|---|------|-----------|
+| D1 | **팀 체제** — Phase 3b Unity 인력(채용/외주/본인 학습) 방침 | Phase 3a 착수 전 |
+| D2 | **POD 파트너** — 마플/피오디샵 등 접촉 시점·담당. 계약 확정 전 FR-2.4 개발 착수 금지 | Phase 2 착수 전 |
+| D3 | **보드게임(P3) vs 쇼츠(P4) 우선순위** — 기술 의존 없어 교환 가능 | Phase 1 게이트 통과 시 |
+| D4 | **Feasibility re-baseline** — Phase 1 실적 기준 일정·공수 재산정 | Phase 1 게이트 통과 시 |
+
+### 2.2 실측 게이트 (조건 충족 시 자동으로 검토 개시)
+
+| # | 항목 | 트리거 |
+|---|------|--------|
+| G1 | ③ media-api 분리 (Step 3) | ①의 AI 트래픽이 경량 API 지연에 영향 — 모니터링 실측 |
+| G2 | PDF 서버 폴백(WeasyPrint) 재개방 | Paged.js 조판 품질 미달 실측 (M6) |
+| G3 | ffmpeg.wasm 클라 인코딩 전환 | Phase 4 착수 시 벤치마크(중급 노트북 60초 1080×1920) |
+| G4 | 실제 git(또는 CRDT) 재검토 | 협업 검수(PR 모델) 요구 실증 / 작품당 다중 브랜치 요구(A-4 개정 전제) / 구조 diff로 감당 불가한 텍스트 병합 요구 |
+| G5 | 3c(소셜·AI 생성) 착수 재판정 | 3b 완료 시 |
+
+### 2.3 후속 결정·문서 (예정)
+
+| # | 항목 | 시점 |
+|---|------|------|
+| F1 | 사용자 수동 버전 스냅샷(label 지정) 허용 여부 | 버전 기능 사용 데이터 확인 후 |
+| F2 | Scene 본문 1MiB 분할 스킴 / 전자책 챕터 노드 | Phase 1 실사용 데이터 확인 후 (스키마 명세 §4) |
+| F3 | Flutter 앱에 "Studio에서 관리 중" 안내 UI | 선택 — 서버 403 코드만으로 동작, UX 개선 항목 |
+| F4 | 브랜치 전략·CI/CD 운영 정책·contract 버전 호환성 문서 | Phase 3 전 (레포 운영 v1.1 §9) |
+| F5 | 에피소드 연재형 콘텐츠의 이관 품질(에피소드→scene 1:1 변환) 검증 | 이관 트랙 구현 시 |

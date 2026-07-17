@@ -21,7 +21,7 @@
 
 ### 2.1 관할 마커
 
-- `contents_public.managed_by_studio: true` — 이 콘텐츠의 편집 원본이 Studio 프로젝트임을 표시. `contents_private.studio_meta.source_project_id`가 역참조.
+- `contents_public.managed_by_studio: true` — 이 콘텐츠의 편집 원본이 Studio 프로젝트임을 표시(git 개념 모델의 **branch protection** 등가물 — [버전관리 확정안](./content-versioning-final-v1.0.md) §1). `contents_private.studio_meta.source_project_id`가 역참조.
 - 마커가 있는 동안 **앱의 사용자 편집 경로(update_content 등)는 서버에서 403 `STUDIO_MANAGED_CONTENT` 거부.** 통제는 backend — Flutter 앱은 무변경으로 동작하며(에러 코드 표시), "Studio에서 관리 중" 안내 UI는 선택적 후속.
 - **예외:** admin·모더레이션 경로(신고 숨김, 저작권 보류 등)는 마커와 무관 — 마커는 *편집권* 표시이지 운영권 표시가 아니다. 소비·평가·수익·정산·모더레이션은 종전대로 기존 플랫폼 정책 소관.
 

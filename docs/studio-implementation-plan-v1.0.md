@@ -116,6 +116,7 @@ Phase 1의 최우선 검증 항목 — 이 매핑이 어긋나면 이후 모든 
 | 매핑 계층 | M0 매핑 명세의 코드화: Source Content → `contents_*` 신규 문서 생성 + `managed_by_studio` 마커 설정(A-4 — 앱 편집 경로 서버 차단 가드 포함). 기존 문서에 대한 쓰기는 자기 발행물 갱신뿐 |
 | 직렬화 모듈 + publish 버전 기록 | 스냅샷 직렬화(버전·아카이브·export-snapshot 공용 포맷) + 발행 시 `publish` 버전·`source_version_no` 기록 — [버전관리 확정안](./content-versioning-final-v1.0.md) §8 (소급 불가 항목) |
 | 이관·해제 (M5 직후 부가 트랙) | 기존 콘텐츠 import(역매핑) + release. Phase 1 게이트 불포함 — [단일 원본 확정안](./existing-content-editing-final-v1.1.md) |
+| 발행 전 diff (부가 트랙) | 마지막 publish 버전(main) 대비 변경분 표시 — 스냅샷 구조 diff, 이관 트랙과 동시 (git 모델 검토 확정 반영) |
 | 에셋 복제·귀속 | 발행 시점에 참조 에셋을 발행 콘텐츠 네임스페이스로 GCS 복제 — 발행물이 Studio 데이터와 수명을 공유하지 않게 (A-2) |
 | 발행 API + UI | 발행은 서버 수행(신뢰 경계 — 익스포트가 아닌 서버 매핑). Studio에 발행 버튼·상태 표시 |
 

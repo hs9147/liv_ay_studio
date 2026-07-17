@@ -1,0 +1,113 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "하나의 소스, 모든 미디어"
+  },
+  "common": {
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
+    "logout": "로그아웃"
+  },
+  "auth": {
+    "loginTitle": "Liv-ay Studio에 로그인",
+    "loginDescription": "Liv-ay 앱과 동일한 계정을 사용합니다.",
+    "loginWithGoogle": "Google로 로그인",
+    "loginError": "로그인에 실패했습니다. 다시 시도해 주세요."
+  },
+  "gate": {
+    "title": "Pro 구독이 필요합니다",
+    "description": "Liv-ay Studio는 Pro 구독 사용자 전용입니다. 앱에서 Pro를 구독하면 바로 이용할 수 있습니다.",
+    "expiredNotice": "구독이 만료되어 읽기 전용으로 표시 중입니다. 편집·생성·발행은 재구독 후 이용할 수 있습니다."
+  },
+  "projects": {
+    "title": "내 프로젝트",
+    "empty": "아직 프로젝트가 없습니다.",
+    "loadError": "프로젝트 목록을 불러오지 못했습니다.",
+    "newPlaceholder": "새 프로젝트 이름",
+    "create": "프로젝트 만들기",
+    "createFailed": "프로젝트 생성에 실패했습니다."
+  },
+  "editor": {
+    "add": {
+      "world": "+ 세계관",
+      "character": "+ 캐릭터",
+      "story": "+ 스토리"
+    },
+    "type": {
+      "world": "세계관",
+      "character": "캐릭터",
+      "story": "스토리",
+      "scene": "씬",
+      "event": "사건",
+      "asset": "에셋"
+    },
+    "deleteNode": "노드 삭제",
+    "deleteBlocked": "다른 노드가 참조 중이라 삭제할 수 없습니다.",
+    "selectNode": "왼쪽에서 노드를 선택하세요.",
+    "conflict": "다른 곳에서 이 노드가 수정되었습니다. 최신 내용을 불러오세요.",
+    "reload": "최신 내용 불러오기",
+    "saving": "저장 중…",
+    "saved": "저장됨",
+    "field": {
+      "name_i18n": "이름",
+      "era_i18n": "시대",
+      "description_i18n": "설명",
+      "lore_text_i18n": "설정 본문",
+      "title_i18n": "제목",
+      "synopsis_i18n": "시놉시스",
+      "genre_i18n": "장르",
+      "summary_i18n": "요약",
+      "text_i18n": "본문",
+      "characterName": "캐릭터 이름",
+      "personality": "성격"
+    },
+    "extract": {
+      "title": "설정문에서 구조 생성",
+      "description": "설정문을 붙여넣으면 캐릭터·씬·사건이 자동 생성됩니다. (보석 미차감, 100자 이상)",
+      "placeholder": "설정문을 붙여넣으세요…",
+      "run": "구조 생성",
+      "running": "생성 중…",
+      "failed": "구조 생성에 실패했습니다.",
+      "done": "구조가 생성되었습니다."
+    }
+  },
+  "assets": {
+    "title": "에셋 라이브러리 ({{count}})",
+    "kind": {
+      "character_base": "캐릭터 전신",
+      "character_closeup": "캐릭터 클로즈업",
+      "background": "배경",
+      "illustration": "삽화",
+      "thumbnail": "썸네일"
+    },
+    "promptPlaceholder": "이미지 설명을 입력하세요…",
+    "generate": "이미지 생성 (보석 3)",
+    "generating": "생성 중…",
+    "failed": "이미지 생성에 실패했습니다. 보석은 환불됩니다.",
+    "insufficientGem": "보석이 부족합니다."
+  },
+  "publish": {
+    "title": "앱에 발행 (Visual Novel)",
+    "description": "이 스토리를 Liv-ay 앱 콘텐츠로 발행합니다. 발행 후 평가·등록·공개는 앱의 기존 절차를 따르며, 발행된 작품의 편집은 Studio에서만 가능합니다.",
+    "run": "발행",
+    "running": "발행 중…",
+    "done": "발행 완료 — {{publishNo}}회차 (원본 버전 v{{versionNo}})",
+    "validationFailed": "발행 요건이 충족되지 않았습니다. 제목·시놉시스(10자 이상)·세계관·캐릭터를 확인하세요.",
+    "failed": "발행에 실패했습니다."
+  },
+  "export": {
+    "title": "전자책 내보내기 (EPUB)",
+    "description": "이 스토리를 4개 국어 EPUB으로 내 컴퓨터에 저장합니다. 서버 업로드 없이 브라우저에서 생성되며 무료입니다.",
+    "run": "EPUB 생성 (ko/en/ja/zh)",
+    "progress": "{{locale}} 빌드 중… {{pct}}%",
+    "done": "4개 국어 EPUB이 저장되었습니다.",
+    "failed": "내보내기에 실패했습니다.",
+    "pdf": "PDF ({{locale}})"
+  },
+  "translate": {
+    "run": "번역 초벌 생성 (en/ja/zh — locale당 보석 2)",
+    "running": "번역 중…",
+    "done": "{{count}}개 필드가 번역되었습니다. 수동 수정한 번역은 유지됩니다.",
+    "failed": "번역에 실패했습니다. 보석은 환불됩니다."
+  }
+}

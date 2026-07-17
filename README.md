@@ -4,32 +4,61 @@
 
 기존 Liv-ay 플랫폼(Flutter 앱 + FastAPI 백엔드)과 데이터·인증·AI 파이프라인을 공유하는 신규 웹 제품이다.
 
-## 문서
+## 구현 기준 (여기서 시작)
 
-| 문서 | 내용 | 상태 |
-|------|------|------|
-| [**studio-final-spec-v1.3.md**](./docs/studio-final-spec-v1.3.md) | 통합 기획서 최종본 — 확정 사양, 아키텍처, 로드맵, Decision Log | ✅ **확정** |
-| [**server-decomposition-plan-v1.0.md**](./docs/server-decomposition-plan-v1.0.md) | 서버 기능별 분산 체제 검토 — backend 비대화 방지, 4개 배포 단위 | ✅ **확정** |
-| [**repo-operations-final-v1.1.md**](./docs/repo-operations-final-v1.1.md) | 레포지토리 운영 기준 — 3+1 저장소, Game Definition 소유권, 의존 규칙 | ✅ **확정** |
-| [**requirements-feasibility-v1.0.md**](./docs/requirements-feasibility-v1.0.md) | 요구사항 구체화 및 Feasibility 검토 — FR/NFR, Go/No-Go 판정, 리스크, 실행 순서 | ✅ **확정** |
-| [**client-export-i18n-final-v1.1.md**](./docs/client-export-i18n-final-v1.1.md) | 클라이언트 익스포트 + 4개 국어 기본 전제 — 목적지 분수령, 신뢰 경계, 타겟별 판정 | ✅ **확정** |
-| [client-export-draft-v1.0.md](./docs/client-export-draft-v1.0.md) | 사용자 컴퓨팅 파워 활용 익스포트 제안 | 초안 |
-| [repo-operations-draft-v1.0.md](./docs/repo-operations-draft-v1.0.md) | Repository 운영 제안서 | 초안 |
-| [**boardgame-runtime-final-v1.1.md**](./docs/boardgame-runtime-final-v1.1.md) | 보드게임 생성 시스템 — Game Definition 기반 범용 런타임, 3-Tier 모델 | ✅ **확정** |
-| [boardgame-runtime-draft-v1.0.md](./docs/boardgame-runtime-draft-v1.0.md) | Unity Runtime 기반 보드게임 생성 시스템 기획 | 초안 |
-| [**unity-runtime-impl-final-v1.1.md**](./docs/unity-runtime-impl-final-v1.1.md) | Unity Runtime 구현 설계 — 4레이어, 상태/연출 분리, 마일스톤 | ✅ **확정** |
-| [unity-runtime-impl-draft-v1.0.md](./docs/unity-runtime-impl-draft-v1.0.md) | 동적 보드게임 생성 시스템 구현 기획안 | 초안 |
-| [export-targets.md](./docs/export-targets.md) | 익스포트 타겟 정의 및 개발 우선순위 | 초안 |
-| [osmu-multi-exporter-spec-v1.2.md](./docs/osmu-multi-exporter-spec-v1.2.md) | 멀티 익스포터 기능 사양 | 초안 |
-| [osmu-tech-stack-v1.2.md](./docs/osmu-tech-stack-v1.2.md) | 분야별 기술 스택 제안 | 초안 |
+> **구현자는 [studio-decisions-v1.0.md](./docs/studio-decisions-v1.0.md)를 기준으로 삼는다.** 논의 과정 없이 ① 확정 사항(그대로 구현)과 ② 논의 필요 사항(결정 전 구현 금지)만 담은 단일 참조 문서다. 상세 사양이 필요할 때만 아래 원문 문서로 내려간다. 결론과 원문이 충돌하면 결론 문서가 우선한다.
 
-초안과 최종본이 충돌하면 최종본을 따른다.
+| 문서 | 내용 |
+|------|------|
+| [**studio-decisions-v1.0.md**](./docs/studio-decisions-v1.0.md) | **확정 사항 + 논의 필요 사항 — 구현 기준 단일 참조** |
+| [**studio-implementation-plan-v1.0.md**](./docs/studio-implementation-plan-v1.0.md) | 마일스톤 M0~M6, 완료 기준(DoD), 검증 체계 |
+| [**studio-architecture-design-v1.0.md**](./docs/studio-architecture-design-v1.0.md) | 구현 구조 — 프론트/스튜디오 API, 데이터 설계, 시퀀스, 신뢰 경계 |
+| [architecture-diagrams-v1.0.md](./docs/architecture-diagrams-v1.0.md) | 아키텍처 시각화 (Mermaid) — 파생 문서 |
+
+## 확정 사양 (원문)
+
+| 문서 | 내용 |
+|------|------|
+| [studio-final-spec-v1.3.md](./docs/studio-final-spec-v1.3.md) | 통합 기획서 최종본 — 비전, 배포 매트릭스, 로드맵 |
+| [server-decomposition-plan-v1.0.md](./docs/server-decomposition-plan-v1.0.md) | 서버 분산 체제 — 4개 배포 단위, 도메인 경계 |
+| [repo-operations-final-v1.1.md](./docs/repo-operations-final-v1.1.md) | 레포지토리 운영 — 3+1 저장소, contract 소유권 |
+| [requirements-feasibility-v1.0.md](./docs/requirements-feasibility-v1.0.md) | FR/NFR, 접근 정책 A-1~A-4, 수명주기, Go/No-Go |
+| [client-export-i18n-final-v1.1.md](./docs/client-export-i18n-final-v1.1.md) | 클라이언트 익스포트 + 4개 국어 전제 |
+| [source-content-schema-v1.0.md](./docs/source-content-schema-v1.0.md) | Source Content Firestore 스키마 |
+| [vn-publish-mapping-v1.0.md](./docs/vn-publish-mapping-v1.0.md) | VN 퍼블리시 필드 매핑·에셋 복제·공개 게이트 |
+| [existing-content-editing-final-v1.1.md](./docs/existing-content-editing-final-v1.1.md) | 단일 원본 원칙(A-4) — 이관/해제, 관할 마커 |
+| [content-versioning-final-v1.0.md](./docs/content-versioning-final-v1.0.md) | 버전관리 — 경계 스냅샷, 복원, 추적성 |
+| [boardgame-runtime-final-v1.1.md](./docs/boardgame-runtime-final-v1.1.md) | 보드게임 시스템 — Game Definition, 3-Tier (Phase 3) |
+| [unity-runtime-impl-final-v1.1.md](./docs/unity-runtime-impl-final-v1.1.md) | Unity Runtime 구현 설계 (Phase 3) |
+
+## 검토·이력 문서 (구현 참조 아님)
+
+결론은 전부 [studio-decisions-v1.0.md](./docs/studio-decisions-v1.0.md)와 확정 사양에 반영되어 있다. 아래는 근거·논의 이력용.
+
+| 문서 | 내용 |
+|------|------|
+| [git-model-review-v1.0.md](./docs/git-model-review-v1.0.md) | git 모델 검토 — 개념 차용 채택·실제 git 기각의 근거 |
+| [client-export-draft-v1.0.md](./docs/client-export-draft-v1.0.md) · [repo-operations-draft-v1.0.md](./docs/repo-operations-draft-v1.0.md) · [boardgame-runtime-draft-v1.0.md](./docs/boardgame-runtime-draft-v1.0.md) · [unity-runtime-impl-draft-v1.0.md](./docs/unity-runtime-impl-draft-v1.0.md) · [export-targets.md](./docs/export-targets.md) · [osmu-multi-exporter-spec-v1.2.md](./docs/osmu-multi-exporter-spec-v1.2.md) · [osmu-tech-stack-v1.2.md](./docs/osmu-tech-stack-v1.2.md) | 초안·제안 원본 (확정본이 우선) |
 
 ## 개발 로드맵 요약
 
-| Phase | 범위 |
-|-------|------|
-| 1 | Studio 웹 기반 + Visual Novel 퍼블리시 + 전자책 |
-| 2 | POD 굿즈 + 웹툰/코믹스 |
-| 3 | 보드게임 + Unity Runtime |
-| 4 | 애니/실사화 쇼츠 |
+| Phase | 범위 | 상태 |
+|-------|------|------|
+| 0 | 명세·backend 재편·studio-api·웹 스캐폴드 (M0~M3) | ✅ 완료 |
+| 1 | Source Content 에디터 + Visual Novel 퍼블리시 + 전자책 (M4~M6) | 진행 예정 |
+| 2 | POD 굿즈 + 웹툰/코믹스 | 게이트 대기 |
+| 3 | 보드게임 + Unity Runtime | 게이트 대기 |
+| 4 | 애니/실사화 쇼츠 | 게이트 대기 |
+
+## 개발 (웹 앱)
+
+```bash
+npm install
+npm run dev        # 로컬 개발 서버
+npm run typecheck  # 타입 검사
+npm run lint       # ESLint (i18n 하드코딩 문자열 차단 포함)
+npm run test       # vitest (locale 정합성 테스트 포함)
+npm run build      # 프로덕션 빌드
+```
+
+환경변수는 [.env.example](./.env.example) 참조.

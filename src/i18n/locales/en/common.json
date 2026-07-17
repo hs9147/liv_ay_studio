@@ -1,0 +1,113 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "One source, every medium"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Retry",
+    "logout": "Sign out"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Liv-ay Studio",
+    "loginDescription": "Use the same account as the Liv-ay app.",
+    "loginWithGoogle": "Sign in with Google",
+    "loginError": "Sign-in failed. Please try again."
+  },
+  "gate": {
+    "title": "Pro subscription required",
+    "description": "Liv-ay Studio is available to Pro subscribers only. Subscribe to Pro in the app to get started.",
+    "expiredNotice": "Your subscription has expired, so everything is read-only. Renew to edit, generate, and publish again."
+  },
+  "projects": {
+    "title": "My Projects",
+    "empty": "No projects yet.",
+    "loadError": "Failed to load your projects.",
+    "newPlaceholder": "New project name",
+    "create": "Create project",
+    "createFailed": "Failed to create the project."
+  },
+  "editor": {
+    "add": {
+      "world": "+ World",
+      "character": "+ Character",
+      "story": "+ Story"
+    },
+    "type": {
+      "world": "World",
+      "character": "Character",
+      "story": "Story",
+      "scene": "Scene",
+      "event": "Event",
+      "asset": "Asset"
+    },
+    "deleteNode": "Delete node",
+    "deleteBlocked": "Cannot delete: other nodes reference this one.",
+    "selectNode": "Select a node on the left.",
+    "conflict": "This node was modified elsewhere. Load the latest version.",
+    "reload": "Load latest",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "field": {
+      "name_i18n": "Name",
+      "era_i18n": "Era",
+      "description_i18n": "Description",
+      "lore_text_i18n": "Lore",
+      "title_i18n": "Title",
+      "synopsis_i18n": "Synopsis",
+      "genre_i18n": "Genre",
+      "summary_i18n": "Summary",
+      "text_i18n": "Text",
+      "characterName": "Character name",
+      "personality": "Personality"
+    },
+    "extract": {
+      "title": "Generate structure from source text",
+      "description": "Paste your source text to auto-create characters, scenes, and events. (No gems charged, 100+ chars)",
+      "placeholder": "Paste your source text…",
+      "run": "Generate",
+      "running": "Generating…",
+      "failed": "Structure generation failed.",
+      "done": "Structure created."
+    }
+  },
+  "assets": {
+    "title": "Asset library ({{count}})",
+    "kind": {
+      "character_base": "Character (full)",
+      "character_closeup": "Character (close-up)",
+      "background": "Background",
+      "illustration": "Illustration",
+      "thumbnail": "Thumbnail"
+    },
+    "promptPlaceholder": "Describe the image…",
+    "generate": "Generate image (3 gems)",
+    "generating": "Generating…",
+    "failed": "Image generation failed. Gems are refunded.",
+    "insufficientGem": "Not enough gems."
+  },
+  "publish": {
+    "title": "Publish to app (Visual Novel)",
+    "description": "Publishes this story as Liv-ay app content. Evaluation, registration, and release follow the app's existing process; published works are editable only in Studio.",
+    "run": "Publish",
+    "running": "Publishing…",
+    "done": "Published — release {{publishNo}} (source version v{{versionNo}})",
+    "validationFailed": "Publish requirements not met. Check title, synopsis (10+ chars), world, and characters.",
+    "failed": "Publishing failed."
+  },
+  "export": {
+    "title": "Export eBook (EPUB)",
+    "description": "Saves this story as EPUBs in four languages to your computer. Built in your browser with no server upload — free of charge.",
+    "run": "Build EPUB (ko/en/ja/zh)",
+    "progress": "Building {{locale}}… {{pct}}%",
+    "done": "EPUBs saved in four languages.",
+    "failed": "Export failed.",
+    "pdf": "PDF ({{locale}})"
+  },
+  "translate": {
+    "run": "Generate draft translations (en/ja/zh — 2 gems per locale)",
+    "running": "Translating…",
+    "done": "{{count}} fields translated. Manual translations are preserved.",
+    "failed": "Translation failed. Gems are refunded."
+  }
+}

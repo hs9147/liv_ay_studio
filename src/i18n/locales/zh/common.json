@@ -1,0 +1,113 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "一个源头，全媒体呈现"
+  },
+  "common": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "logout": "退出登录"
+  },
+  "auth": {
+    "loginTitle": "登录 Liv-ay Studio",
+    "loginDescription": "使用与 Liv-ay 应用相同的账号。",
+    "loginWithGoogle": "使用 Google 登录",
+    "loginError": "登录失败，请重试。"
+  },
+  "gate": {
+    "title": "需要 Pro 订阅",
+    "description": "Liv-ay Studio 仅面向 Pro 订阅用户。在应用中订阅 Pro 即可立即使用。",
+    "expiredNotice": "订阅已过期，当前为只读模式。续订后即可继续编辑、生成和发布。"
+  },
+  "projects": {
+    "title": "我的项目",
+    "empty": "还没有项目。",
+    "loadError": "无法加载项目列表。",
+    "newPlaceholder": "新项目名称",
+    "create": "创建项目",
+    "createFailed": "项目创建失败。"
+  },
+  "editor": {
+    "add": {
+      "world": "+ 世界观",
+      "character": "+ 角色",
+      "story": "+ 故事"
+    },
+    "type": {
+      "world": "世界观",
+      "character": "角色",
+      "story": "故事",
+      "scene": "场景",
+      "event": "事件",
+      "asset": "素材"
+    },
+    "deleteNode": "删除节点",
+    "deleteBlocked": "其他节点正在引用，无法删除。",
+    "selectNode": "请在左侧选择一个节点。",
+    "conflict": "该节点已在其他位置被修改，请加载最新内容。",
+    "reload": "加载最新",
+    "saving": "保存中…",
+    "saved": "已保存",
+    "field": {
+      "name_i18n": "名称",
+      "era_i18n": "时代",
+      "description_i18n": "描述",
+      "lore_text_i18n": "设定正文",
+      "title_i18n": "标题",
+      "synopsis_i18n": "简介",
+      "genre_i18n": "类型",
+      "summary_i18n": "摘要",
+      "text_i18n": "正文",
+      "characterName": "角色名称",
+      "personality": "性格"
+    },
+    "extract": {
+      "title": "从设定文生成结构",
+      "description": "粘贴设定文即可自动生成角色、场景和事件。(不消耗宝石，100字以上)",
+      "placeholder": "请粘贴设定文…",
+      "run": "生成结构",
+      "running": "生成中…",
+      "failed": "结构生成失败。",
+      "done": "结构已生成。"
+    }
+  },
+  "assets": {
+    "title": "素材库 ({{count}})",
+    "kind": {
+      "character_base": "角色全身",
+      "character_closeup": "角色特写",
+      "background": "背景",
+      "illustration": "插画",
+      "thumbnail": "缩略图"
+    },
+    "promptPlaceholder": "请输入图像描述…",
+    "generate": "生成图像 (3宝石)",
+    "generating": "生成中…",
+    "failed": "图像生成失败，宝石将退还。",
+    "insufficientGem": "宝石不足。"
+  },
+  "publish": {
+    "title": "发布到应用 (视觉小说)",
+    "description": "将此故事发布为 Liv-ay 应用内容。评估、注册和公开遵循应用现有流程；已发布作品仅可在 Studio 中编辑。",
+    "run": "发布",
+    "running": "发布中…",
+    "done": "发布完成 — 第{{publishNo}}次 (源版本 v{{versionNo}})",
+    "validationFailed": "未满足发布条件。请检查标题、简介(10字以上)、世界观和角色。",
+    "failed": "发布失败。"
+  },
+  "export": {
+    "title": "导出电子书 (EPUB)",
+    "description": "将此故事以四种语言的 EPUB 保存到您的电脑。在浏览器中生成，无需上传服务器，完全免费。",
+    "run": "生成 EPUB (ko/en/ja/zh)",
+    "progress": "正在构建 {{locale}}… {{pct}}%",
+    "done": "已保存四种语言的 EPUB。",
+    "failed": "导出失败。",
+    "pdf": "PDF ({{locale}})"
+  },
+  "translate": {
+    "run": "生成翻译草稿 (en/ja/zh — 每语言2宝石)",
+    "running": "翻译中…",
+    "done": "已翻译 {{count}} 个字段。手动修改的翻译将保留。",
+    "failed": "翻译失败，宝石将退还。"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "ひとつのソースを、あらゆるメディアへ"
+  },
+  "common": {
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "logout": "ログアウト"
+  },
+  "auth": {
+    "loginTitle": "Liv-ay Studio にログイン",
+    "loginDescription": "Liv-ay アプリと同じアカウントを使用します。",
+    "loginWithGoogle": "Google でログイン",
+    "loginError": "ログインに失敗しました。もう一度お試しください。"
+  },
+  "gate": {
+    "title": "Pro サブスクリプションが必要です",
+    "description": "Liv-ay Studio は Pro 会員専用です。アプリで Pro を購読するとすぐに利用できます。",
+    "expiredNotice": "サブスクリプションの有効期限が切れているため、読み取り専用で表示しています。編集・生成・公開は再購読後に利用できます。"
+  },
+  "projects": {
+    "title": "マイプロジェクト",
+    "empty": "まだプロジェクトがありません。",
+    "loadError": "プロジェクト一覧を読み込めませんでした。",
+    "newPlaceholder": "新しいプロジェクト名",
+    "create": "プロジェクトを作成",
+    "createFailed": "プロジェクトの作成に失敗しました。"
+  },
+  "editor": {
+    "add": {
+      "world": "+ 世界観",
+      "character": "+ キャラクター",
+      "story": "+ ストーリー"
+    },
+    "type": {
+      "world": "世界観",
+      "character": "キャラクター",
+      "story": "ストーリー",
+      "scene": "シーン",
+      "event": "イベント",
+      "asset": "アセット"
+    },
+    "deleteNode": "ノードを削除",
+    "deleteBlocked": "他のノードが参照しているため削除できません。",
+    "selectNode": "左側でノードを選択してください。",
+    "conflict": "このノードは別の場所で変更されました。最新の内容を読み込んでください。",
+    "reload": "最新を読み込む",
+    "saving": "保存中…",
+    "saved": "保存済み",
+    "field": {
+      "name_i18n": "名前",
+      "era_i18n": "時代",
+      "description_i18n": "説明",
+      "lore_text_i18n": "設定本文",
+      "title_i18n": "タイトル",
+      "synopsis_i18n": "あらすじ",
+      "genre_i18n": "ジャンル",
+      "summary_i18n": "要約",
+      "text_i18n": "本文",
+      "characterName": "キャラクター名",
+      "personality": "性格"
+    },
+    "extract": {
+      "title": "設定文から構造を生成",
+      "description": "設定文を貼り付けると、キャラクター・シーン・イベントが自動生成されます。(ジェム消費なし、100文字以上)",
+      "placeholder": "設定文を貼り付けてください…",
+      "run": "構造を生成",
+      "running": "生成中…",
+      "failed": "構造の生成に失敗しました。",
+      "done": "構造が生成されました。"
+    }
+  },
+  "assets": {
+    "title": "アセットライブラリ ({{count}})",
+    "kind": {
+      "character_base": "キャラクター全身",
+      "character_closeup": "クローズアップ",
+      "background": "背景",
+      "illustration": "挿絵",
+      "thumbnail": "サムネイル"
+    },
+    "promptPlaceholder": "画像の説明を入力…",
+    "generate": "画像を生成 (ジェム3)",
+    "generating": "生成中…",
+    "failed": "画像の生成に失敗しました。ジェムは返金されます。",
+    "insufficientGem": "ジェムが不足しています。"
+  },
+  "publish": {
+    "title": "アプリに公開 (ビジュアルノベル)",
+    "description": "このストーリーを Liv-ay アプリのコンテンツとして発行します。評価・登録・公開はアプリの既存手順に従い、発行後の編集は Studio でのみ可能です。",
+    "run": "発行",
+    "running": "発行中…",
+    "done": "発行完了 — {{publishNo}}回目 (原本バージョン v{{versionNo}})",
+    "validationFailed": "発行要件を満たしていません。タイトル・あらすじ(10文字以上)・世界観・キャラクターを確認してください。",
+    "failed": "発行に失敗しました。"
+  },
+  "export": {
+    "title": "電子書籍を書き出す (EPUB)",
+    "description": "このストーリーを4言語のEPUBとしてPCに保存します。サーバーへのアップロードなしにブラウザで生成され、無料です。",
+    "run": "EPUB生成 (ko/en/ja/zh)",
+    "progress": "{{locale}} をビルド中… {{pct}}%",
+    "done": "4言語のEPUBを保存しました。",
+    "failed": "書き出しに失敗しました。",
+    "pdf": "PDF ({{locale}})"
+  },
+  "translate": {
+    "run": "翻訳ドラフト生成 (en/ja/zh — 言語ごとにジェム2)",
+    "running": "翻訳中…",
+    "done": "{{count}}件のフィールドを翻訳しました。手動修正した翻訳は保持されます。",
+    "failed": "翻訳に失敗しました。ジェムは返金されます。"
+  }
+}

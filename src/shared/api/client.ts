@@ -1,0 +1,46 @@
+// studio-api 클라이언트 — 쓰기는 전부 이 REST 경유 (R6). 에러는 서버 규약
+// detail={code, params}를 ApiError로 정규화해 i18n 키 매핑에 쓴다.
+import { auth } from "../firebase";
+
+export class ApiError extends Error {
+  constructor(
+    public readonly code: string,
+    public readonly status: number,
+    public readonly params: Record<string, unknown> = {},
+  ) {
+    super(code);
+    this.name = "ApiError";
+  }
+}
+
+const BASE_URL: string = import.meta.env.VITE_STUDIO_API_URL ?? "";
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new ApiError("AUTH_REQUIRED", 401);
+  }
+  const token = await user.getIdToken();
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+  if (!res.ok) {
+    let detail: unknown;
+    try {
+      detail = (await res.json()).detail;
+    } catch {
+      detail = undefined;
+    }
+    if (detail && typeof detail === "object" && "code" in detail) {
+      const d = detail as { code: string; params?: Record<string, unknown> };
+      throw new ApiError(d.code, res.status, d.params ?? {});
+    }
+    throw new ApiError("HTTP_ERROR", res.status, { detail });
+  }
+  return res.json() as Promise<T>;
+}

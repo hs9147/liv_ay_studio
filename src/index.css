@@ -1,0 +1,124 @@
+:root {
+  font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.app-header nav {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.centered-screen {
+  max-width: 28rem;
+  margin: 15vh auto 0;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+main {
+  padding: 1rem 1.25rem;
+}
+
+.editor-layout {
+  display: grid;
+  grid-template-columns: 20rem 1fr;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.editor-tree ul {
+  list-style: none;
+  padding-left: 0.75rem;
+  margin: 0.25rem 0;
+}
+
+.tree-node {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  text-align: left;
+}
+
+.tree-node.selected {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.tree-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.field {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.field > span {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin-bottom: 0.2rem;
+}
+
+.field input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tiptap .ProseMirror {
+  min-height: 8rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 4px;
+  padding: 0.5rem;
+}
+
+.conflict-banner {
+  border: 1px solid #b45309;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.save-status {
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+.panel {
+  margin-top: 1rem;
+}
+
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+}
+
+.asset-grid img {
+  max-width: 100%;
+  border-radius: 4px;
+}
+
+.danger {
+  color: #b91c1c;
+}

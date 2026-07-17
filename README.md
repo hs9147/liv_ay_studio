@@ -10,6 +10,8 @@
 |------|------|------|
 | [**studio-final-spec-v1.3.md**](./docs/studio-final-spec-v1.3.md) | 통합 기획서 최종본 — 확정 사양, 아키텍처, 로드맵, Decision Log | ✅ **확정** |
 | [**server-decomposition-plan-v1.0.md**](./docs/server-decomposition-plan-v1.0.md) | 서버 기능별 분산 체제 검토 — backend 비대화 방지, 4개 배포 단위 | ✅ **확정** |
+| [**repo-operations-final-v1.1.md**](./docs/repo-operations-final-v1.1.md) | 레포지토리 운영 기준 — 3+1 저장소, Game Definition 소유권, 의존 규칙 | ✅ **확정** |
+| [repo-operations-draft-v1.0.md](./docs/repo-operations-draft-v1.0.md) | Repository 운영 제안서 | 초안 |
 | [**boardgame-runtime-final-v1.1.md**](./docs/boardgame-runtime-final-v1.1.md) | 보드게임 생성 시스템 — Game Definition 기반 범용 런타임, 3-Tier 모델 | ✅ **확정** |
 | [boardgame-runtime-draft-v1.0.md](./docs/boardgame-runtime-draft-v1.0.md) | Unity Runtime 기반 보드게임 생성 시스템 기획 | 초안 |
 | [**unity-runtime-impl-final-v1.1.md**](./docs/unity-runtime-impl-final-v1.1.md) | Unity Runtime 구현 설계 — 4레이어, 상태/연출 분리, 마일스톤 | ✅ **확정** |

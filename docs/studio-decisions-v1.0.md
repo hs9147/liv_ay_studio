@@ -37,7 +37,7 @@
 
 | # | 확정 | 원문 |
 |---|------|------|
-| 15 | **Source Content = 기존 콘텐츠 스키마 그 자체 (총괄 지시 2026-07 — 노드 트리 v1.0 폐기).** 작품 1개 = `studio_contents/{content_id}` 단일 문서, characters[]/events[]/scenes[]/background를 임베드(동일 스키마). Studio 고유 정보는 `studio.*` 네임스페이스로 격리. 기능은 그 위에 확장 설계(locale 오버레이·Asset Library·에디터 복제·버전). **⚠️ 현 구현(M4/M5 노드 기준)은 재정렬 필요 — 코드 착수는 총괄 확인 대기** | [스키마 명세 v2.0](./source-content-schema-v2.0.md) |
+| 15 | **⚠️ 스키마 모델 재설계 논의 중 (총괄 지시 2026-07).** 현 구현은 노드 트리(v1.0). 지시 방향: **확장 단일 스키마(superset)** — 기존 VN은 그 subset으로 재구성, 단일 소스, import/export 왕복 불필요(레거시 없음). 장단점 비교·권고는 논의 문서. **결정 전 신규 스키마 코드 착수 보류** | [설계 논의](./source-content-schema-design-discussion-v1.md) · (현 구현 [v1.0](./source-content-schema-v1.0.md)) |
 | 16 | VN 발행 파이프라인: 검증 → publish 버전 스냅샷 → 에셋 복제(`studio_assets/`→`contents/`, 발행물에 `studio_assets/` URL 0건) → context 합본 → `contents_public/private` 생성(기존 `create_content` 경로 재사용, 마커 설정) → 이력 기록. 필드 매핑은 명세 §3 표 그대로 | [매핑 명세](./vn-publish-mapping-v1.0.md) |
 
 ### 1.4 아키텍처

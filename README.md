@@ -24,7 +24,7 @@
 | [repo-operations-final-v1.1.md](./docs/repo-operations-final-v1.1.md) | 레포지토리 운영 — 3+1 저장소, contract 소유권 |
 | [requirements-feasibility-v1.0.md](./docs/requirements-feasibility-v1.0.md) | FR/NFR, 접근 정책 A-1~A-4, 수명주기, Go/No-Go |
 | [client-export-i18n-final-v1.1.md](./docs/client-export-i18n-final-v1.1.md) | 클라이언트 익스포트 + 4개 국어 전제 |
-| [source-content-schema-v1.0.md](./docs/source-content-schema-v1.0.md) | Source Content Firestore 스키마 |
+| [source-content-schema-v2.0.md](./docs/source-content-schema-v2.0.md) | Source Content 스키마 — **동일 스키마 + 확장**(v1.0 노드 모델 대체) |
 | [vn-publish-mapping-v1.0.md](./docs/vn-publish-mapping-v1.0.md) | VN 퍼블리시 필드 매핑·에셋 복제·공개 게이트 |
 | [existing-content-editing-final-v1.1.md](./docs/existing-content-editing-final-v1.1.md) | 단일 원본 원칙(A-4) — 이관/해제, 관할 마커 |
 | [content-versioning-final-v1.0.md](./docs/content-versioning-final-v1.0.md) | 버전관리 — 경계 스냅샷, 복원, 추적성 |

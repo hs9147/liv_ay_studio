@@ -14,6 +14,7 @@
 | [**requirements-feasibility-v1.0.md**](./docs/requirements-feasibility-v1.0.md) | 요구사항 구체화 및 Feasibility 검토 — FR/NFR, Go/No-Go 판정, 리스크, 실행 순서 | ✅ **확정** |
 | [**studio-implementation-plan-v1.0.md**](./docs/studio-implementation-plan-v1.0.md) | 총괄 PL 구현 계획 — 저장소별 작업, 마일스톤 M0~M6, 완료 기준, 검증 체계 | ✅ **확정** |
 | [**studio-architecture-design-v1.0.md**](./docs/studio-architecture-design-v1.0.md) | 아키텍처 설계 — 프론트/스튜디오 API 구현 구조, 데이터 설계, 핵심 시퀀스, 신뢰 경계 | ✅ **확정** |
+| [architecture-diagrams-v1.0.md](./docs/architecture-diagrams-v1.0.md) | 아키텍처 시각화 — 시스템 컨텍스트, 게이트/발행/익스포트 흐름, 수명주기, 진행 현황 (Mermaid) | 시각화 |
 | [source-content-schema-v1.0.md](./docs/source-content-schema-v1.0.md) | M0 산출물 ① — Source Content Firestore 스키마 (노드 타입별 필드, locale 축) | 🔍 검토 대기 |
 | [vn-publish-mapping-v1.0.md](./docs/vn-publish-mapping-v1.0.md) | M0 산출물 ② — VN 퍼블리시 필드 매핑, 에셋 복제·귀속, 공개 게이트 (실측 기반) | 🔍 검토 대기 |
 | [**client-export-i18n-final-v1.1.md**](./docs/client-export-i18n-final-v1.1.md) | 클라이언트 익스포트 + 4개 국어 기본 전제 — 목적지 분수령, 신뢰 경계, 타겟별 판정 | ✅ **확정** |

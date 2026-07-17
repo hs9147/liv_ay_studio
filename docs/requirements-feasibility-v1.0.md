@@ -58,10 +58,10 @@
 | FR-1.1 | Source Content 에디터 (Project → World/Character/Story → Scene → Event) | 계층 CRUD + 자동 저장. 기존 구조 추출 서비스로 "설정문 붙여넣기 → 구조 생성" 동작 | L |
 | FR-1.2 | **VN 퍼블리시 — 스키마 매핑 명세 선행** | ① 매핑 명세 문서(Source Content ↔ `contents_*`)가 코드보다 먼저 존재 ② 스튜디오 발행 콘텐츠가 기존 Flutter 앱 홈에 노출·플레이 완주 | M~L |
 | FR-1.3 | Asset Library (이미지 생성 연동) | 기존 image_gen 호출로 캐릭터/배경 생성·GCS 저장·에디터에서 참조 | M |
-| FR-1.4 | 전자책 익스포터 | Cloud Run Jobs 워커 1호(Pandoc+EbookLib+WeasyPrint). 마크다운 스토리 → EPUB 3.0/PDF 다운로드, epub.js 프리뷰 | M |
-| FR-1.5 | 익스포트 과금 연동 | credit_engine 선차감·실패 롤백. 잡 상태 실시간 구독(Firebase) | S |
+| FR-1.4 | 전자책 익스포터 *(C9로 개정: 서버 워커 → 클라이언트 빌더 — [client-export-i18n-final-v1.1](./client-export-i18n-final-v1.1.md))* | ~~Cloud Run Jobs 워커~~ → 클라이언트 EPUB 빌더(JSZip) + PDF(Paged.js), Web Worker 실행. 4개 국어 빌드(I3) | M |
+| FR-1.5 | 익스포트 과금 연동 *(C9·C10으로 개정)* | ~~잡 선차감·상태 구독~~ → 과금 포인트를 AI 생성·발행으로 이동 (총괄 승인 대기) | S |
 
-**Phase 1 스코프 컷 (PM 결정):** 다국어 동시 빌드(v1.3 §5.1)는 Phase 1에서 **제외** — 한국어판 EPUB로 파이프라인을 먼저 검증한다 (v1.3 §9-5와 정합). Rich Text 에디터는 TipTap 기본 기능만, Monaco/React Flow는 해당 에디터가 필요한 Phase로 이연.
+**Phase 1 스코프 컷 (PM 결정):** ~~다국어 동시 빌드(v1.3 §5.1)는 Phase 1에서 제외~~ *(I3로 번복 — 총괄 지시 "4개 국어 기본 전제". locale 축을 Phase 1 스키마부터 반영, 다국어 EPUB은 AI 초벌 기준으로 DoD 복귀. [client-export-i18n-final-v1.1](./client-export-i18n-final-v1.1.md) Part A)* Rich Text 에디터는 TipTap 기본 기능만, Monaco/React Flow는 해당 에디터가 필요한 Phase로 이연.
 
 ### Phase 2 — POD 굿즈 + 웹툰
 
@@ -97,7 +97,8 @@
 | NFR-2 | 게임 상태 결정론 (Phase 3) — 동일 커맨드 열=동일 상태 | Golden Replay 스위트 (릴리스 게이트) |
 | NFR-3 | contract SemVer + 소비자 지원 버전 명시 | CI에서 schemaVersion 호환성 검사 |
 | NFR-4 | GPU 비보유 — 전 GPU 워크로드 호스팅 추론 | 인프라 코드 리뷰 (자체 GPU 인스턴스 0) |
-| NFR-5 | 익스포트 잡 상태 5초 내 UI 반영 | Firebase 구독 지연 계측 |
+| NFR-5 | ~~익스포트 잡 상태 5초 내 UI 반영~~ *(C9로 대체: 클라 익스포트 진행률 UI — Web Worker 진행 이벤트)* | 진행률 표시 동작 확인 |
+| NFR-7 | UI·콘텐츠 4개 국어(ko/en/ja/zh) — 하드코딩 문자열 금지, `*_i18n` locale 축 (I1~I3) | i18n 키 CI lint + 4개 locale 빌드 검증 |
 | NFR-6 | 생성 비용 가시화 — 익스포트 1건당 외부 API 원가 로깅 | 잡별 원가 대시보드 (Phase 4 전 필수, §4 R4) |
 
 ---

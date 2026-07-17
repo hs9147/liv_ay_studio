@@ -85,5 +85,14 @@
     "generating": "Generating…",
     "failed": "Image generation failed. Gems are refunded.",
     "insufficientGem": "Not enough gems."
+  },
+  "publish": {
+    "title": "Publish to app (Visual Novel)",
+    "description": "Publishes this story as Liv-ay app content. Evaluation, registration, and release follow the app's existing process; published works are editable only in Studio.",
+    "run": "Publish",
+    "running": "Publishing…",
+    "done": "Published — release {{publishNo}} (source version v{{versionNo}})",
+    "validationFailed": "Publish requirements not met. Check title, synopsis (10+ chars), world, and characters.",
+    "failed": "Publishing failed."
   }
 }

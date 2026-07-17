@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 
 import { AssetPanel } from "./AssetPanel";
 import { ExtractPanel } from "./ExtractPanel";
+import { PublishPanel } from "./PublishPanel";
 import { NodeEditor } from "./NodeEditor";
 import { type StudioNode, useCreateNode, useDeleteNode, useNodes } from "./useNodes";
 
@@ -65,7 +66,10 @@ export function EditorPage() {
           <>
             <NodeEditor key={selected.node_id} projectId={projectId} node={selected} />
             {selected.type === "story" && (
-              <ExtractPanel projectId={projectId} storyNodeId={selected.node_id} />
+              <>
+                <ExtractPanel projectId={projectId} storyNodeId={selected.node_id} />
+                <PublishPanel projectId={projectId} storyNodeId={selected.node_id} />
+              </>
             )}
             <button
               type="button"

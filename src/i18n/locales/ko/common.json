@@ -85,5 +85,14 @@
     "generating": "생성 중…",
     "failed": "이미지 생성에 실패했습니다. 보석은 환불됩니다.",
     "insufficientGem": "보석이 부족합니다."
+  },
+  "publish": {
+    "title": "앱에 발행 (Visual Novel)",
+    "description": "이 스토리를 Liv-ay 앱 콘텐츠로 발행합니다. 발행 후 평가·등록·공개는 앱의 기존 절차를 따르며, 발행된 작품의 편집은 Studio에서만 가능합니다.",
+    "run": "발행",
+    "running": "발행 중…",
+    "done": "발행 완료 — {{publishNo}}회차 (원본 버전 v{{versionNo}})",
+    "validationFailed": "발행 요건이 충족되지 않았습니다. 제목·시놉시스(10자 이상)·세계관·캐릭터를 확인하세요.",
+    "failed": "발행에 실패했습니다."
   }
 }

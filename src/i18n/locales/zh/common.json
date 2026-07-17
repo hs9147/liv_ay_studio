@@ -85,5 +85,14 @@
     "generating": "生成中…",
     "failed": "图像生成失败，宝石将退还。",
     "insufficientGem": "宝石不足。"
+  },
+  "publish": {
+    "title": "发布到应用 (视觉小说)",
+    "description": "将此故事发布为 Liv-ay 应用内容。评估、注册和公开遵循应用现有流程；已发布作品仅可在 Studio 中编辑。",
+    "run": "发布",
+    "running": "发布中…",
+    "done": "发布完成 — 第{{publishNo}}次 (源版本 v{{versionNo}})",
+    "validationFailed": "未满足发布条件。请检查标题、简介(10字以上)、世界观和角色。",
+    "failed": "发布失败。"
   }
 }

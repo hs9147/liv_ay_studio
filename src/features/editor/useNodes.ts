@@ -86,3 +86,15 @@ export function useGenerateAsset(pid: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: nodesKey(pid) }),
   });
 }
+
+export function usePublishVn(pid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (storyNodeId: string) =>
+      api<{ content_id: string; publish_no: number; source_version_no: number }>(
+        `/api/v1/studio/projects/${pid}/stories/${storyNodeId}/publish/vn`,
+        { method: "POST" },
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["projects", pid, "nodes"] }),
+  });
+}

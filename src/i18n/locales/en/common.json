@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "One source, every medium"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Retry",
+    "logout": "Sign out"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Liv-ay Studio",
+    "loginDescription": "Use the same account as the Liv-ay app.",
+    "loginWithGoogle": "Sign in with Google",
+    "loginError": "Sign-in failed. Please try again."
+  },
+  "gate": {
+    "title": "Pro subscription required",
+    "description": "Liv-ay Studio is available to Pro subscribers only. Subscribe to Pro in the app to get started.",
+    "expiredNotice": "Your subscription has expired, so everything is read-only. Renew to edit, generate, and publish again."
+  },
+  "projects": {
+    "title": "My Projects",
+    "empty": "No projects yet.",
+    "loadError": "Failed to load your projects."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "一个源头，全媒体呈现"
+  },
+  "common": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "logout": "退出登录"
+  },
+  "auth": {
+    "loginTitle": "登录 Liv-ay Studio",
+    "loginDescription": "使用与 Liv-ay 应用相同的账号。",
+    "loginWithGoogle": "使用 Google 登录",
+    "loginError": "登录失败，请重试。"
+  },
+  "gate": {
+    "title": "需要 Pro 订阅",
+    "description": "Liv-ay Studio 仅面向 Pro 订阅用户。在应用中订阅 Pro 即可立即使用。",
+    "expiredNotice": "订阅已过期，当前为只读模式。续订后即可继续编辑、生成和发布。"
+  },
+  "projects": {
+    "title": "我的项目",
+    "empty": "还没有项目。",
+    "loadError": "无法加载项目列表。"
+  }
+}

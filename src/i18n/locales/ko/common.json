@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "하나의 소스, 모든 미디어"
+  },
+  "common": {
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
+    "logout": "로그아웃"
+  },
+  "auth": {
+    "loginTitle": "Liv-ay Studio에 로그인",
+    "loginDescription": "Liv-ay 앱과 동일한 계정을 사용합니다.",
+    "loginWithGoogle": "Google로 로그인",
+    "loginError": "로그인에 실패했습니다. 다시 시도해 주세요."
+  },
+  "gate": {
+    "title": "Pro 구독이 필요합니다",
+    "description": "Liv-ay Studio는 Pro 구독 사용자 전용입니다. 앱에서 Pro를 구독하면 바로 이용할 수 있습니다.",
+    "expiredNotice": "구독이 만료되어 읽기 전용으로 표시 중입니다. 편집·생성·발행은 재구독 후 이용할 수 있습니다."
+  },
+  "projects": {
+    "title": "내 프로젝트",
+    "empty": "아직 프로젝트가 없습니다.",
+    "loadError": "프로젝트 목록을 불러오지 못했습니다."
+  }
+}

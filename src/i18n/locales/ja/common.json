@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "Liv-ay Studio",
+    "tagline": "ひとつのソースを、あらゆるメディアへ"
+  },
+  "common": {
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "logout": "ログアウト"
+  },
+  "auth": {
+    "loginTitle": "Liv-ay Studio にログイン",
+    "loginDescription": "Liv-ay アプリと同じアカウントを使用します。",
+    "loginWithGoogle": "Google でログイン",
+    "loginError": "ログインに失敗しました。もう一度お試しください。"
+  },
+  "gate": {
+    "title": "Pro サブスクリプションが必要です",
+    "description": "Liv-ay Studio は Pro 会員専用です。アプリで Pro を購読するとすぐに利用できます。",
+    "expiredNotice": "サブスクリプションの有効期限が切れているため、読み取り専用で表示しています。編集・生成・公開は再購読後に利用できます。"
+  },
+  "projects": {
+    "title": "マイプロジェクト",
+    "empty": "まだプロジェクトがありません。",
+    "loadError": "プロジェクト一覧を読み込めませんでした。"
+  }
+}

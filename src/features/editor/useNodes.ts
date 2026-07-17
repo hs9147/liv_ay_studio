@@ -63,6 +63,28 @@ export function useSaveNode(pid: string) {
   });
 }
 
+// 순서 변경 (A-5 드래그앤드랍) — order만 조건부 PATCH. 낙관적 갱신으로 즉시 반영.
+export function useReorderNode(pid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ nodeId, baseUpdatedAt, order }: {
+      nodeId: string;
+      baseUpdatedAt: string;
+      order: number;
+    }) =>
+      api<StudioNode>(`/api/v1/studio/projects/${pid}/nodes/${nodeId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ base_updated_at: baseUpdatedAt, order }),
+      }),
+    onSuccess: (node) => {
+      qc.setQueryData<StudioNode[]>(nodesKey(pid), (prev) =>
+        prev?.map((n) => (n.node_id === node.node_id ? node : n)),
+      );
+    },
+    onError: () => qc.invalidateQueries({ queryKey: nodesKey(pid) }),
+  });
+}
+
 export function useExtract(pid: string) {
   const qc = useQueryClient();
   return useMutation({

@@ -109,5 +109,9 @@
     "running": "Translating…",
     "done": "{{count}} fields translated. Manual translations are preserved.",
     "failed": "Translation failed. Gems are refunded."
+  },
+  "graph": {
+    "title": "Character relationships",
+    "needCharacters": "Add at least two characters to see the graph."
   }
 }

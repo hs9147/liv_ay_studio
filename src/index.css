@@ -122,3 +122,13 @@ textarea {
 .danger {
   color: #b91c1c;
 }
+
+.relationship-graph {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.tree-node[draggable="true"] {
+  cursor: grab;
+}

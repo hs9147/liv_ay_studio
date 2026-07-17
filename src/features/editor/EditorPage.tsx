@@ -5,9 +5,11 @@ import { useParams } from "react-router-dom";
 import { AssetPanel } from "./AssetPanel";
 import { ExtractPanel } from "./ExtractPanel";
 import { PublishPanel } from "./PublishPanel";
+import { RelationshipGraph } from "./RelationshipGraph";
 import { ExportPanel } from "../export/ExportPanel";
 import { NodeEditor } from "./NodeEditor";
-import { type StudioNode, useCreateNode, useDeleteNode, useNodes } from "./useNodes";
+import { computeReorder } from "./reorder";
+import { type StudioNode, useCreateNode, useDeleteNode, useNodes, useReorderNode } from "./useNodes";
 
 const TREE_TYPES = ["world", "character", "story"] as const;
 
@@ -17,11 +19,12 @@ export function EditorPage() {
   const { data: nodes, isPending, error } = useNodes(projectId);
   const createNode = useCreateNode(projectId);
   const deleteNode = useDeleteNode(projectId);
+  const reorderNode = useReorderNode(projectId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const byParent = useMemo(() => {
     const map = new Map<string | null, StudioNode[]>();
-    for (const n of nodes ?? []) {
+    for (const n of [...(nodes ?? [])].sort((a, b) => a.order - b.order)) {
       const list = map.get(n.parent_id) ?? [];
       list.push(n);
       map.set(n.parent_id, list);
@@ -29,11 +32,20 @@ export function EditorPage() {
     return map;
   }, [nodes]);
 
+  const handleReorder = (draggedId: string, targetId: string) => {
+    const order = computeReorder(nodes ?? [], draggedId, targetId);
+    if (order === null) return;
+    const dragged = nodes?.find((n) => n.node_id === draggedId);
+    if (dragged) reorderNode.mutate({ nodeId: draggedId, baseUpdatedAt: dragged.updated_at, order });
+  };
+
   if (isPending) return <p>{t("common.loading")}</p>;
   if (error) return <p role="alert">{t("projects.loadError")}</p>;
 
   const selected = nodes?.find((n) => n.node_id === selectedId) ?? null;
-  const roots = (nodes ?? []).filter((n) => n.parent_id === null && n.type !== "asset");
+  const roots = (nodes ?? [])
+    .filter((n) => n.parent_id === null && n.type !== "asset")
+    .sort((a, b) => a.order - b.order);
 
   return (
     <div className="editor-layout">
@@ -57,6 +69,7 @@ export function EditorPage() {
               childrenNodes={byParent.get(node.node_id) ?? []}
               selectedId={selectedId}
               onSelect={setSelectedId}
+              onReorder={handleReorder}
             />
           ))}
         </ul>
@@ -68,6 +81,10 @@ export function EditorPage() {
             <NodeEditor key={selected.node_id} projectId={projectId} node={selected} />
             {selected.type === "story" && (
               <>
+                <RelationshipGraph
+                  story={selected}
+                  characters={(nodes ?? []).filter((n) => n.type === "character")}
+                />
                 <ExtractPanel projectId={projectId} storyNodeId={selected.node_id} />
                 <PublishPanel projectId={projectId} storyNodeId={selected.node_id} />
                 <ExportPanel projectId={projectId} storyNodeId={selected.node_id} />
@@ -99,17 +116,26 @@ function nodeLabel(node: StudioNode): string {
   return first || staticName || node.node_id;
 }
 
-function TreeItem({ node, childrenNodes, selectedId, onSelect }: {
+function TreeItem({ node, childrenNodes, selectedId, onSelect, onReorder }: {
   node: StudioNode;
   childrenNodes: StudioNode[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onReorder: (draggedId: string, targetId: string) => void;
 }) {
   const { t } = useTranslation();
   return (
     <li>
       <button
         type="button"
+        draggable
+        onDragStart={(e) => e.dataTransfer.setData("text/node-id", node.node_id)}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          const draggedId = e.dataTransfer.getData("text/node-id");
+          if (draggedId) onReorder(draggedId, node.node_id);
+        }}
         className={node.node_id === selectedId ? "tree-node selected" : "tree-node"}
         onClick={() => onSelect(node.node_id)}
       >
@@ -118,7 +144,14 @@ function TreeItem({ node, childrenNodes, selectedId, onSelect }: {
       {childrenNodes.length > 0 && (
         <ul>
           {childrenNodes.map((c) => (
-            <TreeItem key={c.node_id} node={c} childrenNodes={[]} selectedId={selectedId} onSelect={onSelect} />
+            <TreeItem
+              key={c.node_id}
+              node={c}
+              childrenNodes={[]}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              onReorder={onReorder}
+            />
           ))}
         </ul>
       )}

@@ -51,9 +51,9 @@
 
 | 구분 | 내용 |
 |------|------|
-| ✅ 완료 | M0(명세 2건) · M1(backend 도메인 재편 — 테스트 153 그린) · M2(studio-api + Pro 게이트 + NFR-8 자동 테스트) · M3(웹 스캐폴드 — i18n 첫 커밋, 검증 그린) |
-| 다음 | **M4** 에디터+Asset Library → **M5** VN 퍼블리시(마커·publish 버전·직렬화 모듈 포함) → **M6** 전자책 익스포터+수명주기+버전 API |
-| 부가 트랙 (M5 직후, 게이트 불포함) | 이관(import)/해제(release) · 발행 전 diff · import/release 버전 기록 |
+| ✅ 완료 | M0~M3(Phase 0) · **M4**(노드 CRUD+자동저장 409+구조 추출+Asset Library 선차감/환불+에디터 UI) · **M5**(VN 퍼블리시: 직렬화 모듈·publish 버전·에셋 복제 0건 검증·A-4 마커+앱 편집 가드) · **M6**(EPUB 워커 4-locale+판번호 · PDF Paged.js 인쇄 뷰 · 번역 초벌 · 수명주기 아카이브/복원 · 버전 목록/복원 API+export dedup) — backend 216 tests / frontend 14 tests 그린 |
+| 잔여 | 실환경 e2e(재배포→앱 플레이 완주 — 게이트 판정) · 아카이브 코호트 스캔 admin 라우트(ops) · 버전 목록/복원 UI |
+| 부가 트랙 (게이트 불포함) | 이관(import)/해제(release) · 발행 전 diff · import/release 버전 기록 |
 | Phase 1 게이트 (불변) | ① 스튜디오 작성 콘텐츠가 앱에서 플레이 완주 ② 4개 locale EPUB/PDF 다운로드 |
 
 ---

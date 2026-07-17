@@ -94,5 +94,13 @@
     "done": "发布完成 — 第{{publishNo}}次 (源版本 v{{versionNo}})",
     "validationFailed": "未满足发布条件。请检查标题、简介(10字以上)、世界观和角色。",
     "failed": "发布失败。"
+  },
+  "export": {
+    "title": "导出电子书 (EPUB)",
+    "description": "将此故事以四种语言的 EPUB 保存到您的电脑。在浏览器中生成，无需上传服务器，完全免费。",
+    "run": "生成 EPUB (ko/en/ja/zh)",
+    "progress": "正在构建 {{locale}}… {{pct}}%",
+    "done": "已保存四种语言的 EPUB。",
+    "failed": "导出失败。"
   }
 }

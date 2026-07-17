@@ -94,5 +94,13 @@
     "done": "Published — release {{publishNo}} (source version v{{versionNo}})",
     "validationFailed": "Publish requirements not met. Check title, synopsis (10+ chars), world, and characters.",
     "failed": "Publishing failed."
+  },
+  "export": {
+    "title": "Export eBook (EPUB)",
+    "description": "Saves this story as EPUBs in four languages to your computer. Built in your browser with no server upload — free of charge.",
+    "run": "Build EPUB (ko/en/ja/zh)",
+    "progress": "Building {{locale}}… {{pct}}%",
+    "done": "EPUBs saved in four languages.",
+    "failed": "Export failed."
   }
 }

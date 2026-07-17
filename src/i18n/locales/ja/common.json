@@ -94,5 +94,13 @@
     "done": "発行完了 — {{publishNo}}回目 (原本バージョン v{{versionNo}})",
     "validationFailed": "発行要件を満たしていません。タイトル・あらすじ(10文字以上)・世界観・キャラクターを確認してください。",
     "failed": "発行に失敗しました。"
+  },
+  "export": {
+    "title": "電子書籍を書き出す (EPUB)",
+    "description": "このストーリーを4言語のEPUBとしてPCに保存します。サーバーへのアップロードなしにブラウザで生成され、無料です。",
+    "run": "EPUB生成 (ko/en/ja/zh)",
+    "progress": "{{locale}} をビルド中… {{pct}}%",
+    "done": "4言語のEPUBを保存しました。",
+    "failed": "書き出しに失敗しました。"
   }
 }

@@ -94,5 +94,13 @@
     "done": "발행 완료 — {{publishNo}}회차 (원본 버전 v{{versionNo}})",
     "validationFailed": "발행 요건이 충족되지 않았습니다. 제목·시놉시스(10자 이상)·세계관·캐릭터를 확인하세요.",
     "failed": "발행에 실패했습니다."
+  },
+  "export": {
+    "title": "전자책 내보내기 (EPUB)",
+    "description": "이 스토리를 4개 국어 EPUB으로 내 컴퓨터에 저장합니다. 서버 업로드 없이 브라우저에서 생성되며 무료입니다.",
+    "run": "EPUB 생성 (ko/en/ja/zh)",
+    "progress": "{{locale}} 빌드 중… {{pct}}%",
+    "done": "4개 국어 EPUB이 저장되었습니다.",
+    "failed": "내보내기에 실패했습니다."
   }
 }

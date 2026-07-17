@@ -95,7 +95,7 @@ Game DNA(초안 §8)는 metadata.json으로 저장하며, 검색·추천·AI 생
 | 모듈 | 확정 내용 | 초안 대비 조정 |
 |------|-----------|----------------|
 | Loader | JSON 파싱, 스키마/무결성 검증, Asset 로드 → GameContext | 검증 강화 (§3.2) |
-| Board Engine | **v1: Square(grid), Hex, Node Graph** | Triangle/Free Position은 Tier 2 이후 (수요 확인 시) |
+| Board Engine | **v1: Square(grid), Linear/Circular Track, Node Graph** | Hex는 육각 좌표계가 필요한 레퍼런스 게임 등장 시점으로 이연, Triangle/Free Position은 Tier 2 이후 (U5로 개정 — [Unity 구현 설계](./unity-runtime-impl-final-v1.1.md)) |
 | Piece Engine | Pawn/Token/Card/Meeple/Unit, 속성은 **고정 필드가 아닌 key-value Stats + Tags** | HP/MP/Attack 등을 하드코딩하지 않음 — 게임마다 속성이 다름 |
 | Rule Engine | Event Driven, Trigger + Condition + Action, 프리미티브 조합 (§3.1) | 핵심 모듈 지위 유지 |
 | Turn Engine | **v1: Sequential, Round.** Simultaneous/Timer는 Tier 3(투표) 시점 | Real Time은 보류 — 보드게임 범위에서 근거 부족 |
@@ -167,7 +167,7 @@ Board Editor(드래그/페인트/레이어), 노드 기반 Rule Editor, Card/Pie
 | B5 | **변경** | Multiplayer: Host/Dedicated/Cloud | v1은 로컬 핫시트 + AI 대전. 네트워크는 기존 backend multi 인프라 재사용 검토 후 후속 | 3종 네트워크 토폴로지 동시 지원은 v1 물량 초과. 기존 플랫폼에 멀티 세션 인프라 존재 |
 | B6 | **변경** | AI Engine: LLM/BT/FSM 선택 가능 | 기본은 휴리스틱(FSM/유틸리티). LLM 플레이어는 Tier 3 소셜 게임 한정 후속 | 매 수 LLM 호출은 지연(수 초)·비용상 기본값 부적합. 소셜 추리 게임에서만 LLM 고유 가치 |
 | B7 | **추가** | (없음) | schemaVersion + JSON Schema 공식화 + Loader 검증 + 마이그레이션 정책 | Definition이 유일한 계약인 이상 스키마 거버넌스 부재 = 생태계 전체의 호환성 붕괴 |
-| B8 | **변경** | Board 6종, Turn 6종 즉시 지원 | Board는 Square/Hex/NodeGraph, Turn은 Sequential/Round부터. Real Time 보류 | Tier 1~3 레퍼런스 게임에 필요한 것부터. Real Time은 보드게임 범위에서 수요 근거 없음 |
+| B8 | **변경** | Board 6종, Turn 6종 즉시 지원 | Board는 Square/Track/NodeGraph, Turn은 Sequential/Round부터. Hex 이연, Real Time 보류 *(U5에서 개정: Hex → Linear/Circular Track 교체)* | Tier 1~3 레퍼런스 게임에 필요한 것부터. Track은 저비용·주사위 검증 가치, Hex 필요 게임(카탄급)은 v1 범위 외 |
 | B9 | **변경** | UI Engine 완전 자동 생성 | 자동 생성 + Definition 내 선언적 레이아웃 힌트 | 완전 자동 배치는 게임 간 품질 편차 큼. 힌트 필드가 에디터 UX와도 연결 |
 | B10 | **유지** | Studio는 Unity를 사용하지 않는다 / 게임별 매니저 금지 / Event+Condition+Action / Game Package 포맷 | 전면 채택 | 초안의 핵심 철학이 타당. 상위 문서 D10·D11과도 정합 |
 

@@ -22,6 +22,68 @@
   "projects": {
     "title": "My Projects",
     "empty": "No projects yet.",
-    "loadError": "Failed to load your projects."
+    "loadError": "Failed to load your projects.",
+    "newPlaceholder": "New project name",
+    "create": "Create project",
+    "createFailed": "Failed to create the project."
+  },
+  "editor": {
+    "add": {
+      "world": "+ World",
+      "character": "+ Character",
+      "story": "+ Story"
+    },
+    "type": {
+      "world": "World",
+      "character": "Character",
+      "story": "Story",
+      "scene": "Scene",
+      "event": "Event",
+      "asset": "Asset"
+    },
+    "deleteNode": "Delete node",
+    "deleteBlocked": "Cannot delete: other nodes reference this one.",
+    "selectNode": "Select a node on the left.",
+    "conflict": "This node was modified elsewhere. Load the latest version.",
+    "reload": "Load latest",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "field": {
+      "name_i18n": "Name",
+      "era_i18n": "Era",
+      "description_i18n": "Description",
+      "lore_text_i18n": "Lore",
+      "title_i18n": "Title",
+      "synopsis_i18n": "Synopsis",
+      "genre_i18n": "Genre",
+      "summary_i18n": "Summary",
+      "text_i18n": "Text",
+      "characterName": "Character name",
+      "personality": "Personality"
+    },
+    "extract": {
+      "title": "Generate structure from source text",
+      "description": "Paste your source text to auto-create characters, scenes, and events. (No gems charged, 100+ chars)",
+      "placeholder": "Paste your source text…",
+      "run": "Generate",
+      "running": "Generating…",
+      "failed": "Structure generation failed.",
+      "done": "Structure created."
+    }
+  },
+  "assets": {
+    "title": "Asset library ({{count}})",
+    "kind": {
+      "character_base": "Character (full)",
+      "character_closeup": "Character (close-up)",
+      "background": "Background",
+      "illustration": "Illustration",
+      "thumbnail": "Thumbnail"
+    },
+    "promptPlaceholder": "Describe the image…",
+    "generate": "Generate image (3 gems)",
+    "generating": "Generating…",
+    "failed": "Image generation failed. Gems are refunded.",
+    "insufficientGem": "Not enough gems."
   }
 }

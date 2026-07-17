@@ -22,6 +22,68 @@
   "projects": {
     "title": "내 프로젝트",
     "empty": "아직 프로젝트가 없습니다.",
-    "loadError": "프로젝트 목록을 불러오지 못했습니다."
+    "loadError": "프로젝트 목록을 불러오지 못했습니다.",
+    "newPlaceholder": "새 프로젝트 이름",
+    "create": "프로젝트 만들기",
+    "createFailed": "프로젝트 생성에 실패했습니다."
+  },
+  "editor": {
+    "add": {
+      "world": "+ 세계관",
+      "character": "+ 캐릭터",
+      "story": "+ 스토리"
+    },
+    "type": {
+      "world": "세계관",
+      "character": "캐릭터",
+      "story": "스토리",
+      "scene": "씬",
+      "event": "사건",
+      "asset": "에셋"
+    },
+    "deleteNode": "노드 삭제",
+    "deleteBlocked": "다른 노드가 참조 중이라 삭제할 수 없습니다.",
+    "selectNode": "왼쪽에서 노드를 선택하세요.",
+    "conflict": "다른 곳에서 이 노드가 수정되었습니다. 최신 내용을 불러오세요.",
+    "reload": "최신 내용 불러오기",
+    "saving": "저장 중…",
+    "saved": "저장됨",
+    "field": {
+      "name_i18n": "이름",
+      "era_i18n": "시대",
+      "description_i18n": "설명",
+      "lore_text_i18n": "설정 본문",
+      "title_i18n": "제목",
+      "synopsis_i18n": "시놉시스",
+      "genre_i18n": "장르",
+      "summary_i18n": "요약",
+      "text_i18n": "본문",
+      "characterName": "캐릭터 이름",
+      "personality": "성격"
+    },
+    "extract": {
+      "title": "설정문에서 구조 생성",
+      "description": "설정문을 붙여넣으면 캐릭터·씬·사건이 자동 생성됩니다. (보석 미차감, 100자 이상)",
+      "placeholder": "설정문을 붙여넣으세요…",
+      "run": "구조 생성",
+      "running": "생성 중…",
+      "failed": "구조 생성에 실패했습니다.",
+      "done": "구조가 생성되었습니다."
+    }
+  },
+  "assets": {
+    "title": "에셋 라이브러리 ({{count}})",
+    "kind": {
+      "character_base": "캐릭터 전신",
+      "character_closeup": "캐릭터 클로즈업",
+      "background": "배경",
+      "illustration": "삽화",
+      "thumbnail": "썸네일"
+    },
+    "promptPlaceholder": "이미지 설명을 입력하세요…",
+    "generate": "이미지 생성 (보석 3)",
+    "generating": "생성 중…",
+    "failed": "이미지 생성에 실패했습니다. 보석은 환불됩니다.",
+    "insufficientGem": "보석이 부족합니다."
   }
 }

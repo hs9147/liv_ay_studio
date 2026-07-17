@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { Link, Route, Routes } from "react-router-dom";
 
+import { EditorPage } from "../features/editor/EditorPage";
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProGateScreen } from "../features/auth/ProGateScreen";
 import { logout, useAuth } from "../features/auth/useAuth";
@@ -52,7 +54,7 @@ export default function App() {
   return (
     <>
       <header className="app-header">
-        <span>{t("app.title")}</span>
+        <Link to="/">{t("app.title")}</Link>
         <nav>
           <LanguageSwitcher />
           <button type="button" onClick={() => logout()}>
@@ -60,7 +62,10 @@ export default function App() {
           </button>
         </nav>
       </header>
-      <StudioHome />
+      <Routes>
+        <Route path="/" element={<StudioHome />} />
+        <Route path="/projects/:projectId" element={<EditorPage />} />
+      </Routes>
     </>
   );
 }

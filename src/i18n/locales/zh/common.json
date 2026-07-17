@@ -22,6 +22,68 @@
   "projects": {
     "title": "我的项目",
     "empty": "还没有项目。",
-    "loadError": "无法加载项目列表。"
+    "loadError": "无法加载项目列表。",
+    "newPlaceholder": "新项目名称",
+    "create": "创建项目",
+    "createFailed": "项目创建失败。"
+  },
+  "editor": {
+    "add": {
+      "world": "+ 世界观",
+      "character": "+ 角色",
+      "story": "+ 故事"
+    },
+    "type": {
+      "world": "世界观",
+      "character": "角色",
+      "story": "故事",
+      "scene": "场景",
+      "event": "事件",
+      "asset": "素材"
+    },
+    "deleteNode": "删除节点",
+    "deleteBlocked": "其他节点正在引用，无法删除。",
+    "selectNode": "请在左侧选择一个节点。",
+    "conflict": "该节点已在其他位置被修改，请加载最新内容。",
+    "reload": "加载最新",
+    "saving": "保存中…",
+    "saved": "已保存",
+    "field": {
+      "name_i18n": "名称",
+      "era_i18n": "时代",
+      "description_i18n": "描述",
+      "lore_text_i18n": "设定正文",
+      "title_i18n": "标题",
+      "synopsis_i18n": "简介",
+      "genre_i18n": "类型",
+      "summary_i18n": "摘要",
+      "text_i18n": "正文",
+      "characterName": "角色名称",
+      "personality": "性格"
+    },
+    "extract": {
+      "title": "从设定文生成结构",
+      "description": "粘贴设定文即可自动生成角色、场景和事件。(不消耗宝石，100字以上)",
+      "placeholder": "请粘贴设定文…",
+      "run": "生成结构",
+      "running": "生成中…",
+      "failed": "结构生成失败。",
+      "done": "结构已生成。"
+    }
+  },
+  "assets": {
+    "title": "素材库 ({{count}})",
+    "kind": {
+      "character_base": "角色全身",
+      "character_closeup": "角色特写",
+      "background": "背景",
+      "illustration": "插画",
+      "thumbnail": "缩略图"
+    },
+    "promptPlaceholder": "请输入图像描述…",
+    "generate": "生成图像 (3宝石)",
+    "generating": "生成中…",
+    "failed": "图像生成失败，宝石将退还。",
+    "insufficientGem": "宝石不足。"
   }
 }

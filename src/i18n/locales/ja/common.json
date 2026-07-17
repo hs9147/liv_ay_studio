@@ -22,6 +22,68 @@
   "projects": {
     "title": "マイプロジェクト",
     "empty": "まだプロジェクトがありません。",
-    "loadError": "プロジェクト一覧を読み込めませんでした。"
+    "loadError": "プロジェクト一覧を読み込めませんでした。",
+    "newPlaceholder": "新しいプロジェクト名",
+    "create": "プロジェクトを作成",
+    "createFailed": "プロジェクトの作成に失敗しました。"
+  },
+  "editor": {
+    "add": {
+      "world": "+ 世界観",
+      "character": "+ キャラクター",
+      "story": "+ ストーリー"
+    },
+    "type": {
+      "world": "世界観",
+      "character": "キャラクター",
+      "story": "ストーリー",
+      "scene": "シーン",
+      "event": "イベント",
+      "asset": "アセット"
+    },
+    "deleteNode": "ノードを削除",
+    "deleteBlocked": "他のノードが参照しているため削除できません。",
+    "selectNode": "左側でノードを選択してください。",
+    "conflict": "このノードは別の場所で変更されました。最新の内容を読み込んでください。",
+    "reload": "最新を読み込む",
+    "saving": "保存中…",
+    "saved": "保存済み",
+    "field": {
+      "name_i18n": "名前",
+      "era_i18n": "時代",
+      "description_i18n": "説明",
+      "lore_text_i18n": "設定本文",
+      "title_i18n": "タイトル",
+      "synopsis_i18n": "あらすじ",
+      "genre_i18n": "ジャンル",
+      "summary_i18n": "要約",
+      "text_i18n": "本文",
+      "characterName": "キャラクター名",
+      "personality": "性格"
+    },
+    "extract": {
+      "title": "設定文から構造を生成",
+      "description": "設定文を貼り付けると、キャラクター・シーン・イベントが自動生成されます。(ジェム消費なし、100文字以上)",
+      "placeholder": "設定文を貼り付けてください…",
+      "run": "構造を生成",
+      "running": "生成中…",
+      "failed": "構造の生成に失敗しました。",
+      "done": "構造が生成されました。"
+    }
+  },
+  "assets": {
+    "title": "アセットライブラリ ({{count}})",
+    "kind": {
+      "character_base": "キャラクター全身",
+      "character_closeup": "クローズアップ",
+      "background": "背景",
+      "illustration": "挿絵",
+      "thumbnail": "サムネイル"
+    },
+    "promptPlaceholder": "画像の説明を入力…",
+    "generate": "画像を生成 (ジェム3)",
+    "generating": "生成中…",
+    "failed": "画像の生成に失敗しました。ジェムは返金されます。",
+    "insufficientGem": "ジェムが不足しています。"
   }
 }

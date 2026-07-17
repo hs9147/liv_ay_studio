@@ -17,7 +17,7 @@
 | [architecture-diagrams-v1.0.md](./docs/architecture-diagrams-v1.0.md) | 아키텍처 시각화 — 시스템 컨텍스트, 게이트/발행/익스포트 흐름, 수명주기, 진행 현황 (Mermaid) | 시각화 |
 | [source-content-schema-v1.0.md](./docs/source-content-schema-v1.0.md) | M0 산출물 ① — Source Content Firestore 스키마 (노드 타입별 필드, locale 축) | 🔍 검토 대기 |
 | [vn-publish-mapping-v1.0.md](./docs/vn-publish-mapping-v1.0.md) | M0 산출물 ② — VN 퍼블리시 필드 매핑, 에셋 복제·귀속, 공개 게이트 (실측 기반) | 🔍 검토 대기 |
-| [existing-content-editing-review-v1.0.md](./docs/existing-content-editing-review-v1.0.md) | 기존 콘텐츠의 Studio 편집 검토 — 복제 가져오기(A안) 권고, A-3 개정안 | 🔍 총괄 결정 대기 |
+| [**existing-content-editing-final-v1.1.md**](./docs/existing-content-editing-final-v1.1.md) | 기존 콘텐츠의 Studio 편집 — **단일 원본 원칙(A-4)**: 이관/해제, 관할 마커, 재발행 의미론 | ✅ **확정** |
 | [**client-export-i18n-final-v1.1.md**](./docs/client-export-i18n-final-v1.1.md) | 클라이언트 익스포트 + 4개 국어 기본 전제 — 목적지 분수령, 신뢰 경계, 타겟별 판정 | ✅ **확정** |
 | [client-export-draft-v1.0.md](./docs/client-export-draft-v1.0.md) | 사용자 컴퓨팅 파워 활용 익스포트 제안 | 초안 |
 | [repo-operations-draft-v1.0.md](./docs/repo-operations-draft-v1.0.md) | Repository 운영 제안서 | 초안 |

@@ -50,6 +50,7 @@ story 노드 (발행 단위)
 | `thumbnail_url` | thumbnail asset | **복제 URL** (§6) |
 | `max_players` | `S.publish_settings.max_players` | Phase 1 = 1 고정 |
 | `status` | — | `saved` 고정. `eval_score:0, is_published:false, avg_rating/rating_count/play_count:0` 등 나머지 통계·플래그 필드는 기존 경로의 초기값 그대로 — **매핑 계층이 건드리지 않는다** |
+| `managed_by_studio` | — | **`true` 고정 (A-4 단일 원본 — 총괄 확정).** 이 마커가 있는 동안 앱 사용자 편집 경로는 서버가 403 거부. 상세: [단일 원본 확정안](./existing-content-editing-final-v1.1.md) §2 |
 
 ### 3.2 → `contents_private.characters[]`
 
@@ -85,8 +86,9 @@ story 노드 (발행 단위)
 ## 4. 재발행 (같은 story의 갱신)
 
 - `project.published_contents`에서 `content_id` 조회 → 기존 `create_content(content_id=…)` 갱신 경로 사용(실측: author 검증 + update + 통계 필드 보존 + character_id name 승계가 이미 구현되어 있음).
-- **공개 중(`is_published:true`) 콘텐츠 재발행 정책: 허용하되 기존 앱과 동일 규칙 적용.** 갱신 후 상태·재평가 요건은 기존 플랫폼 정책을 그대로 따른다 — Studio가 특례를 만들지 않는다. (기존 앱 확인 결과 `ContentUpdateRequest` 주석 기준 "퍼블리시 전에만 수정 가능" — 공개 중이면 매핑 계층도 갱신을 거부하고 언퍼블리시를 안내한다.)
+- **공개 중(`is_published:true`) 콘텐츠 재발행: 기존 수정 의미론 승계 (실측 정정).** `ContentUpdateRequest` 주석("퍼블리시 전에만 수정 가능")과 달리, 실제 `update_content`는 공개 중 수정을 차단하지 않고 **자동 언퍼블리시**(`status→saved`, `is_published→false`) 후 재평가→등록→공개 절차를 재요구한다. Studio 재발행도 동일 의미론을 따른다 — 특례·신규 정책 없음.
 - 재발행 시 에셋은 전량 재복제가 아니라 **변경분만 복제**(복제 시 원본 asset 노드의 `updated_at` 비교).
+- **편집 경합 없음 보장 (A-4):** 발행 시 설정된 `managed_by_studio` 마커가 앱 편집 경로를 차단하므로, 재발행 대상 문서가 앱에서 변경되어 있을 가능성은 구조적으로 없다. 마커 해제(release) 후에는 해당 content_id로의 재발행이 불가하다(신규 발행만 가능 — [단일 원본 확정안](./existing-content-editing-final-v1.1.md) §2.2).
 
 ## 5. 공개 게이트 — Studio는 우회하지 않는다 (실측 확정)
 

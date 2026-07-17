@@ -138,7 +138,9 @@ get_current_user (기존 승계 — 토큰 검증, 영구정지 차단)
 | `/api/v1/studio/projects/{pid}/extract` | POST | pro | 설정문 → 구조 추출 (기존 서비스 중계, **Idempotency-Key 대상**) |
 | `/api/v1/studio/projects/{pid}/assets/generate` | POST | pro | 이미지 생성 (크레딧 선차감, **Idempotency-Key 대상**) |
 | `/api/v1/studio/projects/{pid}/translate` | POST | pro | locale 파생 초벌 생성 (I3) |
-| `/api/v1/studio/projects/{pid}/publish/vn` | POST | pro | VN 퍼블리시 (§5-4) |
+| `/api/v1/studio/projects/{pid}/publish/vn` | POST | pro | VN 퍼블리시 (§5-4) — 발행 문서에 `managed_by_studio` 마커 설정 (A-4) |
+| `/api/v1/studio/projects/import` | POST | pro | 기존 콘텐츠 이관 — 역매핑 + 마커 설정 (A-4, M5 직후 트랙) |
+| `/api/v1/studio/projects/{pid}/release` | POST | read | 이관 해제 — 마커 해제, 앱 편집권 복귀. 만료자 허용(영구 잠김 방지 — A-4) |
 | `/api/v1/studio/projects/{pid}/export-snapshot` | GET | read | 클라 익스포터 입력 스냅샷 (다운로드 계열 — 만료자 허용) |
 | `/api/v1/studio/lifecycle/restore` · `/purge` | POST | read | 재구독 복원 · 즉시 삭제 (A-2) |
 

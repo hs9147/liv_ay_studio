@@ -12,6 +12,7 @@
 | [**server-decomposition-plan-v1.0.md**](./docs/server-decomposition-plan-v1.0.md) | 서버 기능별 분산 체제 검토 — backend 비대화 방지, 4개 배포 단위 | ✅ **확정** |
 | [**repo-operations-final-v1.1.md**](./docs/repo-operations-final-v1.1.md) | 레포지토리 운영 기준 — 3+1 저장소, Game Definition 소유권, 의존 규칙 | ✅ **확정** |
 | [**requirements-feasibility-v1.0.md**](./docs/requirements-feasibility-v1.0.md) | 요구사항 구체화 및 Feasibility 검토 — FR/NFR, Go/No-Go 판정, 리스크, 실행 순서 | ✅ **확정** |
+| [**studio-implementation-plan-v1.0.md**](./docs/studio-implementation-plan-v1.0.md) | 총괄 PL 구현 계획 — 저장소별 작업, 마일스톤 M0~M6, 완료 기준, 검증 체계 | ✅ **확정** |
 | [**client-export-i18n-final-v1.1.md**](./docs/client-export-i18n-final-v1.1.md) | 클라이언트 익스포트 + 4개 국어 기본 전제 — 목적지 분수령, 신뢰 경계, 타겟별 판정 | ✅ **확정** |
 | [client-export-draft-v1.0.md](./docs/client-export-draft-v1.0.md) | 사용자 컴퓨팅 파워 활용 익스포트 제안 | 초안 |
 | [repo-operations-draft-v1.0.md](./docs/repo-operations-draft-v1.0.md) | Repository 운영 제안서 | 초안 |

@@ -101,6 +101,13 @@
     "run": "Build EPUB (ko/en/ja/zh)",
     "progress": "Building {{locale}}… {{pct}}%",
     "done": "EPUBs saved in four languages.",
-    "failed": "Export failed."
+    "failed": "Export failed.",
+    "pdf": "PDF ({{locale}})"
+  },
+  "translate": {
+    "run": "Generate draft translations (en/ja/zh — 2 gems per locale)",
+    "running": "Translating…",
+    "done": "{{count}} fields translated. Manual translations are preserved.",
+    "failed": "Translation failed. Gems are refunded."
   }
 }

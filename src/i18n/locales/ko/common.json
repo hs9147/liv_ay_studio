@@ -101,6 +101,13 @@
     "run": "EPUB 생성 (ko/en/ja/zh)",
     "progress": "{{locale}} 빌드 중… {{pct}}%",
     "done": "4개 국어 EPUB이 저장되었습니다.",
-    "failed": "내보내기에 실패했습니다."
+    "failed": "내보내기에 실패했습니다.",
+    "pdf": "PDF ({{locale}})"
+  },
+  "translate": {
+    "run": "번역 초벌 생성 (en/ja/zh — locale당 보석 2)",
+    "running": "번역 중…",
+    "done": "{{count}}개 필드가 번역되었습니다. 수동 수정한 번역은 유지됩니다.",
+    "failed": "번역에 실패했습니다. 보석은 환불됩니다."
   }
 }

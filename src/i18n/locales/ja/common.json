@@ -101,6 +101,13 @@
     "run": "EPUB生成 (ko/en/ja/zh)",
     "progress": "{{locale}} をビルド中… {{pct}}%",
     "done": "4言語のEPUBを保存しました。",
-    "failed": "書き出しに失敗しました。"
+    "failed": "書き出しに失敗しました。",
+    "pdf": "PDF ({{locale}})"
+  },
+  "translate": {
+    "run": "翻訳ドラフト生成 (en/ja/zh — 言語ごとにジェム2)",
+    "running": "翻訳中…",
+    "done": "{{count}}件のフィールドを翻訳しました。手動修正した翻訳は保持されます。",
+    "failed": "翻訳に失敗しました。ジェムは返金されます。"
   }
 }

@@ -77,6 +77,19 @@ export function ExportPanel({ projectId, storyNodeId }: { projectId: string; sto
       )}
       {phase.state === "done" && <p>{t("export.done")}</p>}
       {phase.state === "error" && <p role="alert">{t("export.failed")}</p>}
+      <p>
+        {SUPPORTED_LOCALES.map((locale) => (
+          <button
+            key={locale}
+            type="button"
+            onClick={() =>
+              window.open(`/projects/${projectId}/print/${storyNodeId}?locale=${locale}`, "_blank")
+            }
+          >
+            {t("export.pdf", { locale })}
+          </button>
+        ))}
+      </p>
     </details>
   );
 }

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Route, Routes } from "react-router-dom";
 
 import { EditorPage } from "../features/editor/EditorPage";
+import { PrintPage } from "../features/export/PrintPage";
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProGateScreen } from "../features/auth/ProGateScreen";
 import { logout, useAuth } from "../features/auth/useAuth";
@@ -65,6 +66,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<StudioHome />} />
         <Route path="/projects/:projectId" element={<EditorPage />} />
+        <Route path="/projects/:projectId/print/:storyNodeId" element={<PrintPage />} />
       </Routes>
     </>
   );

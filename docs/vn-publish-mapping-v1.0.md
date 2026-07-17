@@ -98,7 +98,7 @@ story 노드 (발행 단위)
 | 작품등록 | `eval_score ≥ EVAL_MIN_PUBLISH`, `is_appropriate ≠ false` | 기존 `register_content` 그대로 |
 | 공개 | `creator_grade ∈ {creator, pro_creator}`, `eval_score ≥ 60`, `copyright_hold` 없음 | 기존 `publish_content` 그대로 |
 
-**정책 확인 필요 (총괄) — 유일한 열린 결정:** Pro 구독자(A-1로 Studio 접근 가능)가 `creator_grade` 미달이면 발행물을 **공개까지 가져갈 수 없다**(등록·비공개 상태까지만). A-1 확정 시 "creator_grade는 수익 정산 전용 지위"로 정리되었으나, 실측상 공개 게이트에도 관여한다. 선택지: (a) 현행 유지 — Studio 사용자도 creator 등급을 별도로 획득해야 공개 가능 (b) 공개 게이트의 creator_grade 요건을 Pro 구독으로도 충족 인정. **본 명세는 (a) 현행 유지를 기본값으로 구현하고**, (b)는 기존 플랫폼 정책 변경이므로 총괄 결정 시 별도 반영한다.
+**공개 게이트의 creator_grade 요건 — ✅ 총괄 확정 (2026-07): (a) 현행 유지.** Pro 구독은 Studio 접근(A-1)을 열 뿐이며, 앱 공개는 기존 규칙대로 creator 등급 획득이 필요하다(미달 시 등록·비공개 상태까지). 이는 A-3(기존 플랫폼 정책 불변)과 정합하며, Studio 발행 UI는 creator 등급 미달 사용자에게 "공개하려면 creator 등급 필요"를 안내한다. *(검토 이력: (b) Pro 구독으로 공개 게이트 충족 인정안은 기존 플랫폼 정책 변경이므로 기각.)*
 
 ## 6. 에셋 복제·귀속 (② — A-2의 성립 조건)
 

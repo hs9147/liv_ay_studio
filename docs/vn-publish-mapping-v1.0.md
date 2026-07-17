@@ -11,10 +11,11 @@
 ```
 story 노드 (발행 단위)
   → ① 사전 검증 (참조 무결성 · 티어 한도 · 필수 필드)
+  → ②′ publish 버전 스냅샷 생성 (경계 버전관리 — content-versioning-final §2)
   → ② 에셋 복제 (studio_assets/ → contents/ 네임스페이스)      [A-2 수명 분리]
   → ③ context 합본 생성 · GCS 업로드
   → ④ contents_public + contents_private 문서 생성 (batch — 기존 create_content와 동일 원자성)
-  → ⑤ 발행 이력 기록 (project.published_contents)
+  → ⑤ 발행 이력 기록 (project.published_contents + studio_meta.source_version_no)
   → 이후: 평가·등록·공개는 기존 앱 플로우 그대로 (§5 — Studio는 우회 경로를 만들지 않는다)
 ```
 
@@ -80,7 +81,8 @@ story 노드 (발행 단위)
 
 ### 3.5 Studio 역참조 메타 (신규 필드 — private에만)
 
-`contents_private.studio_meta = {source_project_id, source_story_id, publish_no, i18n:{…}}`.
+`contents_private.studio_meta = {source_project_id, source_story_id, publish_no, source_version_no, i18n:{…}}`.
+`source_version_no`는 이 발행물이 나간 원본 버전([버전관리 확정안](./content-versioning-final-v1.0.md) §5 추적성).
 용도: ① 재발행 대상 식별 ② 기존 스키마가 수용하지 못하는 `*_i18n` 확장의 보존(전자책 재익스포트 시 사용하지 않음 — Studio 원본이 항상 정본). 기존 앱 코드는 이 필드를 읽지 않으므로 무영향. **역방향 동기화 근거로 사용 금지** (A-3 단방향).
 
 ## 4. 재발행 (같은 story의 갱신)

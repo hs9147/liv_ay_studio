@@ -114,6 +114,7 @@ Phase 1의 최우선 검증 항목 — 이 매핑이 어긋나면 이후 모든 
 | 작업 | 내용 |
 |------|------|
 | 매핑 계층 | M0 매핑 명세의 코드화: Source Content → `contents_*` 신규 문서 생성 + `managed_by_studio` 마커 설정(A-4 — 앱 편집 경로 서버 차단 가드 포함). 기존 문서에 대한 쓰기는 자기 발행물 갱신뿐 |
+| 직렬화 모듈 + publish 버전 기록 | 스냅샷 직렬화(버전·아카이브·export-snapshot 공용 포맷) + 발행 시 `publish` 버전·`source_version_no` 기록 — [버전관리 확정안](./content-versioning-final-v1.0.md) §8 (소급 불가 항목) |
 | 이관·해제 (M5 직후 부가 트랙) | 기존 콘텐츠 import(역매핑) + release. Phase 1 게이트 불포함 — [단일 원본 확정안](./existing-content-editing-final-v1.1.md) |
 | 에셋 복제·귀속 | 발행 시점에 참조 에셋을 발행 콘텐츠 네임스페이스로 GCS 복제 — 발행물이 Studio 데이터와 수명을 공유하지 않게 (A-2) |
 | 발행 API + UI | 발행은 서버 수행(신뢰 경계 — 익스포트가 아닌 서버 매핑). Studio에 발행 버튼·상태 표시 |
@@ -127,6 +128,7 @@ Phase 1의 최우선 검증 항목 — 이 매핑이 어긋나면 이후 모든 
 | EPUB 빌더 (클라) | JSZip 직조립 빌더 — Web Worker 실행, 진행률 UI(NFR-5 대체), File System API 저장. GCS 업로드 없음 (C1 — 로컬 다운로드 목적지) |
 | PDF (클라) | Paged.js + 브라우저 인쇄 엔진. 품질 미달 실측 시 서버 WeasyPrint 폴백 재개방 판단은 총괄 보고 후 (C3) |
 | 4개 국어 빌드 (I3) | 기존 번역 파이프라인으로 타 locale 초벌 생성 + 필드별 수동 오버라이드 → 4개 locale EPUB 빌드 동작 (검수는 출시 차단 조건 아님) |
+| 버전 목록·복원 + export dedup | 버전 API(목록/다운로드/restore) + export 버전 dedup + EPUB 판번호 기입 — 버전관리 확정안 §8 |
 | 과금 확정 반영 (FR-1.5) | 클라 익스포트=무과금 확정(C10) — 익스포트 경로에 과금 코드 없음을 확인하는 것이 작업의 전부 |
 | 만료 수명주기 (FR-1.6, A-2) | ① 읽기 전용은 M2 게이트가 이미 처리 ② 아카이브 스케줄 잡(만료+1개월: Firestore→GCS `studio_archive/` JSON 이관, 에셋 Archive 클래스 전환, 재구독 복원) ③ GCS lifecycle 규칙(+1년 삭제 — `storage.lifecycle.json` 기존 방식) ④ 즉시 삭제 API(Studio 결과물 한정, 기존 탈퇴 플로우와 동일 계열 확인 절차) |
 

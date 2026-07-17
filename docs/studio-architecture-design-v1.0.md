@@ -141,7 +141,9 @@ get_current_user (기존 승계 — 토큰 검증, 영구정지 차단)
 | `/api/v1/studio/projects/{pid}/publish/vn` | POST | pro | VN 퍼블리시 (§5-4) — 발행 문서에 `managed_by_studio` 마커 설정 (A-4) |
 | `/api/v1/studio/projects/import` | POST | pro | 기존 콘텐츠 이관 — 역매핑 + 마커 설정 (A-4, M5 직후 트랙) |
 | `/api/v1/studio/projects/{pid}/release` | POST | read | 이관 해제 — 마커 해제, 앱 편집권 복귀. 만료자 허용(영구 잠김 방지 — A-4) |
-| `/api/v1/studio/projects/{pid}/export-snapshot` | GET | read | 클라 익스포터 입력 스냅샷 (다운로드 계열 — 만료자 허용) |
+| `/api/v1/studio/projects/{pid}/export-snapshot` | GET | read | 클라 익스포터 입력 스냅샷 (다운로드 계열 — 만료자 허용). 변경분 있으면 `export` 버전 생성 ([버전관리](./content-versioning-final-v1.0.md)) |
+| `/api/v1/studio/projects/{pid}/versions` · `/{vid}` | GET | read | 버전 메타 목록·스냅샷 다운로드 (경계 스냅샷 — 버전관리 확정안 §7) |
+| `/api/v1/studio/projects/{pid}/versions/{vid}/restore` | POST | pro | 버전 복원 (복원 전 자동 백업, 발행물 무영향) |
 | `/api/v1/studio/lifecycle/restore` · `/purge` | POST | read | 재구독 복원 · 즉시 삭제 (A-2) |
 
 - AI 호출 라우트는 기존 `_IDEMPOTENT_PATHS` 패턴에 등록해 타임아웃 재시도 중복 과금을 차단한다(승계).
@@ -175,6 +177,7 @@ studio_projects/{project_id}
 | `studio_assets/{uid}/{project_id}/{asset_id}.png` | Studio 생성 에셋 원본 | A-2 수명주기 적용 |
 | `contents/{content_id}/...` (기존 네임스페이스) | **발행 시 복제된 에셋** | 기존 플랫폼 정책 (Studio와 수명 분리) |
 | `studio_archive/{uid}/{project_id}.json` | 아카이브 이관본 | +1년 lifecycle 삭제 (기존 `storage.lifecycle.json` 방식에 prefix 규칙 추가) |
+| `studio_versions/{uid}/{project_id}/v{n}.json` | 경계 스냅샷 (import/publish/export/release) | [버전관리 확정안](./content-versioning-final-v1.0.md) §6 — 아카이브와 동일 직렬화 포맷·동일 수명주기 |
 
 ### 4.3 firestore.rules — 클라이언트 접근 경계
 

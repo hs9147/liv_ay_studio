@@ -11,6 +11,7 @@
 ```
 studio_projects/{project_id}
   └ nodes/{node_id}      # type: world | character | story | scene | event | asset
+  └ versions/{version_id} # 경계 스냅샷 메타 — content-versioning-final-v1.0.md (스냅샷 본문은 GCS studio_versions/)
 ```
 
 ### 1.1 프로젝트 문서 `studio_projects/{project_id}`

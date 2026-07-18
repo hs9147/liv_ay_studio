@@ -6,6 +6,7 @@ import { ProGateScreen } from "../features/auth/ProGateScreen";
 import { logout, useAuth } from "../features/auth/useAuth";
 import { NodeEditor } from "../features/nodes/NodeEditor";
 import { NodeListScreen } from "../features/nodes/NodeListScreen";
+import { RelationshipGraph } from "../features/nodes/RelationshipGraph";
 import { useNodes } from "../features/nodes/useNodes";
 import { ApiError } from "../shared/api/client";
 import { LanguageSwitcher } from "../shared/ui/LanguageSwitcher";
@@ -42,6 +43,7 @@ export default function App() {
       <header className="app-header">
         <Link to="/">{t("app.title")}</Link>
         <nav>
+          <Link to="/relations">{t("graph.title")}</Link>
           <LanguageSwitcher />
           <button type="button" onClick={() => logout()}>
             {t("common.logout")}
@@ -51,6 +53,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<StudioHome />} />
         <Route path="/nodes/:nodeId" element={<NodeEditor />} />
+        <Route path="/relations" element={<RelationshipGraph />} />
       </Routes>
     </>
   );

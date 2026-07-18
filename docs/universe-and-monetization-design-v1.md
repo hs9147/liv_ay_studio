@@ -5,21 +5,29 @@
 
 ---
 
-## 1. liv_ay_universe — 플레이어 앱의 소비 구조
+## 1. 두 플레이어 앱 — frontend(VN) vs universe(신규)
 
-기존 플레이어 앱(Flutter, 저장소 `liv_ay_frontend`)을 **OSMU 소비 플랫폼 `liv_ay_universe`**로 확장한다. 5개 섹션:
+**두 앱은 별개다 (총괄 확정 2026-07):**
+
+| 앱 (저장소) | 역할 | 상태 |
+|-------------|------|------|
+| **liv_ay_frontend** | **기존 VN 앱** — 비주얼 노벨 플레이. Studio VN 발행 → `contents_*` → 이 앱이 읽음(K4) | 유지(레거시 플레이어) |
+| **liv_ay_universe** | **신규 앱** — OSMU 소비 플랫폼. books·reels·games·community·shop | **신규 저장소** |
+
+`liv_ay_universe`는 frontend의 확장·리네임이 아니라 **독립 신규 앱/저장소**다. VN은 frontend에 남고(games 섹션이 VN을 제외하는 이유), universe는 VN 외 OSMU 산출물을 소비한다.
+
+### universe 5개 섹션
 
 | 섹션 | 포함 | 소스 관계 | Phase |
 |------|------|-----------|-------|
-| **(base) VN** | 비주얼 노벨 플레이 | 소스의 VN 콘텐츠 구현(기존 앱 플레이 경험) | 1 |
 | **books** | 전자책 · 웹툰 · 코믹스 | 소스의 books 콘텐츠 구현 | 1(전자책)·2(웹툰/코믹스) |
 | **reels** | 애니화 · 실사화 | 소스의 reels 콘텐츠 구현 | 4 |
-| **games** | 게임 (**VN 제외**) | 보드게임 등 — VN은 base라 제외 | 3 |
+| **games** | 게임 (**VN 제외** — VN은 frontend) | 보드게임 등 | 3 |
 | **community** | 작가 페이지 · 작품 페이지 | 창작 주체·작품 메타 | 신규 |
 | **shop** | 굿즈 판매 · 경매 | POD 굿즈·경매 | 2(굿즈) |
 
 - **C1 분수령 개정:** books·reels는 이제 **플랫폼 배포(universe 앱 소비)** 목적지를 갖는다 — C1의 "로컬 다운로드 vs 플랫폼 발행" 분수령에서 **플랫폼 발행 경로(서버 검증)**로 진입한다. 로컬 다운로드(클라 익스포트)는 창작자 본인용 옵션으로 병존. 즉 같은 산출물이 ① 로컬 다운로드(무검증·본인용) ② universe 발행(서버 검증·배포)의 두 목적지를 가진다.
-- **저장소 표기:** `liv_ay_universe`는 플레이어 앱의 **제품 명칭**이다. 저장소 실명(`liv_ay_frontend`) 변경은 별도 결정 사항 — 본 문서는 제품 구조만 정의(§6 D-e).
+- **저장소:** `liv_ay_universe` 신규 저장소 추가. 스택은 Phase 2 착수 전 확정(D-e).
 
 ---
 
@@ -88,7 +96,7 @@
 
 | # | 결정 | 권고 |
 |---|------|------|
-| D-e | `liv_ay_frontend` 저장소를 `liv_ay_universe`로 리네임할지, 제품 명칭만 쓸지 | 제품 명칭만(리네임은 리스크). 필요 시 별도 |
+| D-e | `liv_ay_universe` 신규 앱 스택 (Flutter 공유 vs 웹 vs 별도) | Phase 2 착수 전 확정 (frontend는 VN 전용으로 유지) |
 | D-f | books/reels universe 발행 = 서버 렌더인지, 클라 산출물 업로드+검증인지 | 매핑 명세 신뢰 경계(C7) 따라 업로드 시 서버 검증. 서버 렌더 필요 시 ④ export-workers 건설(C9 해제 트리거) |
 | D-g | 팬 2차 창작의 "플레이 이력" 접근 범위·권리(원작자 동의 여부) | 사업·법무 확인 — 2차 창작 착수(Phase 2) 전 |
 | D-h | 예치금(deposit) 계정 구조 — 기존 credit/cash와 별도 지갑인지 | 정산 재설계 시 확정 |

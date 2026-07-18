@@ -92,7 +92,9 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
     - ✅ **에셋 생성(보석 과금)** (backend `7c491d6`): `node_asset_service` — AI 이미지→asset 노드, 보석 선차감·실패 환불, media provider in-process. `POST /studio/nodes/assets/generate`.
     - ✅ **발행 시 에셋 GCS 복제·URL 치환·leaked 검사** (backend `3a42885`): 캐릭터 static.base_image/closeup_image·world.background_image(asset id) → 발행 시 `studio_assets/→contents/` 복제 + `*_url` 치환, 발행물 studio_assets/ 0건 검증.
     - ✅ **번역(E3)** (backend `c6d3970`): `node_translate_service` — Work 원문→대상 locale 초벌을 **작업물 `translations` 레이어**(Work 노드)에 저장, 소스 노드는 단일 언어 불변(K5). 보석 과금·환불. `POST /studio/nodes/{id}/translate`.
-  - **재구축 사실상 완료.** 남은 유보: 수명주기(A-2)=G8. 실환경 e2e(재배포→앱 플레이/GCS 복제) 미검증(배포 필요).
+  - **백엔드 재구축 완료.** 남은 유보: 수명주기(A-2)=G8. 실환경 e2e(재배포→앱 플레이/GCS 복제) 미검증(배포 필요).
+- **✅ 프론트 F1 — 노드 그래프 재구축** (studio `70542bc`): 프로젝트 종속 웹앱(node-tree, `/studio/projects/*`)을 노드 그래프(`/studio/nodes/*`)로 전환. `features/nodes/`(useNodes 훅·NodeListScreen·NodeEditor), App 라우팅, i18n 4-locale. 구 컴포넌트(project/·tree 에디터·패널·EPUB/PDF export·reorder DnD) 제거. typecheck+lint+17 test+build green.
+  - **⏭ 프론트 남음 (rich editing 후속):** 타입별 폼 에디터(현재는 JSON textarea) · TipTap 본문 · 배열 DnD · 관계 그래프 시각화 · 클라 익스포트(EPUB/PDF) 재구축.
   - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---

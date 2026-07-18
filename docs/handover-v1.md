@@ -89,8 +89,10 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
     - ✅ **원문 추출 온램프** (backend `11516db`/`5c60908`): `node_extract_service` — 원문→노드 시드(character/scene/event+Work), 관계는 캐릭터 변수로 시드. `POST /studio/nodes/extract`.
     - ✅ **VN 발행** (backend `825008d`): `node_publish_service` — Work→contents_*(기존 create_content 재사용), initial_relations=최초 관계 도출, A-4 마커, 노드 버전 스냅샷. `POST /studio/nodes/{id}/publish/vn`.
     - ✅ **N2 apply/diff (원본 소스 반영)** (backend `4a8a469`): `node_apply_service` — 노드 버전 diff + Work 참조 pin의 available/preview/apply(opt-in). 버전관리 확정 요구(15-5) 완성. `GET/POST /studio/nodes/{id}/ref-updates*`.
-    - ✅ **에셋 생성(보석 과금)** (backend `7c491d6`): `node_asset_service` — AI 이미지→asset 노드, 보석 선차감·실패 환불, media provider in-process. `POST /studio/nodes/assets/generate`. (asset은 top-level 노드)
-    - ⏭ **남음:** 발행 시 에셋 GCS 복제·URL 치환·leaked-URL 검사(캐릭터 노드가 asset id 참조 시) · 번역(E3). 수명주기(A-2)는 유보(G8).
+    - ✅ **에셋 생성(보석 과금)** (backend `7c491d6`): `node_asset_service` — AI 이미지→asset 노드, 보석 선차감·실패 환불, media provider in-process. `POST /studio/nodes/assets/generate`.
+    - ✅ **발행 시 에셋 GCS 복제·URL 치환·leaked 검사** (backend `3a42885`): 캐릭터 static.base_image/closeup_image·world.background_image(asset id) → 발행 시 `studio_assets/→contents/` 복제 + `*_url` 치환, 발행물 studio_assets/ 0건 검증.
+    - ✅ **번역(E3)** (backend `c6d3970`): `node_translate_service` — Work 원문→대상 locale 초벌을 **작업물 `translations` 레이어**(Work 노드)에 저장, 소스 노드는 단일 언어 불변(K5). 보석 과금·환불. `POST /studio/nodes/{id}/translate`.
+  - **재구축 사실상 완료.** 남은 유보: 수명주기(A-2)=G8. 실환경 e2e(재배포→앱 플레이/GCS 복제) 미검증(배포 필요).
   - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---

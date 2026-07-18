@@ -88,7 +88,8 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
   - **재구축 현황 (노드 그래프 위에):**
     - ✅ **원문 추출 온램프** (backend `11516db`/`5c60908`): `node_extract_service` — 원문→노드 시드(character/scene/event+Work), 관계는 캐릭터 변수로 시드. `POST /studio/nodes/extract`.
     - ✅ **VN 발행** (backend `825008d`): `node_publish_service` — Work→contents_*(기존 create_content 재사용), initial_relations=최초 관계 도출, A-4 마커, 노드 버전 스냅샷. `POST /studio/nodes/{id}/publish/vn`.
-    - ⏭ **남음:** N2 apply/diff(원본 소스 반영) · 에셋 생성(보석 과금)+발행 시 에셋 GCS 복제 · 번역(E3). 수명주기(A-2)는 유보(G8).
+    - ✅ **N2 apply/diff (원본 소스 반영)** (backend `4a8a469`): `node_apply_service` — 노드 버전 diff + Work 참조 pin의 available/preview/apply(opt-in). 버전관리 확정 요구(15-5) 완성. `GET/POST /studio/nodes/{id}/ref-updates*`.
+    - ⏭ **남음:** 에셋 생성(보석 과금)+발행 시 에셋 GCS 복제 · 번역(E3). 수명주기(A-2)는 유보(G8).
   - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---

@@ -93,3 +93,4 @@
 | F4 | 브랜치 전략·CI/CD 운영 정책·contract 버전 호환성 문서 | Phase 3 전 (레포 운영 v1.1 §9) |
 | F5 | 에피소드 연재형 콘텐츠의 이관 품질(에피소드→scene 1:1 변환) 검증 | 이관 트랙 구현 시 |
 | F6 | **공유 유니버스 콘텐츠 구현 (K6 — 지속 고려)** — 원본 소스에 대한 또 하나의 콘텐츠 구현으로 실현. 다대다 참조가 규범이 되는 시점에 구현 형태 구체화 | 상시 고려 (Phase 1은 `source_ref` 자리만) |
+| F7 | **liv_ay_universe 소비 구조·경제** (books/reels/games/community/shop, 게임 30%·굿즈 10%+POD+예치금, 공식/2차 창작) — [universe-and-monetization 설계](./universe-and-monetization-design-v1.md) | 섹션별 Phase에 편입 (굿즈=P2, 게임=P3, reels=P4) |

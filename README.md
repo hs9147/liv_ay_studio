@@ -14,6 +14,7 @@
 | [**studio-implementation-plan-v1.0.md**](./docs/studio-implementation-plan-v1.0.md) | 마일스톤 M0~M6, 완료 기준(DoD), 검증 체계 |
 | [**studio-architecture-design-v1.0.md**](./docs/studio-architecture-design-v1.0.md) | 구현 구조 — 프론트/스튜디오 API, 데이터 설계, 시퀀스, 신뢰 경계 |
 | [architecture-diagrams-v1.0.md](./docs/architecture-diagrams-v1.0.md) | 아키텍처 시각화 (Mermaid) — 파생 문서 |
+| [universe-and-monetization-design-v1.md](./docs/universe-and-monetization-design-v1.md) | liv_ay_universe(플레이어 앱) 5섹션 + 공식/2차 창작 + 게임·굿즈 경제 (설계 논의) |
 
 ## 확정 사양 (원문)
 

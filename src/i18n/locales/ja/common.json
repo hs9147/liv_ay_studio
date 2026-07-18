@@ -60,7 +60,24 @@
       "summary_i18n": "要約",
       "text_i18n": "本文",
       "characterName": "キャラクター名",
-      "personality": "性格"
+      "personality": "性格",
+      "name": "名前",
+      "gender": "性別",
+      "appearance": "外見",
+      "intro": "紹介",
+      "isProtagonist": "主人公",
+      "title": "タイトル",
+      "text": "本文",
+      "summary": "要約",
+      "description": "説明",
+      "era": "時代",
+      "timeOfDay": "時間帯",
+      "special": "特殊設定",
+      "loreText": "設定本文",
+      "kind": "種類",
+      "gcsUrl": "画像URL",
+      "synopsis": "あらすじ",
+      "priority": "優先度"
     },
     "extract": {
       "title": "設定文から構造を生成",
@@ -72,7 +89,11 @@
       "done": "構造が生成されました。"
     },
     "content": "内容 (JSON)",
-    "jsonError": "JSON形式が正しくありません。"
+    "jsonError": "JSON形式が正しくありません。",
+    "mode": {
+      "form": "フォーム",
+      "json": "JSON"
+    }
   },
   "assets": {
     "title": "アセットライブラリ ({{count}})",

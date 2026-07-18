@@ -62,7 +62,24 @@
       "summary_i18n": "요약",
       "text_i18n": "본문",
       "characterName": "캐릭터 이름",
-      "personality": "성격"
+      "personality": "성격",
+      "name": "이름",
+      "gender": "성별",
+      "appearance": "외형",
+      "intro": "소개",
+      "isProtagonist": "주인공",
+      "title": "제목",
+      "text": "본문",
+      "summary": "요약",
+      "description": "설명",
+      "era": "시대",
+      "timeOfDay": "시간대",
+      "special": "특수 설정",
+      "loreText": "설정 본문",
+      "kind": "종류",
+      "gcsUrl": "이미지 URL",
+      "synopsis": "시놉시스",
+      "priority": "우선순위"
     },
     "extract": {
       "title": "설정문에서 구조 생성",
@@ -72,6 +89,10 @@
       "running": "생성 중…",
       "failed": "구조 생성에 실패했습니다.",
       "done": "구조가 생성되었습니다."
+    },
+    "mode": {
+      "form": "폼",
+      "json": "JSON"
     }
   },
   "assets": {

@@ -60,7 +60,24 @@
       "summary_i18n": "Summary",
       "text_i18n": "Text",
       "characterName": "Character name",
-      "personality": "Personality"
+      "personality": "Personality",
+      "name": "Name",
+      "gender": "Gender",
+      "appearance": "Appearance",
+      "intro": "Intro",
+      "isProtagonist": "Protagonist",
+      "title": "Title",
+      "text": "Body",
+      "summary": "Summary",
+      "description": "Description",
+      "era": "Era",
+      "timeOfDay": "Time of day",
+      "special": "Special",
+      "loreText": "Lore",
+      "kind": "Kind",
+      "gcsUrl": "Image URL",
+      "synopsis": "Synopsis",
+      "priority": "Priority"
     },
     "extract": {
       "title": "Generate structure from source text",
@@ -72,7 +89,11 @@
       "done": "Structure created."
     },
     "content": "Content (JSON)",
-    "jsonError": "Invalid JSON."
+    "jsonError": "Invalid JSON.",
+    "mode": {
+      "form": "Form",
+      "json": "JSON"
+    }
   },
   "assets": {
     "title": "Asset library ({{count}})",

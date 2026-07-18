@@ -60,7 +60,24 @@
       "summary_i18n": "摘要",
       "text_i18n": "正文",
       "characterName": "角色名称",
-      "personality": "性格"
+      "personality": "性格",
+      "name": "名称",
+      "gender": "性别",
+      "appearance": "外形",
+      "intro": "简介",
+      "isProtagonist": "主角",
+      "title": "标题",
+      "text": "正文",
+      "summary": "摘要",
+      "description": "描述",
+      "era": "时代",
+      "timeOfDay": "时间段",
+      "special": "特殊设定",
+      "loreText": "设定正文",
+      "kind": "种类",
+      "gcsUrl": "图片URL",
+      "synopsis": "梗概",
+      "priority": "优先级"
     },
     "extract": {
       "title": "从设定文生成结构",
@@ -72,7 +89,11 @@
       "done": "结构已生成。"
     },
     "content": "内容 (JSON)",
-    "jsonError": "JSON 格式无效。"
+    "jsonError": "JSON 格式无效。",
+    "mode": {
+      "form": "表单",
+      "json": "JSON"
+    }
   },
   "assets": {
     "title": "素材库 ({{count}})",

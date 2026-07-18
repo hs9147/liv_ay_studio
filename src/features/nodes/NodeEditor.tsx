@@ -1,10 +1,12 @@
-// 노드 편집 — content를 JSON으로 편집(자동 저장 409). Work는 발행/번역/원본반영 액션.
+// 노드 편집 — 타입별 폼(스칼라 필드) + JSON 토글(복잡 필드 escape hatch). 자동 저장 409.
+// Work는 발행/번역/원본반영 액션.
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ApiError } from "../../shared/api/client";
 import {
+  NodeType,
   StudioNode,
   nodeContent,
   useApplyRefUpdate,
@@ -15,6 +17,109 @@ import {
   useSaveNode,
   useTranslate,
 } from "./useNodes";
+
+type FieldType = "text" | "textarea" | "number" | "checkbox";
+interface FieldDef {
+  path: string;
+  label: string;
+  type: FieldType;
+}
+
+// 타입별 편집 가능한 스칼라 필드 (복잡 필드 variables/glossary/refs는 JSON 모드로).
+const SCHEMA: Partial<Record<NodeType, FieldDef[]>> = {
+  character: [
+    { path: "static.name", label: "name", type: "text" },
+    { path: "static.gender", label: "gender", type: "text" },
+    { path: "static.personality", label: "personality", type: "textarea" },
+    { path: "static.appearance", label: "appearance", type: "textarea" },
+    { path: "static.intro", label: "intro", type: "textarea" },
+    { path: "is_protagonist", label: "isProtagonist", type: "checkbox" },
+  ],
+  scene: [
+    { path: "title", label: "title", type: "text" },
+    { path: "summary", label: "summary", type: "textarea" },
+    { path: "text", label: "text", type: "textarea" },
+  ],
+  event: [
+    { path: "name", label: "name", type: "text" },
+    { path: "description", label: "description", type: "textarea" },
+    { path: "priority", label: "priority", type: "number" },
+  ],
+  world: [
+    { path: "era", label: "era", type: "text" },
+    { path: "time_of_day", label: "timeOfDay", type: "text" },
+    { path: "special", label: "special", type: "text" },
+    { path: "description", label: "description", type: "textarea" },
+    { path: "lore_text", label: "loreText", type: "textarea" },
+  ],
+  work: [
+    { path: "kind", label: "kind", type: "text" },
+    { path: "title", label: "title", type: "text" },
+    { path: "synopsis", label: "synopsis", type: "textarea" },
+  ],
+  asset: [
+    { path: "kind", label: "kind", type: "text" },
+    { path: "gcs_url", label: "gcsUrl", type: "text" },
+  ],
+};
+
+function getByPath(obj: Record<string, unknown>, path: string): unknown {
+  return path.split(".").reduce<unknown>(
+    (o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined),
+    obj,
+  );
+}
+
+function setByPath(obj: Record<string, unknown>, path: string, value: unknown): Record<string, unknown> {
+  const keys = path.split(".");
+  const clone: Record<string, unknown> = { ...obj };
+  let cur = clone;
+  for (let i = 0; i < keys.length - 1; i += 1) {
+    const next = cur[keys[i]];
+    cur[keys[i]] = { ...(next && typeof next === "object" ? (next as Record<string, unknown>) : {}) };
+    cur = cur[keys[i]] as Record<string, unknown>;
+  }
+  cur[keys[keys.length - 1]] = value;
+  return clone;
+}
+
+function FormFields({
+  fields,
+  draft,
+  onChange,
+}: {
+  fields: FieldDef[];
+  draft: Record<string, unknown>;
+  onChange: (next: Record<string, unknown>) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="node-form">
+      {fields.map((f) => {
+        const raw = getByPath(draft, f.path);
+        const label = t(`editor.field.${f.label}`);
+        const set = (value: unknown) => onChange(setByPath(draft, f.path, value));
+        return (
+          <label key={f.path} className={`field field-${f.type}`}>
+            <span>{label}</span>
+            {f.type === "textarea" ? (
+              <textarea value={typeof raw === "string" ? raw : ""} rows={4}
+                onChange={(e) => set(e.target.value)} />
+            ) : f.type === "checkbox" ? (
+              <input type="checkbox" checked={raw === true} onChange={(e) => set(e.target.checked)} />
+            ) : f.type === "number" ? (
+              <input type="number" value={typeof raw === "number" ? raw : ""}
+                onChange={(e) => set(e.target.value === "" ? undefined : Number(e.target.value))} />
+            ) : (
+              <input type="text" value={typeof raw === "string" ? raw : ""}
+                onChange={(e) => set(e.target.value)} />
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
 
 function WorkActions({ node }: { node: StudioNode }) {
   const { t } = useTranslation();
@@ -89,15 +194,15 @@ export function NodeEditor() {
   const saveNode = useSaveNode();
   const deleteNode = useDeleteNode();
 
-  const [draft, setDraft] = useState("");
+  const [mode, setMode] = useState<"form" | "json">("form");
+  const [draft, setDraft] = useState<Record<string, unknown>>({});
+  const [json, setJson] = useState("");
   const [parseError, setParseError] = useState(false);
 
-  const serverContent = useMemo(
-    () => (node ? JSON.stringify(nodeContent(node), null, 2) : ""),
-    [node],
-  );
+  const serverContent = useMemo(() => (node ? nodeContent(node) : {}), [node]);
   useEffect(() => {
     setDraft(serverContent);
+    setJson(JSON.stringify(serverContent, null, 2));
   }, [serverContent]);
 
   if (isPending) return <p>{t("common.loading")}</p>;
@@ -110,18 +215,37 @@ export function NodeEditor() {
     );
   }
 
+  const fields = SCHEMA[node.type] ?? [];
   const conflict = saveNode.error instanceof ApiError && saveNode.error.code === "STUDIO_NODE_CONFLICT";
+  const serverJson = JSON.stringify(serverContent, null, 2);
+  const dirty = mode === "form" ? JSON.stringify(draft) !== JSON.stringify(serverContent) : json !== serverJson;
 
   const save = () => {
     let data: Record<string, unknown>;
-    try {
-      data = JSON.parse(draft) as Record<string, unknown>;
-      setParseError(false);
-    } catch {
-      setParseError(true);
-      return;
+    if (mode === "form") {
+      data = draft;
+    } else {
+      try {
+        data = JSON.parse(json) as Record<string, unknown>;
+        setParseError(false);
+      } catch {
+        setParseError(true);
+        return;
+      }
     }
     saveNode.mutate({ nodeId: node.node_id, baseUpdatedAt: node.updated_at, data });
+  };
+
+  const switchMode = (next: "form" | "json") => {
+    if (next === "json") setJson(JSON.stringify(draft, null, 2));
+    else {
+      try {
+        setDraft(JSON.parse(json) as Record<string, unknown>);
+      } catch {
+        /* JSON이 깨졌으면 폼 전환 시 draft 유지 */
+      }
+    }
+    setMode(next);
   };
 
   return (
@@ -131,26 +255,39 @@ export function NodeEditor() {
       <header>
         <span className="node-type">{t(`editor.type.${node.type}`)}</span>
         <span className="node-version">{t("nodes.version", { version: node.version })}</span>
+        <span className="mode-toggle">
+          <button type="button" aria-pressed={mode === "form"} onClick={() => switchMode("form")}
+            disabled={fields.length === 0}>
+            {t("editor.mode.form")}
+          </button>
+          <button type="button" aria-pressed={mode === "json"} onClick={() => switchMode("json")}>
+            {t("editor.mode.json")}
+          </button>
+        </span>
       </header>
 
-      <label htmlFor="node-content">{t("editor.content")}</label>
-      <textarea
-        id="node-content"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        rows={16}
-        spellCheck={false}
-      />
-      {parseError && <p role="alert">{t("editor.jsonError")}</p>}
+      {mode === "form" && fields.length > 0 ? (
+        <FormFields fields={fields} draft={draft} onChange={setDraft} />
+      ) : (
+        <>
+          <label htmlFor="node-content">{t("editor.content")}</label>
+          <textarea id="node-content" value={json} onChange={(e) => setJson(e.target.value)}
+            rows={16} spellCheck={false} />
+          {parseError && <p role="alert">{t("editor.jsonError")}</p>}
+        </>
+      )}
+
       {conflict && (
         <p role="alert">
           {t("editor.conflict")}{" "}
-          <button type="button" onClick={() => setDraft(serverContent)}>{t("editor.reload")}</button>
+          <button type="button" onClick={() => { setDraft(serverContent); setJson(serverJson); }}>
+            {t("editor.reload")}
+          </button>
         </p>
       )}
 
       <div className="editor-actions">
-        <button type="button" disabled={saveNode.isPending || draft === serverContent} onClick={save}>
+        <button type="button" disabled={saveNode.isPending || !dirty} onClick={save}>
           {saveNode.isPending ? t("editor.saving") : t("editor.saved")}
         </button>
         <button

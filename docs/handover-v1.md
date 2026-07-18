@@ -78,6 +78,10 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 3. **코드 재정렬** (핵심 작업): `node_service`→소스+임베드 배열 CRUD(+glossary·variables), `vn_publish_service`→상태전이·subset 투영(씬 합본 역전 유지), `version_service`/`serializer`→소스 버전+작업물 pin/apply, `translate_service`→작업물 `translations` 레이어. 프론트 에디터 트리→앱 편집화면 기능 동등 복제+배열 DnD. 컬렉션 `studio_projects/nodes`→`studio_sources`/`studio_workmaterials`.
    - **주의:** 대규모 재작성이므로 마일스톤 단위(소스 CRUD → 발행 → 버전/apply → 프론트)로 쪼개 각 단계 테스트 그린 확인 후 진행 권장.
 
+### 진척 (2026-07)
+- **M1 착수·병합** (backend `claude/liv-ay-platform-spec-qninux`): `source_service.py`(소스 CRUD + E8 glossary + E9 variables/파생 + scene + 참조무결성) + 모델 + 테스트 15 green. 노드 코드/라우트는 M2 재배선까지 존치.
+- **⚠️ M1 미반영 결정 (다음 리팩터 대상):** 저장소 배치 확정([v2.0 §1.1], 결정 15-3/15-4) — **씬을 Supabase `studio_scenes`로 이관**해야 함. M1 코드는 현재 씬을 Firestore 서브컬렉션에 둠(1MiB 회피용 임시). 이관 시: `studio_rag`/`studio_scenes` 마이그레이션(`supabase_migrations/004_*`) + `source_service` 씬 접근을 Supabase로 교체 + glossary/lore 임베딩 인덱싱 훅. **Supabase 접근은 backend 전용**(프론트 직접 접근 금지, 모니터링 G6).
+
 ---
 
 ## 5. 신규 제품 결정 (설계 논의 — [universe-and-monetization-design-v1.md](./universe-and-monetization-design-v1.md))

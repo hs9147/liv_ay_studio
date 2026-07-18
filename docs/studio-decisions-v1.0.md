@@ -41,6 +41,8 @@
 | 16 | VN 발행 = **상태전이 + subset 투영**(변환 아님, K4 거의 항등): 검증 → publish 버전 스냅샷 → 에셋 복제(`studio_assets/`→`contents/`, 발행물에 `studio_assets/` URL 0건) → 씬→context 합본 생성(E2 역전) → `contents_public/private` 생성(기존 `create_content` 재사용, 마커 설정) → 이력. 매핑 명세는 변환→subset 투영으로 개정 대상 | [매핑 명세](./vn-publish-mapping-v1.0.md) |
 | 15-1 | **✅ 인물 상수/변수 모델(E9) 확정:** 상수(원형)=`static`/`behavioral`(인스턴스 초기값, 일관 값), 변수(현재 상태)=`variables[]`(scene id 키 델타, 진입 시 인스턴스 수정 — 런타임 `char_states` 저작 승격). **표시=원형+최초 상태(min scene id), 속편=원형+최종 상태(max scene id)**. 임의 시점=baseline+(그 이하 scene id 델타 누적) | [v2.0 §2.4](./source-content-schema-v2.0.md) |
 | 15-2 | **✅ 세계관 용어집(E8) 확정:** 소스 레벨 **공용 데이터** `glossary[]`(`{term, definition, aliases[]}`) — 소스 1개, 전 콘텐츠 구현 공유. 단일 언어(K5), 번역은 작업물 `translations` 오버레이. RAG 인덱싱 = AI 생성·번역 용어 기준 | [v2.0 §2.2](./source-content-schema-v2.0.md) |
+| 15-3 | **✅ 저장소 배치 확정 (Firestore/Supabase/GCS):** 씬 원문 + RAG 코퍼스(`glossary.definition`·`world.lore_text`) + 임베딩 = **Supabase**(pgvector 공존·대용량 텍스트·중복 회피). 구조 그래프(characters·events·relations·world 구조필드·studio 운영·asset 메타) = **Firestore**. 에셋 바이너리·버전 스냅샷·발행물 blob = **GCS**. "만능 이전" 안 함 | [v2.0 §1.1](./source-content-schema-v2.0.md) |
+| 15-4 | **✅ Supabase 접근 = backend(studio-api) 전용:** Studio 웹·universe 앱은 **백엔드 API 경유로만** 접근, Supabase 직접 접근 없음. 삭제·수명주기·버전·export는 backend가 Firestore+Supabase+GCS 조인. (직접 접근 필요성은 §2.2 M1 지속 모니터링) | [v2.0 §1.1](./source-content-schema-v2.0.md) |
 
 ### 1.4 아키텍처
 
@@ -98,6 +100,7 @@
 | G3 | ffmpeg.wasm 클라 인코딩 전환 | Phase 4 착수 시 벤치마크(중급 노트북 60초 1080×1920) |
 | G4 | 노드/그래프 스토리지·실제 git(또는 CRDT) 재검토 | **엔티티 단위 협업 편집(다중 작성자·PR 모델) 요구 실증** / 구조 diff로 감당 불가한 텍스트 병합 요구. *(공유 유니버스는 K6로 B 모델 안 콘텐츠 구현으로 흡수 — 더 이상 트리거 아님)* |
 | G5 | 3c(소셜·AI 생성) 착수 재판정 | 3b 완료 시 |
+| G6 | **Studio·universe의 Supabase 직접 접근 재검토** (현재 backend 전용 — 결정 15-4) | 프론트 pgvector 검색 지연·universe 대규모 읽기가 backend 경유로 감당 불가 실증 시. 실증되면 RLS·인증 경계 설계 후 도입 |
 
 ### 2.3 후속 결정·문서 (예정)
 

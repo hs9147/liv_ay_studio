@@ -28,13 +28,36 @@ Source Content (원천 — superset, 단일 언어(K5), 버전 관리(E1))
 ## 1. 컬렉션 구조
 
 ```
-studio_sources/{source_id}                     # 소스 문서 (superset 단일 문서 + 임베드 배열)
-  └ versions/{version_no}                       # 경계 스냅샷 메타 (본문은 GCS studio_versions/{uid}/{source_id}/v{n}.json)
+[Firestore]
+studio_sources/{source_id}                     # 소스 구조 그래프 (메타 + 임베드 배열)
+  └ versions/{version_no}                       # 경계 스냅샷 메타 (본문은 GCS)
 studio_workmaterials/{workmaterial_id}          # 작업물 (소스@버전 pin + 종류별 확장)
+
+[Supabase / Postgres+pgvector]
+studio_scenes(source_id, scene_id, order, …, text, embedding)   # 씬 원문 (E2) — 원천
+studio_rag(source_id, unit_type, unit_id, text, embedding)      # RAG 코퍼스 (scene/glossary/lore)
+
+[GCS]
+studio_assets/… · studio_versions/…            # 에셋 바이너리 · 버전 스냅샷 본문
 ```
 
-- v1.0의 `studio_projects` + `nodes/` 서브컬렉션(노드 그래프)을 **폐기**한다. 소스는 단일 문서에 하위 엔티티를 **배열로 임베드**(자기완결 무결성 — §2 설계 verdict). 노드 서브컬렉션이 아니므로 참조 무결성 방어면이 소스 내부로 국한된다.
-- 참조는 **문서 로컬 ID**(배열 원소의 `id`)로 한다. 이름 문자열 참조 금지(이름 변경이 참조를 깨지 않게).
+- v1.0의 `studio_projects` + `nodes/` 서브컬렉션(노드 그래프)을 **폐기**한다. 소스 **구조 그래프**(world·glossary·characters·events·relations·asset 메타)는 `studio_sources` 단일 문서에 **배열로 임베드**(자기완결 무결성 — §2). 참조는 **문서 로컬 ID**(배열 원소의 `id`).
+- **씬 원문은 임베드하지 않는다** — Firestore 1MiB/문서 한도 + pgvector 공존을 위해 **Supabase**에 둔다(§1.1).
+
+### 1.1 저장소 배치 (Firestore / Supabase / GCS) — 확정 2026-07
+
+Supabase가 유일하게 주는 것(pgvector 의미검색 · SQL/FTS · 대용량 TEXT)이 필요한 지점만 Supabase다. "만능 이전"하지 않는다.
+
+| 데이터 | 저장소 | 근거 |
+|--------|--------|------|
+| 씬 원문·요약 (+ 임베딩) | **Supabase** (`studio_scenes`) | E2 1급 원천 · 대용량 텍스트 · 벡터 공존(중복 회피 — backend 마이그레이션 002 원칙) |
+| RAG 코퍼스: `glossary.definition` · `world.lore_text` | **Supabase** (`studio_rag`, 임베딩) | §5-5 RAG 인덱싱 · AI 생성·번역 용어/설정 기준. **구조적 원천은 Firestore**, 텍스트만 코퍼스에 사본(작고 저빈도라 중복 무해) |
+| AI 생성·번역 검색(retrieval) | **Supabase** | 위 코퍼스 소비 — 기존 `embedding_service.search_similar_*` 패턴 |
+| 구조 그래프: characters(E9 variables)·events·relations·world 구조필드·studio 운영·asset 메타·발행 추적 | **Firestore** | 작고 상호참조 · 프론트 onSnapshot 실시간 · firestore.rules 단일 쓰기 경로 |
+| 에셋 바이너리 · 버전 스냅샷 본문 · context 합본 발행물 | **GCS** | 바이너리·불변 스냅샷 |
+
+- **원천 이원화 비용(감수):** 소스가 Firestore(그래프)+Supabase(씬/코퍼스)로 나뉜다 → 삭제·수명주기(A-2)·버전 스냅샷(E1)·export가 두 저장소를 조인. 삭제 시 `studio_scenes`/`studio_rag`(`source_id` 기준) 정리 포함.
+- **Supabase 접근 = backend(studio-api) 전용 (확정).** Studio 웹·universe 앱은 **백엔드 API 경유로만** 접근하고 Supabase에 직접 접근하지 않는다. (Firestore는 프론트가 읽기 구독하되 쓰기는 studio-api 단일 경로 — 결정 §1.4-19/20 승계.) **Studio·universe의 Supabase 직접 접근 필요성은 지속 모니터링**(§7).
 
 ---
 
@@ -102,11 +125,12 @@ variables: [
 
 - "모든 정보의 min/max scene id"는 그 캐릭터 `variables[]`에 등장하는 `scene_id`들 중 최소/최대(§2.5 `scenes[].order`로 정렬). variables가 없으면 표시=원형 그대로.
 
-### 2.5 씬 `scenes[]` — E2 (씬 1급화)
+### 2.5 씬 `studio_scenes` (Supabase) — E2 (씬 1급화)
 
-**Studio에서는 씬이 1급 편집 단위**(본문 보유). 기존은 `context`가 소스이고 `scenes[]`가 offset/size 슬라이스였으나(실측), **역전**한다 — `context` 합본은 발행 시 씬들로부터 **생성되는 산출물**.
+**Studio에서는 씬이 1급 편집 단위**(본문 보유). 기존은 `context`가 소스이고 `scenes[]`가 offset/size 슬라이스였으나(실측), **역전**한다 — `context` 합본은 발행 시 씬들로부터 **생성되는 산출물**(발행 시 offset 방식은 "산출물 생성기"로 강등).
 
-기존 `SceneInfo` 정합: `id`(로컬), `order`(정렬 = 챕터/씬 순서), `title`, `text`(본문, TipTap 마크다운 — context 합본 구성요소 + RAG 인덱싱), `summary`, `character_refs[]`(캐릭터 id), `event_ref`(event id), `event_stage_labels[]`(0~6).
+- **저장소 = Supabase**(§1.1): 씬은 소스 문서에 임베드하지 않고 `studio_scenes(source_id, scene_id, order, …, text, embedding)` 행으로 둔다. 텍스트 원천과 임베딩이 한 행 → RAG 인덱싱이 같은 DB 트랜잭션. Firestore `studio_sources`에는 씬을 두지 않는다(구조 그래프만).
+- 필드(기존 `SceneInfo` 정합): `scene_id`, `order`(정렬 = 챕터/씬 순서), `title`, `text`(본문, TipTap 마크다운 — context 합본 구성요소 + RAG 인덱싱), `summary`, `character_refs[]`(캐릭터 id), `event_ref`(event id), `event_stage_labels[]`(0~6). 참조 무결성(캐릭터/이벤트 삭제 시)은 backend가 `studio_scenes` 질의로 검사.
 
 ### 2.6 사건 `events[]`
 
@@ -171,7 +195,7 @@ variables: [
 2. **참조는 로컬 id:** 소스 내 참조(character_refs/event_ref/asset ref/glossary)는 배열 원소 `id`. 이름→`character_id` 해석은 발행 1회.
 3. **서버 검증 한도(승계):** Pro 티어 실측 — story(=VN 작업물)당 캐릭터 30·이벤트 100·context 합본 100,000자. 소스 자체 한도: 소스 20개/사용자, 임베드 엔티티 총 2,000/소스(Firestore 비용 상한, config).
 4. **삭제·무결성:** 배열 원소 삭제 시 소스 내부 참조 검사(참조자 있으면 409 + 목록). 소스 삭제는 A-2 즉시 삭제 절차.
-5. **RAG 인덱싱:** `glossary[].definition`·`world.lore_text`·`scenes[].text`(전부 primary_locale) 저장 시 pgvector 인덱싱.
+5. **RAG 인덱싱 (Supabase):** `studio_scenes.text`·`glossary[].definition`·`world.lore_text`(전부 primary_locale) 저장 시 backend가 pgvector 인덱싱(§1.1). 씬은 `studio_scenes` 원천에 임베딩 공존, glossary/lore는 `studio_rag` 코퍼스에 텍스트 사본+임베딩. 접근은 backend 전용.
 
 ---
 
@@ -196,3 +220,4 @@ variables: [
 - **공유 유니버스 콘텐츠 구현(K6):** `source_ref` 스키마 자리만 Phase 1 확보. 다대다 참조 규범화 시 구현 형태(집합체 문서 vs 참조 그래프) 구체화 — 지속 고려.
 - **협업(공유 소스):** `owner_uid` 단수. 엔티티 단위 협업은 현재 요구 아님(G4 트리거).
 - **경제·창작 착수 전 결정(universe §6):** universe 스택 D-e, 발행 경로 D-f, 팬 권리 D-g, 예치금 지갑 D-h, 경매 D-i — 각 Phase 착수 게이트.
+- **[지속 모니터링] Studio·universe의 Supabase 직접 접근:** 현재 확정은 **backend(studio-api) 전용 접근** — 프론트/앱은 백엔드 API 경유(§1.1). 직접 접근(예: 프론트에서 pgvector 검색 지연 최소화, universe의 대규모 읽기)이 필요해지는 시점을 지속 모니터링하고, 실증되면 RLS·인증 경계 설계 후 재검토.

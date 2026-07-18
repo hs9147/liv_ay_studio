@@ -39,7 +39,8 @@
       "story": "ストーリー",
       "scene": "シーン",
       "event": "イベント",
-      "asset": "アセット"
+      "asset": "アセット",
+      "work": "作品"
     },
     "deleteNode": "ノードを削除",
     "deleteBlocked": "他のノードが参照しているため削除できません。",
@@ -69,7 +70,9 @@
       "running": "生成中…",
       "failed": "構造の生成に失敗しました。",
       "done": "構造が生成されました。"
-    }
+    },
+    "content": "内容 (JSON)",
+    "jsonError": "JSON形式が正しくありません。"
   },
   "assets": {
     "title": "アセットライブラリ ({{count}})",
@@ -113,5 +116,19 @@
   "graph": {
     "title": "キャラクター関係図",
     "needCharacters": "関係図の表示にはキャラクターが2人以上必要です。"
+  },
+  "nodes": {
+    "title": "ノード",
+    "empty": "まだノードがありません。",
+    "loadError": "ノードの読み込みに失敗しました。",
+    "create": "ノード作成",
+    "filterAll": "すべて",
+    "untitled": "(無題)",
+    "version": "v{{version}}"
+  },
+  "work": {
+    "refTitle": "元ソース反映",
+    "refNone": "反映する更新はありません。",
+    "refApply": "最新を反映"
   }
 }

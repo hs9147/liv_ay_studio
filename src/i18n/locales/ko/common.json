@@ -39,8 +39,11 @@
       "story": "스토리",
       "scene": "씬",
       "event": "사건",
-      "asset": "에셋"
+      "asset": "에셋",
+      "work": "작품"
     },
+    "content": "내용 (JSON)",
+    "jsonError": "JSON 형식이 올바르지 않습니다.",
     "deleteNode": "노드 삭제",
     "deleteBlocked": "다른 노드가 참조 중이라 삭제할 수 없습니다.",
     "selectNode": "왼쪽에서 노드를 선택하세요.",
@@ -113,5 +116,19 @@
   "graph": {
     "title": "캐릭터 관계도",
     "needCharacters": "관계도를 보려면 캐릭터가 2명 이상 필요합니다."
+  },
+  "nodes": {
+    "title": "노드",
+    "empty": "아직 노드가 없습니다.",
+    "loadError": "노드를 불러오지 못했습니다.",
+    "create": "노드 만들기",
+    "filterAll": "전체",
+    "untitled": "(제목 없음)",
+    "version": "v{{version}}"
+  },
+  "work": {
+    "refTitle": "원본 소스 반영",
+    "refNone": "반영할 업데이트가 없습니다.",
+    "refApply": "최신 반영"
   }
 }

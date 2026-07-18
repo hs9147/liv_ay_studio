@@ -1,37 +1,22 @@
 import { useTranslation } from "react-i18next";
 import { Link, Route, Routes } from "react-router-dom";
 
-import { EditorPage } from "../features/editor/EditorPage";
-import { PrintPage } from "../features/export/PrintPage";
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProGateScreen } from "../features/auth/ProGateScreen";
 import { logout, useAuth } from "../features/auth/useAuth";
-import { ProjectListScreen } from "../features/project/ProjectListScreen";
-import { useProjects } from "../features/project/useProjects";
+import { NodeEditor } from "../features/nodes/NodeEditor";
+import { NodeListScreen } from "../features/nodes/NodeListScreen";
+import { useNodes } from "../features/nodes/useNodes";
 import { ApiError } from "../shared/api/client";
 import { LanguageSwitcher } from "../shared/ui/LanguageSwitcher";
 
 function StudioHome() {
-  const { t } = useTranslation();
-  const { data, isPending, error, refetch } = useProjects();
-
-  if (isPending) {
-    return <p>{t("common.loading")}</p>;
-  }
+  // Pro 게이트 판정용으로 목록을 한 번 조회 (STUDIO_PRO_REQUIRED → 게이트 화면)
+  const { error } = useNodes();
   if (error instanceof ApiError && error.code === "STUDIO_PRO_REQUIRED") {
     return <ProGateScreen />;
   }
-  if (error) {
-    return (
-      <main className="centered-screen">
-        <p role="alert">{t("projects.loadError")}</p>
-        <button type="button" onClick={() => refetch()}>
-          {t("common.retry")}
-        </button>
-      </main>
-    );
-  }
-  return <ProjectListScreen projects={data ?? []} />;
+  return <NodeListScreen />;
 }
 
 export default function App() {
@@ -65,8 +50,7 @@ export default function App() {
       </header>
       <Routes>
         <Route path="/" element={<StudioHome />} />
-        <Route path="/projects/:projectId" element={<EditorPage />} />
-        <Route path="/projects/:projectId/print/:storyNodeId" element={<PrintPage />} />
+        <Route path="/nodes/:nodeId" element={<NodeEditor />} />
       </Routes>
     </>
   );

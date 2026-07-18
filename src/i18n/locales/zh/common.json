@@ -39,7 +39,8 @@
       "story": "故事",
       "scene": "场景",
       "event": "事件",
-      "asset": "素材"
+      "asset": "素材",
+      "work": "作品"
     },
     "deleteNode": "删除节点",
     "deleteBlocked": "其他节点正在引用，无法删除。",
@@ -69,7 +70,9 @@
       "running": "生成中…",
       "failed": "结构生成失败。",
       "done": "结构已生成。"
-    }
+    },
+    "content": "内容 (JSON)",
+    "jsonError": "JSON 格式无效。"
   },
   "assets": {
     "title": "素材库 ({{count}})",
@@ -113,5 +116,19 @@
   "graph": {
     "title": "角色关系图",
     "needCharacters": "需要至少两个角色才能显示关系图。"
+  },
+  "nodes": {
+    "title": "节点",
+    "empty": "还没有节点。",
+    "loadError": "无法加载节点。",
+    "create": "创建节点",
+    "filterAll": "全部",
+    "untitled": "(无标题)",
+    "version": "v{{version}}"
+  },
+  "work": {
+    "refTitle": "源更新",
+    "refNone": "没有可应用的更新。",
+    "refApply": "应用最新"
   }
 }

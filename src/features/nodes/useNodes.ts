@@ -1,0 +1,176 @@
+// 노드 그래프 데이터 훅 — top-level studio_nodes (스키마 v3.0). 쓰기는 전부 studio-api REST.
+// 노드는 프로젝트에 종속되지 않고 owner 스코프 전역. Work가 큐레이션 단위.
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api } from "../../shared/api/client";
+
+export type NodeType = "character" | "event" | "scene" | "world" | "asset" | "work";
+
+export interface StudioNode {
+  node_id: string;
+  type: NodeType;
+  owner_uid: string;
+  version: number;
+  order: number;
+  updated_at: string;
+  [key: string]: unknown;
+}
+
+const NODES = "nodes";
+const nodeKey = (id: string) => ["node", id];
+
+// 노드 봉투(envelope) 필드 — 편집 대상 content에서 제외.
+export const ENVELOPE = new Set([
+  "node_id", "type", "owner_uid", "version", "order", "updated_at",
+  "created_at", "license", "origin", "primary_locale",
+]);
+
+export function nodeContent(node: StudioNode): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(node).filter(([k]) => !ENVELOPE.has(k)));
+}
+
+// 목록 표시 라벨 (타입별 대표 필드). 없으면 빈 문자열 → 호출측에서 폴백.
+export function nodeLabel(node: StudioNode): string {
+  const s = (node.static as { name?: string } | undefined)?.name;
+  const pick = (v: unknown) => (typeof v === "string" ? v : "");
+  switch (node.type) {
+    case "character": return pick(s);
+    case "work":
+    case "world": return pick(node.title) || pick(node.name);
+    case "event": return pick(node.name);
+    case "scene": return pick(node.title);
+    case "asset": return pick(node.kind);
+    default: return "";
+  }
+}
+
+export function useNodes(type?: NodeType) {
+  return useQuery({
+    queryKey: type ? [NODES, type] : [NODES],
+    queryFn: () => api<StudioNode[]>(`/api/v1/studio/nodes${type ? `?type=${type}` : ""}`),
+    retry: false,
+  });
+}
+
+export function useNode(nodeId: string) {
+  return useQuery({
+    queryKey: nodeKey(nodeId),
+    queryFn: () => api<StudioNode>(`/api/v1/studio/nodes/${nodeId}`),
+    retry: false,
+  });
+}
+
+function invalidateNodes(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: [NODES] });
+}
+
+export function useCreateNode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { type: NodeType; order?: number; data?: Record<string, unknown> }) =>
+      api<StudioNode>("/api/v1/studio/nodes", { method: "POST", body: JSON.stringify(body) }),
+    onSuccess: () => invalidateNodes(qc),
+  });
+}
+
+export function useDeleteNode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (nodeId: string) =>
+      api(`/api/v1/studio/nodes/${nodeId}`, { method: "DELETE" }),
+    onSuccess: () => invalidateNodes(qc),
+  });
+}
+
+// 자동 저장 (AD5): base_updated_at 조건부 쓰기 — 409 STUDIO_NODE_CONFLICT는 호출측 처리.
+export function useSaveNode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ nodeId, baseUpdatedAt, data, order }: {
+      nodeId: string;
+      baseUpdatedAt: string;
+      data?: Record<string, unknown>;
+      order?: number;
+    }) =>
+      api<StudioNode>(`/api/v1/studio/nodes/${nodeId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ base_updated_at: baseUpdatedAt, data, order }),
+      }),
+    onSuccess: (node) => {
+      qc.setQueryData(nodeKey(node.node_id), node);
+      invalidateNodes(qc);
+    },
+  });
+}
+
+export function useExtract() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { context: string; work_kind?: string }) =>
+      api<{ work_node_id: string; created: Record<string, number>; warnings: string[] }>(
+        "/api/v1/studio/nodes/extract",
+        { method: "POST", body: JSON.stringify(body) },
+      ),
+    onSuccess: () => invalidateNodes(qc),
+  });
+}
+
+export function useGenerateAsset() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { kind: string; prompt: string; style?: string }) =>
+      api<StudioNode & { gem_balance: number }>("/api/v1/studio/nodes/assets/generate", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => invalidateNodes(qc),
+  });
+}
+
+export function usePublishVn() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (workNodeId: string) =>
+      api<{ content_id: string; publish_no: number; source_version_no: number }>(
+        `/api/v1/studio/nodes/${workNodeId}/publish/vn`,
+        { method: "POST" },
+      ),
+    onSuccess: (_res, workNodeId) => qc.invalidateQueries({ queryKey: nodeKey(workNodeId) }),
+  });
+}
+
+export function useTranslate() {
+  return useMutation({
+    mutationFn: ({ workNodeId, targets }: { workNodeId: string; targets: string[] }) =>
+      api<{ translated: Record<string, number> }>(
+        `/api/v1/studio/nodes/${workNodeId}/translate`,
+        { method: "POST", body: JSON.stringify({ targets }) },
+      ),
+  });
+}
+
+export interface RefUpdate {
+  node_id: string;
+  pinned_version: number | null;
+  latest_version: number;
+}
+
+export function useRefUpdates(workNodeId: string) {
+  return useQuery({
+    queryKey: ["ref-updates", workNodeId],
+    queryFn: () => api<RefUpdate[]>(`/api/v1/studio/nodes/${workNodeId}/ref-updates`),
+    retry: false,
+  });
+}
+
+export function useApplyRefUpdate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ workNodeId, refNodeId }: { workNodeId: string; refNodeId: string }) =>
+      api(`/api/v1/studio/nodes/${workNodeId}/ref-updates/${refNodeId}/apply`, { method: "POST" }),
+    onSuccess: (_res, { workNodeId }) => {
+      qc.invalidateQueries({ queryKey: ["ref-updates", workNodeId] });
+      qc.invalidateQueries({ queryKey: nodeKey(workNodeId) });
+    },
+  });
+}

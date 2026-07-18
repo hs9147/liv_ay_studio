@@ -39,7 +39,8 @@
       "story": "Story",
       "scene": "Scene",
       "event": "Event",
-      "asset": "Asset"
+      "asset": "Asset",
+      "work": "Work"
     },
     "deleteNode": "Delete node",
     "deleteBlocked": "Cannot delete: other nodes reference this one.",
@@ -69,7 +70,9 @@
       "running": "Generating…",
       "failed": "Structure generation failed.",
       "done": "Structure created."
-    }
+    },
+    "content": "Content (JSON)",
+    "jsonError": "Invalid JSON."
   },
   "assets": {
     "title": "Asset library ({{count}})",
@@ -113,5 +116,19 @@
   "graph": {
     "title": "Character relationships",
     "needCharacters": "Add at least two characters to see the graph."
+  },
+  "nodes": {
+    "title": "Nodes",
+    "empty": "No nodes yet.",
+    "loadError": "Failed to load nodes.",
+    "create": "Create node",
+    "filterAll": "All",
+    "untitled": "(untitled)",
+    "version": "v{{version}}"
+  },
+  "work": {
+    "refTitle": "Source updates",
+    "refNone": "No updates to apply.",
+    "refApply": "Apply latest"
   }
 }

@@ -37,10 +37,12 @@
 
 | # | 확정 | 원문 |
 |---|------|------|
-| 15 | **✅ 스키마 모델 = B(기존+확장 superset) 확정 (총괄 승격 2026-07).** 소스 = 기존 콘텐츠 스키마의 **superset 단일 문서**(자기완결 번들), VN은 그 subset. 확장 7축 E1~E9 확정: E1 버전·apply, E2 씬 1급화, E3 번역=작업물 레이어, E4 에셋 라이브러리, E5 포맷별 작업물 블록, E6 opt-in `source_ref`, E7 studio 운영, **E8 세계관 용어집(소스 공용), E9 인물 상수/변수 모델**. 결정 K1~K6 반영. 노드 트리(v1.0) 폐기 → 코드 재정렬(§1.5 후속). 컬렉션 `studio_sources`/`studio_workmaterials` | **[확정본 v2.0](./source-content-schema-v2.0.md)** (승계 논의 [v4](./source-content-schema-design-discussion-v1.md), 폐기 [v1.0](./source-content-schema-v1.0.md)) |
+| 15 | **✅ 스키마 모델 = 노드 그래프(A) 확정 (총괄 재확정 2026-07).** 캐릭터·이벤트·씬·world·asset·work를 **1급 독립 노드**로 두고 Work가 **참조**(복사 아님)로 큐레이션. 채택 근거: ① 캐릭터 성이 강한 콘텐츠, ② 사건 단위 영상, ③ 단일 작품 기본 + 게임 콜래보(엔티티 교차참조 = 설계논의 G4 트리거 실증). **v2.0(B: 임베드 superset)·E2 역전 대체 / v1.0 노드 모델 부활·강화.** E8 용어집·E9 상수/변수는 노드 그래프 위에 이식. 원문 추출 = 온램프(정본은 노드). 노드 top-level(프로젝트 종속 폐기) | **[확정본 v3.0](./source-content-schema-v3.0.md)** (폐기 [v2.0](./source-content-schema-v2.0.md)·[v1.0](./source-content-schema-v1.0.md)) |
+| 15-5 | **✅ 노드 단위 편집·버전·소스 반영 확정:** ① 노드마다 독립 편집(조건부 쓰기 409). ② 버전이 **노드 단위** 단조 증가(프로젝트 단위 폐기). ③ 참조는 `{node_id, pinned_version}` pin. ④ 소스 새 버전 시 참조자에 "업데이트 가능+diff" → **opt-in apply**(자동 전파 없음, K2/K4 노드 입도) | [v3.0 §3](./source-content-schema-v3.0.md) |
+| 15-6 | **✅ 노드 사용권 경제·포크 확정:** 원작자가 노드에 **사용권 요금**(`license`) 설정 → 타 사용자 참조 시 부과(콜래보/2차창작 정산 기반, 플랫폼 수수료 적용). **포크 = 별개 독립 노드**(lineage 분리, 전파 없음) — 타 사용자는 참조, 원작자는 포크로 변형본. 요금 방식(D-j)·비원작자 포크(D-k) 미결 | [v3.0 §4](./source-content-schema-v3.0.md) |
 | 16 | VN 발행 = **상태전이 + subset 투영**(변환 아님, K4 거의 항등): 검증 → publish 버전 스냅샷 → 에셋 복제(`studio_assets/`→`contents/`, 발행물에 `studio_assets/` URL 0건) → 씬→context 합본 생성(E2 역전) → `contents_public/private` 생성(기존 `create_content` 재사용, 마커 설정) → 이력. 매핑 명세는 변환→subset 투영으로 개정 대상 | [매핑 명세](./vn-publish-mapping-v1.0.md) |
-| 15-1 | **✅ 인물 상수/변수 모델(E9) 확정:** 상수(원형)=`static`/`behavioral`(인스턴스 초기값, 일관 값), 변수(현재 상태)=`variables[]`(scene id 키 델타, 진입 시 인스턴스 수정 — 런타임 `char_states` 저작 승격). **표시=원형+최초 상태(min scene id), 속편=원형+최종 상태(max scene id)**. 임의 시점=baseline+(그 이하 scene id 델타 누적) | [v2.0 §2.4](./source-content-schema-v2.0.md) |
-| 15-2 | **✅ 세계관 용어집(E8) 확정:** 소스 레벨 **공용 데이터** `glossary[]`(`{term, definition, aliases[]}`) — 소스 1개, 전 콘텐츠 구현 공유. 단일 언어(K5), 번역은 작업물 `translations` 오버레이. RAG 인덱싱 = AI 생성·번역 용어 기준 | [v2.0 §2.2](./source-content-schema-v2.0.md) |
+| 15-1 | **✅ 인물 상수/변수 모델(E9) 확정:** 상수(원형)=`static`/`behavioral`(인스턴스 초기값, 일관 값), 변수(현재 상태)=`variables[]`(scene id 키 델타, 진입 시 인스턴스 수정 — 런타임 `char_states` 저작 승격). **표시=원형+최초 상태(min), 속편·콜래보=원형+최종 상태(max)**. 임의 시점=baseline+(그 이하 순서 델타 누적). character 노드의 `variables[]` | [v3.0 §2.2](./source-content-schema-v3.0.md) |
+| 15-2 | **✅ 세계관 용어집(E8) 확정:** world 노드의 **공용 데이터** `glossary[]`(`{term, definition, aliases[]}`) — 전 콘텐츠 구현 공유. 단일 언어(K5), 번역은 오버레이. RAG 인덱싱 = AI 생성·번역 용어 기준 | [v3.0 §2.5](./source-content-schema-v3.0.md) |
 | 15-3 | **✅ 저장소 배치 확정 (Firestore/Supabase/GCS):** 씬 원문 + RAG 코퍼스(`glossary.definition`·`world.lore_text`) + 임베딩 = **Supabase**(pgvector 공존·대용량 텍스트·중복 회피). 구조 그래프(characters·events·relations·world 구조필드·studio 운영·asset 메타) = **Firestore**. 에셋 바이너리·버전 스냅샷·발행물 blob = **GCS**. "만능 이전" 안 함 | [v2.0 §1.1](./source-content-schema-v2.0.md) |
 | 15-4 | **✅ Supabase 접근 = backend(studio-api) 전용:** Studio 웹·universe 앱은 **백엔드 API 경유로만** 접근, Supabase 직접 접근 없음. 삭제·수명주기·버전·export는 backend가 Firestore+Supabase+GCS 조인. (직접 접근 필요성은 §2.2 M1 지속 모니터링) | [v2.0 §1.1](./source-content-schema-v2.0.md) |
 
@@ -90,6 +92,8 @@
 | D-g | **팬 2차 창작 "플레이 이력" 접근 범위·권리** (원작자 동의 여부) — 사업·법무 | 2차 창작(Phase 2) 착수 전 |
 | D-h | **예치금(deposit) 계정 구조** — 기존 credit/cash와 별도 지갑 여부 | 굿즈 정산 설계 시 |
 | D-i | **경매(shop) 상세** — 대상·정산·수수료 | Phase 2 shop 착수 시 |
+| D-j | **노드 사용권 요금 부과 방식** — 참조당 1회 vs 매출 로열티(정산 연동) | 노드 경제 구현 전 (결정 15-6) |
+| D-k | **비원작자 포크 허용 여부** — 허용 시 요금 우회 방지·귀속 규칙 | 콜래보 정책 확정 시 (결정 15-6) |
 
 ### 2.2 실측 게이트 (조건 충족 시 자동으로 검토 개시)
 

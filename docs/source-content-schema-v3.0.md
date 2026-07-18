@@ -1,0 +1,140 @@
+# Source Content 스키마 명세 (v3.0) — 확정본 (노드 그래프 + 노드 단위 재사용·버전·경제)
+
+> **문서 지위: 확정 스키마 명세 (구현 기준).** 총괄 확정(2026-07)에 따라 **노드 그래프 모델(A)** 을 채택하고, 노드 단위 **편집·버전·소스 전파·사용권 경제**를 정의한다. 이 문서가 [v2.0(B: 임베드 superset)](./source-content-schema-v2.0.md)을 **대체**한다.
+> **채택 근거:** 총괄이 노드 구조의 본연적 우위 요구를 명시 — ① 캐릭터 성이 강한 콘텐츠(캐릭터 1급·재사용), ② 사건 단위 영상 구성(이벤트 1급), ③ 단일 작품 기본 + 게임 등 **콜래보**(엔티티 교차 참조). 설계논의 §2가 "노드 구조의 잔여 우위 = 엔티티 협업/재사용, 단 요구 미실증(G4)"이라 했는데, ③이 그 트리거를 실증했다.
+> **관계:** 저장소 배치·Supabase 규칙은 [v2.0 §1.1] 승계. 소비·경제 상위 모델은 [universe/monetization](./universe-and-monetization-design-v1.md), 구현 기준 요약은 [studio-decisions §1](./studio-decisions-v1.0.md).
+
+---
+
+## 0. 모델 개요
+
+```
+[Character] [Event] [Scene] [World] [Asset]   ← 1급 노드 (독립 편집·버전·소유·요금)
+      ▲         ▲       ▲
+      └────┬────┴───────┘  ref(node_id, pinned_version)   ← 원본 소스 반영: pin + opt-in apply
+        [Work]  (vn | book | reel | game)   ← 노드들을 큐레이션한 산출물
+           │
+     원문 ──추출(on-ramp)──▶ 노드 시드 생성 ──▶ 작가가 노드 편집
+```
+
+- **노드 = 1급 독립 개체.** Work에 임베드되지 않고 **참조**된다 → 여러 Work·여러 작가가 **재사용**(복사 아님).
+- **원문은 폐기 아님, 온램프.** 원문 → 기존 추출(`scene_event_extract_service`) → 노드 시드(캐릭터 static=원형, 씬별 조각=변수, 이벤트, 관계) → 이후 **노드가 정본**(편집·버전·재사용).
+- v2.0의 임베드 배열(단일 문서) 폐기 이유: 교차 작품 참조(콜래보)에서 임베드는 **복사**를 강제해 정본이 갈라진다. 노드 참조는 정본 1개를 가리킨다.
+
+---
+
+## 1. 컬렉션 구조 · 저장소 배치
+
+```
+[Firestore]
+studio_nodes/{node_id}                 # 1급 노드 (type: character|event|scene|world|asset|work)
+  └ versions/{version_no}              # 노드 단위 버전 스냅샷 메타 (본문은 GCS)
+studio_workmaterials/{wm_id}           # (선택) 출력 포맷별 작업 레이어 — 번역 등
+
+[Supabase / Postgres+pgvector]
+studio_scenes(node_id, …, text, embedding)   # scene 노드 원문 (v2.0 §1.1 승계)
+studio_rag(node_id, unit_type, text, embedding)
+
+[GCS]
+studio_assets/… · studio_versions/…   # 에셋 바이너리 · 노드 버전 스냅샷 본문
+```
+
+- **노드는 top-level**(사용자/전역 스코프, `owner_uid` 소유) — v1.0의 project 하위 종속을 폐기. 노드가 프로젝트를 넘어 재사용되려면 프로젝트에 갇히면 안 된다.
+- 저장소 배치(v2.0 §1.1 승계): 구조 노드=Firestore, scene 원문+임베딩=Supabase(**backend 전용 접근**), 바이너리·스냅샷=GCS.
+
+---
+
+## 2. 노드 타입
+
+### 2.1 공통 필드 (모든 노드)
+
+| 필드 | 설명 |
+|------|------|
+| `node_id` | 안정 식별자 (`nd_` + ULID) |
+| `type` | `character` \| `event` \| `scene` \| `world` \| `asset` \| `work` |
+| `owner_uid` | 원작자 — 편집권·**사용권 요금 설정권**·포크권 |
+| `version` | **노드 단위** 현재 버전 번호(단조 증가) — §3 |
+| `updated_at` | 자동 저장 조건부 쓰기 토큰(409) — **노드 단위 편집** |
+| `license` | 사용권 요금 설정 — §4 |
+| `origin` | `null`(원본) \| `{forked_from: node_id, at_version}` — 포크 계보(§4). 포크는 별개 노드 |
+| `primary_locale` | 단일 언어(K5) |
+
+### 2.2 `character` — 1급 재사용 페르소나 (요구 ①)
+
+- **원형(상수):** `static`(CharacterStatic 승계 — 이름·외형·성격 등) + `behavioral`. 인스턴스 초기값.
+- **변수(상태 타임라인, E9):** `variables[]` = `{at:{work_id, order}, delta:{emotion/energy/…}}`. 특정 시점 상태 = 원형 + (그 이하 순서 델타 누적).
+  - **표시** = 원형 + 최초(min) 상태. **속편·콜래보 참조** = 원형 + 최종(max) 상태.
+- 캐릭터가 독립 노드라 여러 Work가 **참조로 재등장**(요구 ③). community 캐릭터 페이지 = 이 노드의 뷰.
+
+### 2.3 `event` — 사건 = 영상·서사 구성 단위 (요구 ②)
+
+`participants[]`(character ref + 시점), `scene_refs[]`, `stage_range`(0~6), `triggers`, `priority`. **reel Work = event 노드들을 순서화 → 각 event의 scene = 샷 → 클립.** 등장 캐릭터 외형/감정 = E9 그 event 시점 상태.
+
+### 2.4 `scene` — 원문 비트
+
+`order`, `title`, `text`(→Supabase `studio_scenes`, RAG 인덱싱), `summary`, `character_refs[]`, `event_ref`. 원문 텍스트는 Supabase 원천(v2.0 §2.5 승계).
+
+### 2.5 `world` — 설정 + 용어집(E8)
+
+`lore_text`(→RAG), `glossary[]`(`{term, definition, aliases}` — 소스 공용, RAG 인덱싱, AI 생성·번역 용어 기준).
+
+### 2.6 `work` — 산출물 큐레이션
+
+`kind`(vn|book|reel|game), `refs`(순서화된 event/scene/character/world node refs — 각 `{node_id, pinned_version}`), 발행 설정. **기본 self-contained**(자기 노드만 참조). **콜래보(game 등)** = 타 작가 노드 참조.
+
+### 2.7 `asset`
+
+`kind`, `gcs_url`, `gen_meta{provider, prompt, credit_tx}`.
+
+---
+
+## 3. 노드 단위 버전 + 원본 소스 반영 (확정 규칙 1~4)
+
+- **개별 노드 편집(1):** 노드마다 독립 편집·자동저장. 조건부 쓰기(`updated_at` 409, CRDT 없음).
+- **노드 단위 버전(2):** 버전은 **노드마다** 단조 증가(`studio_nodes/{id}/versions/`). 프로젝트 단위(v1.0) 폐기. 경계 이벤트(발행·publish 등)에서 스냅샷, 본문은 GCS `studio_versions/`.
+- **참조 = pin(3):** Work·노드가 타 노드를 참조할 때 `{node_id, pinned_version}` 로 **특정 버전 고정**. 소스가 바뀌어도 참조본은 자동 불변.
+- **opt-in 업데이트(4):** 소스 노드가 새 버전을 내면 참조자에게 **"업데이트 가능(v_pin → v_new) + 노드 diff"** 표시 → 참조자가 **선택적으로 apply**(pin 갱신). 자동 전파 없음(K2/K4의 노드 입도 실현). diff는 구조 diff 장치 재사용.
+
+```
+Character 리나 v3 (원작자 편집) ──▶ v4 발행
+        ▲ pinned v3                    │ "업데이트 가능: v3→v4 + diff"
+   Game 콜래보 Work ───────────────────┘  (참조자가 apply 선택 시 v4로 pin 갱신)
+```
+
+---
+
+## 4. 노드 사용권 경제 + 포크 (확정 규칙 5~6)
+
+### 4.1 사용권 요금 (`license`)
+- **원작자가 노드에 사용권 요금 설정**: `license = {mode: "free"|"fee", amount, ...}`.
+- 타 사용자가 노드를 **참조**하면 요금 부과 — 콜래보 게임·2차 창작이 남의 캐릭터/이벤트를 쓰는 경우의 정산 기반. 플랫폼 수수료는 경제 모델([decisions §1.6]) 적용.
+- (요금 부과 방식 = 참조당 1회 vs 매출 로열티 = **미결 D-j**, §7.)
+
+### 4.2 포크 = 별개 노드
+- **포크 시 새 독립 노드 생성**: 원본을 깊은 복사 → 새 `node_id`, `origin={forked_from, at_version}`. **lineage 분리 — 이후 원본 전파(§3-4) 없음.** 별개 정본.
+- **주체:** 타 사용자는 **참조**(pin·opt-in·요금)로 재사용, **원작자(owner)는 포크**로 변형본(스핀오프)을 만든다는 해석. (비원작자 포크 허용 여부 = **미결 D-k**, §7 — 허용 시 요금 우회 방지 규칙 필요.)
+
+---
+
+## 5. 원문 추출 = 온램프 (창작 흐름)
+
+- 원문(context) → 기존 `scene_event_extract_service`(실측: `character_static`=원형, 씬별 static/behavioral 조각=변수 재료, `events`, `relations`, scenes) → **노드 시드 생성**.
+- 추출은 손실적·비결정적·보석 소모 → **1회 시드 후 노드가 정본**(재추출 강제 아님). 원문 재편집 시 diff 안내 후 노드 갱신(K4식).
+- 즉 "원문이 구조를 준다"(온램프) + "노드가 편집·버전·재사용의 정본"(저장 모델)이 공존.
+
+---
+
+## 6. 이 확정본이 대체/부활시키는 것
+
+- **v2.0(B: 임베드 superset)·E2(씬↔context 역전) 대체.** 임베드는 콜래보 교차참조에서 복사를 강제 → 폐기.
+- **v1.0(노드 트리) 부활·강화:** 기존 `node_service`(노드별 문서·조건부 쓰기)가 이 방향에 가깝다 → **폐기 손실 작음**. 강화점: 노드 top-level화(프로젝트 종속 제거), **노드 단위 버전**, **교차작품 참조 pin+opt-in apply**, **노드 사용권 요금**, **원작자 포크**.
+- **M1(`source_service`, 임베드 CRUD)은 축소/전환:** 임베드 배열 모델은 폐기, E8 glossary·E9 variables 로직은 노드로 이식. scene→Supabase는 유지(scene 노드 원문).
+
+---
+
+## 7. 미해결 (확정 대기)
+
+- **D-j** 노드 사용권 요금 부과 방식 — 참조당 1회 vs 매출 로열티(정산 연동). 경제 설계 시.
+- **D-k** 비원작자 포크 허용 여부 — 허용 시 요금 우회 방지·귀속 규칙. 콜래보 정책 확정 시.
+- **버전 diff 입도** — 노드 전체 스냅샷 diff로 충분(필드/배열 원소 단위). 실사용 확인.
+- **협업 동시편집** — 노드 단위 잠금 vs 조건부 쓰기(현: 후자). 다중 작성자 실증 시(구 G4는 본 확정으로 소진).

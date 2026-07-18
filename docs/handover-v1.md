@@ -80,8 +80,9 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 
 ### 진척 (2026-07)
 - **M1 착수·병합** (backend `claude/liv-ay-platform-spec-qninux`): `source_service.py`(소스 CRUD + E8 glossary + E9 variables/파생 + scene + 참조무결성) + 모델 + 테스트 15 green. 노드 코드/라우트는 M2 재배선까지 존치.
-- **✅ 씬 → Supabase 이관 완료** (backend `39ee260`): 저장소 배치 확정(v2.0 §1.1, 결정 15-3/15-4) 반영. `supabase_migrations/004_studio_scenes.sql`(테이블 + `match_studio_scenes` RPC) + `source_service` 씬 접근을 Supabase(backend 전용)로 교체. 씬 embedding 컬럼은 nullable — **인덱싱 훅(비동기)은 후속**(AI 생성 grounding 배선 시). `studio_rag`(glossary/lore 임베딩)도 후속.
-  - **환경 주의:** 이 env엔 Supabase 미설정 → 실제 테이블은 회장님 SQL 에디터에서 004 실행 필요. 테스트는 인메모리 페이크로 green.
+- **✅ 씬 → Supabase 이관 완료** (backend `39ee260`): 저장소 배치 확정(v2.0 §1.1, 결정 15-3/15-4) 반영. `supabase_migrations/004_studio_scenes.sql`(테이블 + `match_studio_scenes` RPC) + `source_service` 씬 접근을 Supabase(backend 전용)로 교체. 씬 embedding 컬럼은 nullable — **인덱싱 훅(비동기)은 후속**(AI 생성 grounding 배선 시). `studio_rag`(glossary/lore 임베딩)도 후속. (scene→Supabase는 v3.0에서도 유효 — scene 노드 원문.)
+- **🔄 방향 재확정: 노드 그래프(v3.0)** — 총괄이 캐릭터성·사건단위영상·게임 콜래보(교차참조)를 명시 → **B(v2.0) 폐기, 노드 그래프(A) 확정**. [source-content-schema-v3.0.md](./source-content-schema-v3.0.md): 1급 노드(character/event/scene/world/asset/work) + **노드 단위 편집·버전 + pin/opt-in apply(원본 소스 반영) + 노드 사용권 요금 + 포크=별개 노드**. decisions 15/15-5/15-6, 미결 D-j/D-k.
+  - **코드 함의:** M1 `source_service`(임베드 CRUD)는 폐기/전환 대상. 기존 `node_service`(v1.0)가 오히려 이 방향에 가까워 **부활·강화**(노드 top-level화, 노드 단위 버전, cross-work ref, 사용권). scene→Supabase는 유지. 다음 코드 착수 전 이 전환 반영.
 
 ---
 

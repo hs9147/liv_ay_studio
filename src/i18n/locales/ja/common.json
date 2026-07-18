@@ -151,5 +151,29 @@
     "refTitle": "元ソース反映",
     "refNone": "反映する更新はありません。",
     "refApply": "最新を反映"
+  },
+  "variables": {
+    "title": "状態・関係タイムライン",
+    "noVariables": "変数がありません。",
+    "addVariable": "+ 変数(シーン時点)",
+    "order": "順序",
+    "removeVariable": "削除",
+    "addRelation": "+ 関係",
+    "selectTarget": "対象を選択",
+    "removeRelation": "削除",
+    "relations": "関係",
+    "affection": "好意",
+    "hostility": "敵意",
+    "trust": "信頼",
+    "fear": "恐れ"
+  },
+  "glossary": {
+    "title": "用語集",
+    "empty": "用語がありません。",
+    "add": "+ 用語",
+    "term": "見出し語",
+    "definition": "定義",
+    "aliases": "別名(カンマ区切り)",
+    "remove": "削除"
   }
 }

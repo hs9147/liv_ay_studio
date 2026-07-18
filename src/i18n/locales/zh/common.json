@@ -151,5 +151,29 @@
     "refTitle": "源更新",
     "refNone": "没有可应用的更新。",
     "refApply": "应用最新"
+  },
+  "variables": {
+    "title": "状态·关系时间线",
+    "noVariables": "没有变量。",
+    "addVariable": "+ 变量(场景点)",
+    "order": "顺序",
+    "removeVariable": "删除",
+    "addRelation": "+ 关系",
+    "selectTarget": "选择对象",
+    "removeRelation": "删除",
+    "relations": "关系",
+    "affection": "好感",
+    "hostility": "敌意",
+    "trust": "信任",
+    "fear": "恐惧"
+  },
+  "glossary": {
+    "title": "术语表",
+    "empty": "没有术语。",
+    "add": "+ 术语",
+    "term": "词条",
+    "definition": "定义",
+    "aliases": "别名(逗号分隔)",
+    "remove": "删除"
   }
 }

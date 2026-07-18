@@ -5,13 +5,17 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ApiError } from "../../shared/api/client";
+import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
+import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import {
   NodeType,
   StudioNode,
   nodeContent,
+  nodeLabel,
   useApplyRefUpdate,
   useDeleteNode,
   useNode,
+  useNodes,
   usePublishVn,
   useRefUpdates,
   useSaveNode,
@@ -191,6 +195,7 @@ export function NodeEditor() {
   const navigate = useNavigate();
   const { nodeId = "" } = useParams();
   const { data: node, isPending, error } = useNode(nodeId);
+  const { data: allCharacters } = useNodes("character");
   const saveNode = useSaveNode();
   const deleteNode = useDeleteNode();
 
@@ -267,7 +272,24 @@ export function NodeEditor() {
       </header>
 
       {mode === "form" && fields.length > 0 ? (
-        <FormFields fields={fields} draft={draft} onChange={setDraft} />
+        <>
+          <FormFields fields={fields} draft={draft} onChange={setDraft} />
+          {node.type === "character" && (
+            <CharacterVariablesEditor
+              value={(draft.variables as Variable[] | undefined) ?? []}
+              characters={(allCharacters ?? [])
+                .filter((c) => c.node_id !== node.node_id)
+                .map((c) => ({ node_id: c.node_id, name: nodeLabel(c) }))}
+              onChange={(v) => setDraft(setByPath(draft, "variables", v))}
+            />
+          )}
+          {node.type === "world" && (
+            <GlossaryEditor
+              value={(draft.glossary as GlossaryTerm[] | undefined) ?? []}
+              onChange={(v) => setDraft(setByPath(draft, "glossary", v))}
+            />
+          )}
+        </>
       ) : (
         <>
           <label htmlFor="node-content">{t("editor.content")}</label>

@@ -151,5 +151,29 @@
     "refTitle": "원본 소스 반영",
     "refNone": "반영할 업데이트가 없습니다.",
     "refApply": "최신 반영"
+  },
+  "variables": {
+    "title": "상태·관계 타임라인",
+    "noVariables": "변수가 없습니다.",
+    "addVariable": "+ 변수(씬 시점)",
+    "order": "순서",
+    "removeVariable": "삭제",
+    "addRelation": "+ 관계",
+    "selectTarget": "대상 선택",
+    "removeRelation": "삭제",
+    "relations": "관계",
+    "affection": "호의",
+    "hostility": "악의",
+    "trust": "신뢰",
+    "fear": "두려움"
+  },
+  "glossary": {
+    "title": "세계관 용어집",
+    "empty": "용어가 없습니다.",
+    "add": "+ 용어",
+    "term": "표제어",
+    "definition": "정의",
+    "aliases": "별칭(쉼표 구분)",
+    "remove": "삭제"
   }
 }

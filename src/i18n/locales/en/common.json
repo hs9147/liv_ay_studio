@@ -151,5 +151,29 @@
     "refTitle": "Source updates",
     "refNone": "No updates to apply.",
     "refApply": "Apply latest"
+  },
+  "variables": {
+    "title": "State & relationship timeline",
+    "noVariables": "No variables.",
+    "addVariable": "+ Variable (scene point)",
+    "order": "Order",
+    "removeVariable": "Remove",
+    "addRelation": "+ Relationship",
+    "selectTarget": "Select target",
+    "removeRelation": "Remove",
+    "relations": "Relationships",
+    "affection": "Affection",
+    "hostility": "Hostility",
+    "trust": "Trust",
+    "fear": "Fear"
+  },
+  "glossary": {
+    "title": "Glossary",
+    "empty": "No terms.",
+    "add": "+ Term",
+    "term": "Term",
+    "definition": "Definition",
+    "aliases": "Aliases (comma-separated)",
+    "remove": "Remove"
   }
 }

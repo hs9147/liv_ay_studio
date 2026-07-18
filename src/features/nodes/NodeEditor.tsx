@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { ApiError } from "../../shared/api/client";
+import { ApiError, api } from "../../shared/api/client";
+import { buildEpub } from "./buildEpub";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import {
@@ -125,6 +126,51 @@ function FormFields({
   );
 }
 
+function ExportButton({ work }: { work: StudioNode }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const run = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const refs = (work.refs as { node_id: string }[] | undefined) ?? [];
+      const nodes = await Promise.all(refs.map((r) => api<StudioNode>(`/api/v1/studio/nodes/${r.node_id}`)));
+      const chapters = nodes
+        .filter((n) => n.type === "scene")
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((n) => ({ title: (n.title as string) ?? "", text: (n.text as string) ?? "" }));
+      const blob = await buildEpub({
+        title: (work.title as string) || t("nodes.untitled"),
+        synopsis: work.synopsis as string | undefined,
+        chapters,
+        locale: "ko",
+        version: work.version,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(work.title as string) || "studio"}_ko_v${work.version}.epub`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <button type="button" disabled={busy} onClick={run}>
+        {busy ? t("editor.saving") : t("export.run")}
+      </button>
+      {failed && <p role="alert">{t("export.failed")}</p>}
+    </>
+  );
+}
+
 function WorkActions({ node }: { node: StudioNode }) {
   const { t } = useTranslation();
   const publish = usePublishVn();
@@ -166,6 +212,8 @@ function WorkActions({ node }: { node: StudioNode }) {
           })}
         </p>
       )}
+
+      <ExportButton work={node} />
 
       <div className="ref-updates">
         <h4>{t("work.refTitle")}</h4>

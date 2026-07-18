@@ -10,6 +10,7 @@
 
 | 문서 | 내용 |
 |------|------|
+| [**handover-v1.md**](./docs/handover-v1.md) | **인수인계서** — 저장소·구현 현황, 스키마 재설계(B안) 선행조건, 미결 결정 |
 | [**studio-decisions-v1.0.md**](./docs/studio-decisions-v1.0.md) | **확정 사항 + 논의 필요 사항 — 구현 기준 단일 참조** |
 | [**studio-implementation-plan-v1.0.md**](./docs/studio-implementation-plan-v1.0.md) | 마일스톤 M0~M6, 완료 기준(DoD), 검증 체계 |
 | [**studio-architecture-design-v1.0.md**](./docs/studio-architecture-design-v1.0.md) | 구현 구조 — 프론트/스튜디오 API, 데이터 설계, 시퀀스, 신뢰 경계 |

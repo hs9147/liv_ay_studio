@@ -1,0 +1,90 @@
+# Liv-ay Studio 인수인계서 (v1) — 2026-07
+
+> **목적:** 본 세션(총괄 PL 주도, Phase 0~1 구현 + 스키마 재설계 논의)의 전 작업을 후임이 이어받도록 정리한다.
+> **1분 요약:** Phase 0~1 코드는 **노드 트리 스키마(v1.0)로 구현 완료·병합**됨. 그러나 총괄이 스키마를 **"기존+확장(B안)"으로 재설계**하도록 방향을 틀었고(K1~K6), 그 확정본이 나오면 M4/M5 코드를 **재정렬**해야 한다. **지금 신규 스키마 코드를 짜지 말 것 — B안 확정 승격이 선행.**
+
+---
+
+## 1. 저장소·브랜치 현황
+
+| 저장소 | main HEAD | 작업 브랜치 | 상태 |
+|--------|-----------|-------------|------|
+| **liv_ay_backend** | `13625b5` | `claude/studio-implementation-plan-cmofnf` (=main에 병합됨) | studio 백엔드 Phase 0~1 병합 완료. 테스트 216 green(스냅샷 1건 pre-existing 실패) |
+| **liv_ay_studio** | `9712b9f` | 동상 | 기획·설계 문서 + 웹앱 M0~M6 병합 완료. 프론트 테스트 19 green |
+| **liv_ay_runtime** | `6bd92be` | — | 미착수 (Phase 3b) |
+| **liv_ay_frontend** | `b94566c` | — | **기존 VN 앱 — 무변경**. Studio VN 발행 대상 |
+| **liv_ay_contract** | — | — | 미생성 (Phase 3a 직전) |
+| **liv_ay_universe** | — | — | **신규 앱 저장소(총괄 생성함). 세션 add_repo 승인 대기 중** — 승인 후 클론+스캐폴드 |
+
+- 브랜치 규칙: 전 저장소 `claude/studio-implementation-plan-cmofnf`에서 개발 → main 머지.
+- 작업 디렉터리: `/home/user/liv_ay_{backend,studio,runtime,frontend}`. 의존성 설치: backend `pip install --ignore-installed PyJWT -r requirements.txt`, studio `npm install`.
+
+---
+
+## 2. 구현 완료 (코드) — Phase 0~1
+
+**전부 노드 트리 스키마(v1.0) 기준.** 재설계(§4) 시 재정렬 대상.
+
+### backend (`app/domains/studio/`, `entrypoints/studio_api.py`)
+- **M1** 도메인 재편(Step 0): `app/services|routes` flat → `app/domains/{game,content,media,commerce,trust,studio}` + `app/shared` + `app/entrypoints`. `import-linter`(`.importlinter`)로 경계 강제, 기존 위반 33 edge 동결. **로직 변경 0.**
+- **M2** studio-api 배포 단위: `entrypoints/studio_api.py`, Pro 게이트 `domains/studio/deps.py`(`require_studio_read`/`require_pro`, A-1). `Dockerfile.studio`·`deploy-studio.sh`. NFR-8 자동 라우트 열거 403 테스트.
+- **M4** 노드 CRUD `node_service.py`(타입별 필드 화이트리스트·i18n locale 검증·참조 무결성 삭제·409 조건부 쓰기), 구조 추출 중계 `extract_service.py`, Asset 생성 `asset_service.py`(보석 선차감·환불).
+- **M5** VN 퍼블리시 `vn_publish_service.py`(검증→publish 버전→에셋 복제→기존 `create_content` 재사용→`managed_by_studio` 마커→이력), 직렬화 `serializer.py`, 버전 `version_service.py`, 앱 편집 가드(`content/routes/content.py`의 `_assert_not_studio_managed`).
+- **M6** 수명주기 `lifecycle_service.py`(아카이브/복원/버전 복원), 번역 초벌 `translate_service.py`. `storage.lifecycle.json`에 studio_archive/versions +365d 규칙.
+- 신규 트랜잭션 타입: `STUDIO_ASSET_GEN(_REFUND)`, `STUDIO_TRANSLATE(_REFUND)`.
+
+### studio 웹 (`src/`)
+- **M3** 스캐폴드: React19+TS+Vite, TanStack Query, Firebase Auth, i18next(ko/en/ja/zh) + 하드코딩 문자열 eslint 차단, locale 정합성 테스트. CI(typecheck/lint/test/build + Preview 배포).
+- **M4~M6 UI**: 에디터(노드 트리 + TipTap + 자동저장 409 배너), Extract/Asset/Publish/Export 패널, EPUB 워커(`workers/epub.worker.ts`, 4 locale), PDF 인쇄뷰(Paged.js). A-5 강화: 관계 그래프(`RelationshipGraph.tsx`), DnD 순서변경(`reorder.ts`).
+
+### 검증 상태
+- backend: `python3 -m pytest -q` → **216 passed, 1 failed**(`test_openapi_snapshot` — main에 있던 `regenerate-episode-stream` 라우트 스냅샷 미갱신, **내 변경과 무관·기존 이슈**). `lint-imports` 3 계약 green.
+- studio: `npm run typecheck/lint/test/build` 전부 green (19 tests).
+- **미검증:** 실환경 e2e(재배포→발행→Flutter 앱 플레이 완주)는 배포 환경 필요 — 미수행.
+
+---
+
+## 3. 확정 사항 (구현 기준) — [studio-decisions-v1.0.md](./studio-decisions-v1.0.md) §1
+
+접근(A-1 Pro 게이트)·과금(C10)·A-4 단일원본·경계 버전관리·git 개념모델·A-2 수명주기·I3 locale·배포 4단위 등 20개 항목. **후임은 이 문서 §1을 구현 기준 단일 참조로 삼는다.** 단, **스키마 항목(§1.3-15)은 재설계 중**(§4)이라 확정 대기.
+
+---
+
+## 4. ⚠️ 최중요 미결: 스키마 재설계 (B안) — 코드 재정렬 선행조건
+
+**총괄이 스키마 모델을 노드 트리(v1.0) → "기존+확장(B안)"으로 전환 지시.** 논의 문서 [source-content-schema-design-discussion-v1.md](./source-content-schema-design-discussion-v1.md)(제목 v4)에 확정 결정 K1~K6 + 설계 비교 + 확장 7축(E1~E9) 정리됨.
+
+### 확정 결정 (K1~K6)
+- **K1** 레거시 앱 유지(운영 전이라 데이터 없음, 앱은 계속). **K2** 앱↔스튜디오 왕복 없음, 단 **소스 버전관리 필요**(파생물이 소스 버전 pin, apply로 갱신). **K3** 세계관 공유는 opt-in(기본 자기완결). **K4** 앱=소스 소비자(등록 시점 pin, "최신 반영"만, 편집 진입 시 **diff 안내** 후 pull). **K5** 소스는 단일 언어, i18n은 VN 작업물 확장. **K6** 공유 유니버스=소스에 대한 또 하나의 콘텐츠 구현(스토리지 모델 변경 아님, 지속 고려).
+- **설계 verdict: B(기존+확장) 권고** — 구현비용 배제한 순수 설계 비교(§2)에서도 도메인에 B가 더 맞음. 노드 구조의 유일한 잔여 우위(엔티티 협업)는 현재 요구 아님(G4).
+
+### 확장 7축 (E1~E9 — content에서 확장 필요분)
+E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 번역=작업물 레이어 · E4 에셋 라이브러리 · E5 출력 포맷별 작업물 블록 · E6 소스 참조(opt-in)+공유 유니버스 · E7 Studio 운영 · **E8 세계관 용어집(소스 공용)** · **E9 인물 상수(원형)/변수(scene id 델타) 모델**(표시=원형+min scene, 속편=원형+max scene).
+
+### 후임 다음 액션
+1. 논의 문서를 **확정 스키마 명세로 승격**(총괄 승인 후).
+2. 개정 대상 문서: A-4(이관/해제 폐기→K4 pull흐름), 버전관리(왕복→전파), 매핑명세(변환→subset 투영), git모델(import 제거).
+3. **코드 재정렬:** M4 노드 CRUD→소스+작업물 문서 모델, M5 발행 변환→상태전이·subset 투영, 버전 직렬화·번역 서비스 재작성. 프론트 에디터 트리→앱 편집화면 복제 + 배열 DnD.
+
+---
+
+## 5. 신규 제품 결정 (설계 논의 — [universe-and-monetization-design-v1.md](./universe-and-monetization-design-v1.md))
+- **liv_ay_universe** 신규 앱: books/reels/games(VN 제외)/community/shop 5섹션. frontend(VN)와 별개.
+- **창작 주체**: 원작자 공식(소스 직접) vs 팬 2차 창작(플레이 이력 기반, 소스 접근 불가, books/reels 한정).
+- **경제**: 게임 수수료 30%, 굿즈 10%+POD 원가 API. 굿즈 원작자 수익<0이면 품절(예치금 있으면 차감).
+- 즉시 액션: **universe 저장소 add_repo 승인** → 클론 → 스캐폴드(스택 D-e 미정: Flutter/웹).
+
+---
+
+## 6. 총괄 결정 대기 항목 (구현 착수 전 필요)
+- **스키마 B안 확정 승격** (§4 — 최우선, 코드 재정렬 게이트).
+- universe 스택(D-e), books/reels 발행=서버렌더 vs 업로드검증(D-f), 팬 2차창작 권리·법무(D-g), 예치금 지갑(D-h), 경매(D-i).
+- 기존 대기: 팀체제(D1), POD 파트너(D2), P3/P4 순서(D3), Feasibility re-baseline(D4).
+
+---
+
+## 7. 알아둘 함정
+- backend 테스트의 openapi 스냅샷 1건 실패는 **기존 이슈**(내 변경 무관). 필요 시 `UPDATE_OPENAPI_SNAPSHOT=1 pytest`로 재생성.
+- studio→media/content 도메인 교차 import는 `.importlinter`에 **승인 edge로 명시 등록**됨(발행 매핑·에셋 생성). 신규 교차는 CI 차단.
+- vitest는 vite6 호환 위해 3.x. RTL cleanup은 `src/test/setup.ts`에서 수동 등록(globals off).
+- 문서 체계: **[studio-decisions-v1.0.md]가 구현 기준 단일 참조**. 결론↔원문 충돌 시 결론 우선. 논의 이력은 각 설계 문서.

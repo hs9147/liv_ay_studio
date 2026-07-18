@@ -37,8 +37,10 @@
 
 | # | 확정 | 원문 |
 |---|------|------|
-| 15 | **⚠️ 스키마 모델 재설계 논의 중 (총괄 지시 2026-07).** 현 구현은 노드 트리(v1.0). 지시 방향: **확장 단일 스키마(superset)** — 기존 VN은 그 subset으로 재구성, 단일 소스, import/export 왕복 불필요(레거시 없음). 장단점 비교·권고는 논의 문서. **결정 전 신규 스키마 코드 착수 보류** | [설계 논의](./source-content-schema-design-discussion-v1.md) · (현 구현 [v1.0](./source-content-schema-v1.0.md)) |
-| 16 | VN 발행 파이프라인: 검증 → publish 버전 스냅샷 → 에셋 복제(`studio_assets/`→`contents/`, 발행물에 `studio_assets/` URL 0건) → context 합본 → `contents_public/private` 생성(기존 `create_content` 경로 재사용, 마커 설정) → 이력 기록. 필드 매핑은 명세 §3 표 그대로 | [매핑 명세](./vn-publish-mapping-v1.0.md) |
+| 15 | **✅ 스키마 모델 = B(기존+확장 superset) 확정 (총괄 승격 2026-07).** 소스 = 기존 콘텐츠 스키마의 **superset 단일 문서**(자기완결 번들), VN은 그 subset. 확장 7축 E1~E9 확정: E1 버전·apply, E2 씬 1급화, E3 번역=작업물 레이어, E4 에셋 라이브러리, E5 포맷별 작업물 블록, E6 opt-in `source_ref`, E7 studio 운영, **E8 세계관 용어집(소스 공용), E9 인물 상수/변수 모델**. 결정 K1~K6 반영. 노드 트리(v1.0) 폐기 → 코드 재정렬(§1.5 후속). 컬렉션 `studio_sources`/`studio_workmaterials` | **[확정본 v2.0](./source-content-schema-v2.0.md)** (승계 논의 [v4](./source-content-schema-design-discussion-v1.md), 폐기 [v1.0](./source-content-schema-v1.0.md)) |
+| 16 | VN 발행 = **상태전이 + subset 투영**(변환 아님, K4 거의 항등): 검증 → publish 버전 스냅샷 → 에셋 복제(`studio_assets/`→`contents/`, 발행물에 `studio_assets/` URL 0건) → 씬→context 합본 생성(E2 역전) → `contents_public/private` 생성(기존 `create_content` 재사용, 마커 설정) → 이력. 매핑 명세는 변환→subset 투영으로 개정 대상 | [매핑 명세](./vn-publish-mapping-v1.0.md) |
+| 15-1 | **✅ 인물 상수/변수 모델(E9) 확정:** 상수(원형)=`static`/`behavioral`(인스턴스 초기값, 일관 값), 변수(현재 상태)=`variables[]`(scene id 키 델타, 진입 시 인스턴스 수정 — 런타임 `char_states` 저작 승격). **표시=원형+최초 상태(min scene id), 속편=원형+최종 상태(max scene id)**. 임의 시점=baseline+(그 이하 scene id 델타 누적) | [v2.0 §2.4](./source-content-schema-v2.0.md) |
+| 15-2 | **✅ 세계관 용어집(E8) 확정:** 소스 레벨 **공용 데이터** `glossary[]`(`{term, definition, aliases[]}`) — 소스 1개, 전 콘텐츠 구현 공유. 단일 언어(K5), 번역은 작업물 `translations` 오버레이. RAG 인덱싱 = AI 생성·번역 용어 기준 | [v2.0 §2.2](./source-content-schema-v2.0.md) |
 
 ### 1.4 아키텍처
 
@@ -58,6 +60,15 @@
 | 부가 트랙 (게이트 불포함) | 이관(import)/해제(release) · 발행 전 diff · import/release 버전 기록 |
 | Phase 1 게이트 (불변) | ① 스튜디오 작성 콘텐츠가 앱에서 플레이 완주 ② 4개 locale EPUB/PDF 다운로드 |
 
+### 1.6 universe(플레이어 앱)·창작 주체·경제 (총괄 확정 2026-07)
+
+| # | 확정 | 원문 |
+|---|------|------|
+| 21 | **liv_ay_universe = 신규 독립 앱/저장소** (frontend VN 앱과 별개). 5섹션: **books**(전자책·웹툰·코믹스) · **reels**(애니화·실사화) · **games**(게임, **VN 제외** — VN은 frontend) · **community**(작가 페이지·작품 페이지) · **shop**(굿즈·경매). frontend는 VN 전용 유지 | [universe/monetization §1](./universe-and-monetization-design-v1.md) |
+| 22 | **창작 주체 2종:** ① **원작자 공식** — 소스 직접, 전 계열(VN·books·reels·games·굿즈) 출력, 소스 편집 전권. ② **팬 2차 창작** — **본인 플레이 이력** 기반(원작=소스 사용 불가), **books·reels 한정**. 산출물은 `origin` 필드로 구분, community에 출처 명시 | 〃 §2 |
+| 23 | **게임 경제:** 원작자 가격 책정, **플랫폼 수수료 30%**(원작자 수익=판매가×70%). 기존 정산 `revenue_rate` 계열에 게임 판매 트랜잭션 타입 추가. Phase 3 | 〃 §3.1 |
+| 24 | **굿즈 경제(POD):** 원작자 가격 책정, **플랫폼 수수료 10%** + **POD 예상금액 연결 API**. 주문 시 `원작자 수익 = 판매가 − 판매가×10% − POD비용`. **재고 판단:** 원작자 수익≥0 판매 / <0 **품절**, 단 **예치금(deposit) 있으면 차감**해 재고 유지, 소진 시 품절. Phase 2 | 〃 §3.2 |
+
 ---
 
 ## 2. 논의 필요 사항
@@ -72,6 +83,11 @@
 | D2 | **POD 파트너** — 마플/피오디샵 등 접촉 시점·담당. 계약 확정 전 FR-2.4 개발 착수 금지 | Phase 2 착수 전 |
 | D3 | **보드게임(P3) vs 쇼츠(P4) 우선순위** — 기술 의존 없어 교환 가능 | Phase 1 게이트 통과 시 |
 | D4 | **Feasibility re-baseline** — Phase 1 실적 기준 일정·공수 재산정 | Phase 1 게이트 통과 시 |
+| D-e | **liv_ay_universe 앱 스택** (Flutter 공유 vs 웹 vs 별도) | Phase 2 착수 전 |
+| D-f | **books/reels universe 발행 경로** — 서버 렌더 vs 클라 산출물 업로드+서버 검증 | Phase 2 착수 전 |
+| D-g | **팬 2차 창작 "플레이 이력" 접근 범위·권리** (원작자 동의 여부) — 사업·법무 | 2차 창작(Phase 2) 착수 전 |
+| D-h | **예치금(deposit) 계정 구조** — 기존 credit/cash와 별도 지갑 여부 | 굿즈 정산 설계 시 |
+| D-i | **경매(shop) 상세** — 대상·정산·수수료 | Phase 2 shop 착수 시 |
 
 ### 2.2 실측 게이트 (조건 충족 시 자동으로 검토 개시)
 

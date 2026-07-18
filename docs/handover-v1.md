@@ -81,8 +81,10 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 ### 진척 (2026-07)
 - **M1 착수·병합** (backend `claude/liv-ay-platform-spec-qninux`): `source_service.py`(소스 CRUD + E8 glossary + E9 variables/파생 + scene + 참조무결성) + 모델 + 테스트 15 green. 노드 코드/라우트는 M2 재배선까지 존치.
 - **✅ 씬 → Supabase 이관 완료** (backend `39ee260`): 저장소 배치 확정(v2.0 §1.1, 결정 15-3/15-4) 반영. `supabase_migrations/004_studio_scenes.sql`(테이블 + `match_studio_scenes` RPC) + `source_service` 씬 접근을 Supabase(backend 전용)로 교체. 씬 embedding 컬럼은 nullable — **인덱싱 훅(비동기)은 후속**(AI 생성 grounding 배선 시). `studio_rag`(glossary/lore 임베딩)도 후속. (scene→Supabase는 v3.0에서도 유효 — scene 노드 원문.)
-- **🔄 방향 재확정: 노드 그래프(v3.0)** — 총괄이 캐릭터성·사건단위영상·게임 콜래보(교차참조)를 명시 → **B(v2.0) 폐기, 노드 그래프(A) 확정**. [source-content-schema-v3.0.md](./source-content-schema-v3.0.md): 1급 노드(character/event/scene/world/asset/work) + **노드 단위 편집·버전 + pin/opt-in apply(원본 소스 반영) + 노드 사용권 요금 + 포크=별개 노드**. decisions 15/15-5/15-6, 미결 D-j/D-k.
-  - **코드 함의:** M1 `source_service`(임베드 CRUD)는 폐기/전환 대상. 기존 `node_service`(v1.0)가 오히려 이 방향에 가까워 **부활·강화**(노드 top-level화, 노드 단위 버전, cross-work ref, 사용권). scene→Supabase는 유지. 다음 코드 착수 전 이 전환 반영.
+- **🔄 방향 재확정: 노드 그래프(v3.0)** — 총괄이 캐릭터성·사건단위영상·게임 콜래보(교차참조)를 명시 → **B(v2.0) 폐기, 노드 그래프(A) 확정**. [source-content-schema-v3.0.md](./source-content-schema-v3.0.md): 1급 노드(character/event/scene/world/asset/work) + **노드 단위 편집·버전 + pin/opt-in apply(원본 소스 반영) + 노드 사용권 요금 + 포크=별개 노드**. decisions 15/15-5/15-6. 노드 사용은 **기본 원작자 단독**(타 사용자·수수료는 G7 모니터링, 포크=원작자 전용).
+- **✅ N1 노드 그래프 서비스** (backend `41f8ff3`): `node_graph_service.py`(top-level `studio_nodes` CRUD + 노드 단위 버전 + E9 character_state + scene→Supabase `studio_scene_nodes` node_id 키) + `supabase_migrations/005` + 테스트 13. `license/origin` 자리 확보(활성화 유보).
+- **✅ 재배선(부분)** (backend `<이번 커밋>`): `routes/graph_nodes.py`(8개 라우트 `/api/v1/studio/nodes/*`)를 studio-api에 마운트 — 노드 그래프가 스튜디오 API 표면에 연결. NFR-8 자동 게이트 통과. **M1 `source_service`(임베드 B) + 테스트 제거**(깨끗이 폐기).
+  - **⚠️ 남은 병존 (다음 마일스톤 = 발행 파이프라인 이관):** `node_service`(v1.0)는 **제거 못 함** — asset/extract/lifecycle/translate/vn_publish/version **6개 서비스가 전부 그 위에 구축**. 즉 v1.0 제거 = 파이프라인 6종을 노드 그래프로 재작성(N-publish 마일스톤). Phase-1 발행 게이트 보존 위해 v1.0 라우트(projects.py, nodes.py)·서비스 존치. 경로 충돌 없음(`/studio/nodes` vs `/studio/projects/*/nodes`).
 
 ---
 

@@ -62,8 +62,11 @@ studio_assets/… · studio_versions/…   # 에셋 바이너리 · 노드 버�
 ### 2.2 `character` — 1급 재사용 페르소나 (요구 ①)
 
 - **원형(상수):** `static`(CharacterStatic 승계 — 이름·외형·성격 등) + `behavioral`. 인스턴스 초기값.
-- **변수(상태 타임라인, E9):** `variables[]` = `{at:{work_id, order}, delta:{emotion/energy/…}}`. 특정 시점 상태 = 원형 + (그 이하 순서 델타 누적).
+- **변수(상태 타임라인, E9):** `variables[]` = `{order(=scene 순서), delta:{emotion/energy/relationships/…}}`. 특정 시점 상태 = 원형 + (그 이하 순서 델타 누적).
   - **표시** = 원형 + 최초(min) 상태. **속편·콜래보 참조** = 원형 + 최종(max) 상태.
+- **인물 관계 (E9와 동형 — 총괄 확정):** 관계도 **scene id 속성을 갖는 변수**다 — `variables[].delta.relationships{상대 char node_id → {affection, hostility, trust, fear, …}}`(방향성: a→b). 캐릭터 상태 변수와 **같은 min/max 파생**:
+  - **최초(min scene) 관계 = 등장 씬의 `initial_relations`로 활용** (발행/런타임 시작 관계값).
+  - **최종(max scene) 관계 = 속편 제작에 활용** (속편이 이어받는 마지막 관계).
 - 캐릭터가 독립 노드라 여러 Work가 **참조로 재등장**(요구 ③). community 캐릭터 페이지 = 이 노드의 뷰.
 
 ### 2.3 `event` — 사건 = 영상·서사 구성 단위 (요구 ②)

@@ -85,7 +85,11 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 - **✅ N1 노드 그래프 서비스** (backend `41f8ff3`): `node_graph_service.py`(top-level `studio_nodes` CRUD + 노드 단위 버전 + E9 character_state + scene→Supabase `studio_scene_nodes` node_id 키) + `supabase_migrations/005` + 테스트 13. `license/origin` 자리 확보(활성화 유보).
 - **✅ 재배선** (backend `0e08283`): `routes/graph_nodes.py`(8개 라우트 `/api/v1/studio/nodes/*`)를 studio-api에 마운트. NFR-8 자동 게이트 통과.
 - **✅ v1.0 레이어 전면 제거 — 노드 그래프 단독 백엔드** (backend `559d6e1`): 총괄이 "studio는 신규 개발건, 즉시 제거 가능" 확정 → 하위호환·게이트 보존 불요. 제거: 서비스 9종(node/project/version/serializer/asset/extract/lifecycle/translate/vn_publish), 라우트 2(nodes/projects), 대응 테스트 8, `.importlinter` 승인 edge 2, `models/studio.py`는 노드 그래프 모델만 남김. **존치:** `node_graph_service` + `graph_nodes` + `deps` + node-graph 테스트 + `test_studio_managed_guard`(content 도메인 가드). studio 백엔드 self-contained라 외부 영향 0. 전체 스위트 = 기존 5건 실패(content 도메인)만, 신규 파손 0 / studio 16 green.
-  - **⚠️ 재구축 필요 (노드 그래프 위에):** 발행(Work→contents_*)·원문 추출 온램프·에셋 생성(보석 과금)·수명주기(A-2)·번역(E3). 기능은 삭제됐고 노드 그래프 기준으로 새로 짓는다. **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 재구축 시 갱신.
+  - **재구축 현황 (노드 그래프 위에):**
+    - ✅ **원문 추출 온램프** (backend `11516db`/`5c60908`): `node_extract_service` — 원문→노드 시드(character/scene/event+Work), 관계는 캐릭터 변수로 시드. `POST /studio/nodes/extract`.
+    - ✅ **VN 발행** (backend `825008d`): `node_publish_service` — Work→contents_*(기존 create_content 재사용), initial_relations=최초 관계 도출, A-4 마커, 노드 버전 스냅샷. `POST /studio/nodes/{id}/publish/vn`.
+    - ⏭ **남음:** N2 apply/diff(원본 소스 반영) · 에셋 생성(보석 과금)+발행 시 에셋 GCS 복제 · 번역(E3). 수명주기(A-2)는 유보(G8).
+  - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---
 

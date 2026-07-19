@@ -96,7 +96,9 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 - **✅ 프론트 F1 — 노드 그래프 재구축** (studio `70542bc`): 프로젝트 종속 웹앱(node-tree, `/studio/projects/*`)을 노드 그래프(`/studio/nodes/*`)로 전환. `features/nodes/`(useNodes 훅·NodeListScreen·NodeEditor), App 라우팅, i18n 4-locale. 구 컴포넌트(project/·tree 에디터·패널·EPUB/PDF export·reorder DnD) 제거. typecheck+lint+17 test+build green.
 - **✅ 프론트 F2 rich editing** (studio `6f28847`~`79177bc`): ① 타입별 폼 에디터(+JSON 토글) ② E9 캐릭터 변수·관계 타임라인 에디터 ③ E8 world 용어집 에디터 ④ 관계 그래프 시각화(`/relations`) ⑤ 클라 EPUB 익스포트(JSZip, Work→scenes). typecheck+lint+20 test+build green.
 - **✅ 프론트 폴리시 라운드** (studio `011a97c`~`533067b`): TipTap 씬 본문(문단보존 평문 직렬화) · DnD 순서변경(computeOrder, 타입 필터 시) · 4-locale EPUB(translations 활용) · 에셋 생성 UI(AssetPanel + 갤러리). typecheck+lint+24 test+build green.
-  - **⏭ 남은 저가치 폴리시(권고: 후순위):** PDF(Paged.js) — EPUB이 전자책 커버, 소설 PDF는 니치 · 익스포트 web-worker offload — 대용량 대비 성능 최적화(현재 불필요) · 에셋을 캐릭터/world에 연결하는 참조 선택 UI.
+- **✅ 프론트 폴리시 완료** (studio `b025e7a`): PDF(Paged.js `/print/:workId`) · EPUB worker offload(`epub.worker.ts`). 프론트 rich-editing/폴리시 목록 전부 소진.
+  - **⏭ 잔여 소규모:** 에셋을 캐릭터 static.base_image/world.background_image에 연결하는 참조 선택 UI(현재 JSON/폼으로 id 수동 입력).
+- **프론트 = 백엔드 노드 그래프에 완전 정합.** 실환경 e2e(배포+Supabase 004/005+GCS)만 미검증.
   - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---

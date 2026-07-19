@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { ApiError } from "../../shared/api/client";
+import { AssetPanel } from "./AssetPanel";
 import { computeOrder } from "./reorder";
 import {
   NodeType,
@@ -87,6 +88,7 @@ export function NodeListScreen() {
   return (
     <main className="node-list">
       <ExtractPanel />
+      <AssetPanel />
 
       <section className="panel">
         <h2>{t("nodes.title")}</h2>

@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, api } from "../../shared/api/client";
-import { buildEpub } from "./buildEpub";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import { SceneBodyEditor } from "./SceneBodyEditor";
@@ -149,12 +148,21 @@ function ExportButton({ work }: { work: StudioNode }) {
           const tr = locale === "ko" ? undefined : translations[locale]?.[n.node_id];
           return { title: (n.title as string) ?? "", text: tr?.text ?? (n.text as string) ?? "" };
         });
-      const blob = await buildEpub({
+      const opts = {
         title: (work.title as string) || t("nodes.untitled"),
         synopsis: work.synopsis as string | undefined,
         chapters,
         locale,
         version: work.version,
+      };
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        const worker = new Worker(new URL("./epub.worker.ts", import.meta.url), { type: "module" });
+        worker.onmessage = (ev: MessageEvent<{ ok: boolean; blob?: Blob }>) => {
+          worker.terminate();
+          if (ev.data.ok && ev.data.blob) resolve(ev.data.blob);
+          else reject(new Error("EPUB_BUILD_FAILED"));
+        };
+        worker.postMessage(opts);
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -172,9 +180,17 @@ function ExportButton({ work }: { work: StudioNode }) {
   return (
     <div className="export-locales">
       {locales.map((loc) => (
-        <button key={loc} type="button" disabled={busy} onClick={() => exportLocale(loc)}>
-          {t("export.epubLocale", { locale: loc })}
-        </button>
+        <span key={loc} className="export-row">
+          <button type="button" disabled={busy} onClick={() => exportLocale(loc)}>
+            {t("export.epubLocale", { locale: loc })}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.open(`/print/${work.node_id}?locale=${loc}`, "_blank")}
+          >
+            {t("export.pdf", { locale: loc })}
+          </button>
+        </span>
       ))}
       {failed && <p role="alert">{t("export.failed")}</p>}
     </div>

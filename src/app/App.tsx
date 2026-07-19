@@ -6,6 +6,7 @@ import { ProGateScreen } from "../features/auth/ProGateScreen";
 import { logout, useAuth } from "../features/auth/useAuth";
 import { NodeEditor } from "../features/nodes/NodeEditor";
 import { NodeListScreen } from "../features/nodes/NodeListScreen";
+import { PrintPage } from "../features/nodes/PrintPage";
 import { RelationshipGraph } from "../features/nodes/RelationshipGraph";
 import { useNodes } from "../features/nodes/useNodes";
 import { ApiError } from "../shared/api/client";
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/" element={<StudioHome />} />
         <Route path="/nodes/:nodeId" element={<NodeEditor />} />
         <Route path="/relations" element={<RelationshipGraph />} />
+        <Route path="/print/:workId" element={<PrintPage />} />
       </Routes>
     </>
   );

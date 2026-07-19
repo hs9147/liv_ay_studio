@@ -8,6 +8,7 @@ import { ApiError, api } from "../../shared/api/client";
 import { buildEpub } from "./buildEpub";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
+import { SceneBodyEditor } from "./SceneBodyEditor";
 import {
   NodeType,
   StudioNode,
@@ -43,7 +44,6 @@ const SCHEMA: Partial<Record<NodeType, FieldDef[]>> = {
   scene: [
     { path: "title", label: "title", type: "text" },
     { path: "summary", label: "summary", type: "textarea" },
-    { path: "text", label: "text", type: "textarea" },
   ],
   event: [
     { path: "name", label: "name", type: "text" },
@@ -329,6 +329,13 @@ export function NodeEditor() {
                 .filter((c) => c.node_id !== node.node_id)
                 .map((c) => ({ node_id: c.node_id, name: nodeLabel(c) }))}
               onChange={(v) => setDraft(setByPath(draft, "variables", v))}
+            />
+          )}
+          {node.type === "scene" && (
+            <SceneBodyEditor
+              key={node.node_id}
+              value={typeof draft.text === "string" ? draft.text : ""}
+              onChange={(text) => setDraft(setByPath(draft, "text", text))}
             />
           )}
           {node.type === "world" && (

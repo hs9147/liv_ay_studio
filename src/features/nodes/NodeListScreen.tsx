@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { ApiError } from "../../shared/api/client";
+import { computeOrder } from "./reorder";
 import {
   NodeType,
   StudioNode,
@@ -12,6 +13,7 @@ import {
   useDeleteNode,
   useExtract,
   useNodes,
+  useSaveNode,
 } from "./useNodes";
 
 const TYPES: NodeType[] = ["work", "character", "event", "scene", "world", "asset"];
@@ -49,6 +51,19 @@ export function NodeListScreen() {
   const { data, isPending, error, refetch } = useNodes(filter);
   const createNode = useCreateNode();
   const deleteNode = useDeleteNode();
+  const saveNode = useSaveNode();
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const reorderable = filter !== undefined; // 단일 타입일 때만 순서 변경
+
+  const dropOn = (target: StudioNode) => {
+    if (!draggedId || !data) return;
+    const order = computeOrder(data, draggedId, target.node_id);
+    const dragged = data.find((n) => n.node_id === draggedId);
+    if (order !== null && dragged) {
+      saveNode.mutate({ nodeId: draggedId, baseUpdatedAt: dragged.updated_at, order });
+    }
+    setDraggedId(null);
+  };
 
   if (error instanceof ApiError && error.code === "STUDIO_PRO_REQUIRED") {
     // ProGate는 상위 App에서 처리 — 여기선 일반 오류만
@@ -110,7 +125,13 @@ export function NodeListScreen() {
         {data && data.length > 0 && (
           <ul className="nodes">
             {data.map((node) => (
-              <li key={node.node_id}>
+              <li
+                key={node.node_id}
+                draggable={reorderable}
+                onDragStart={reorderable ? () => setDraggedId(node.node_id) : undefined}
+                onDragOver={reorderable ? (e) => e.preventDefault() : undefined}
+                onDrop={reorderable ? () => dropOn(node) : undefined}
+              >
                 <button type="button" className="node-open" onClick={() => navigate(`/nodes/${node.node_id}`)}>
                   <span className="node-type">{t(`editor.type.${node.type}`)}</span>
                   <span className="node-label">{nodeLabel(node) || t("nodes.untitled")}</span>

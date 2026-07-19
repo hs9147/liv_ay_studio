@@ -126,7 +126,8 @@
     "progress": "Building {{locale}}… {{pct}}%",
     "done": "EPUBs saved in four languages.",
     "failed": "Export failed.",
-    "pdf": "PDF ({{locale}})"
+    "pdf": "PDF ({{locale}})",
+    "epubLocale": "EPUB ({{locale}})"
   },
   "translate": {
     "run": "Generate draft translations (en/ja/zh — 2 gems per locale)",

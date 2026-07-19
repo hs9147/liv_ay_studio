@@ -126,7 +126,8 @@
     "progress": "正在构建 {{locale}}… {{pct}}%",
     "done": "已保存四种语言的 EPUB。",
     "failed": "导出失败。",
-    "pdf": "PDF ({{locale}})"
+    "pdf": "PDF ({{locale}})",
+    "epubLocale": "EPUB ({{locale}})"
   },
   "translate": {
     "run": "生成翻译草稿 (en/ja/zh — 每语言2宝石)",

@@ -126,7 +126,8 @@
     "progress": "{{locale}} をビルド中… {{pct}}%",
     "done": "4言語のEPUBを保存しました。",
     "failed": "書き出しに失敗しました。",
-    "pdf": "PDF ({{locale}})"
+    "pdf": "PDF ({{locale}})",
+    "epubLocale": "EPUB ({{locale}})"
   },
   "translate": {
     "run": "翻訳ドラフト生成 (en/ja/zh — 言語ごとにジェム2)",

@@ -126,12 +126,17 @@ function FormFields({
   );
 }
 
+type TranslationLayer = Record<string, Record<string, { text?: string; summary?: string }>>;
+
 function ExportButton({ work }: { work: StudioNode }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const run = async () => {
+  const translations = (work.translations as TranslationLayer | undefined) ?? {};
+  const locales = ["ko", ...Object.keys(translations)];
+
+  const exportLocale = async (locale: string) => {
     setBusy(true);
     setFailed(false);
     try {
@@ -140,18 +145,21 @@ function ExportButton({ work }: { work: StudioNode }) {
       const chapters = nodes
         .filter((n) => n.type === "scene")
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-        .map((n) => ({ title: (n.title as string) ?? "", text: (n.text as string) ?? "" }));
+        .map((n) => {
+          const tr = locale === "ko" ? undefined : translations[locale]?.[n.node_id];
+          return { title: (n.title as string) ?? "", text: tr?.text ?? (n.text as string) ?? "" };
+        });
       const blob = await buildEpub({
         title: (work.title as string) || t("nodes.untitled"),
         synopsis: work.synopsis as string | undefined,
         chapters,
-        locale: "ko",
+        locale,
         version: work.version,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${(work.title as string) || "studio"}_ko_v${work.version}.epub`;
+      a.download = `${(work.title as string) || "studio"}_${locale}_v${work.version}.epub`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -162,12 +170,14 @@ function ExportButton({ work }: { work: StudioNode }) {
   };
 
   return (
-    <>
-      <button type="button" disabled={busy} onClick={run}>
-        {busy ? t("editor.saving") : t("export.run")}
-      </button>
+    <div className="export-locales">
+      {locales.map((loc) => (
+        <button key={loc} type="button" disabled={busy} onClick={() => exportLocale(loc)}>
+          {t("export.epubLocale", { locale: loc })}
+        </button>
+      ))}
       {failed && <p role="alert">{t("export.failed")}</p>}
-    </>
+    </div>
   );
 }
 

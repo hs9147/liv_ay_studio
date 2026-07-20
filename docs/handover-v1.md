@@ -99,6 +99,8 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 - **✅ 프론트 폴리시 완료** (studio `b025e7a`): PDF(Paged.js `/print/:workId`) · EPUB worker offload(`epub.worker.ts`). 프론트 rich-editing/폴리시 목록 전부 소진.
   - **⏭ 잔여 소규모:** 에셋을 캐릭터 static.base_image/world.background_image에 연결하는 참조 선택 UI(현재 JSON/폼으로 id 수동 입력).
 - **프론트 = 백엔드 노드 그래프에 완전 정합.** 실환경 e2e(배포+Supabase 004/005+GCS)만 미검증.
+- **✅ Studio 실행/테스트 모듈 Phase 1** (studio `9585bc6`, 결정 27): `PreviewPlayer`(`/preview/:workId`) — 초안 노드를 씬 단위로 발행 전 플레이-테스트, 씬 시점 E9 상태/관계 표시. `deriveStateAt`(클라 파생). Phase 3 게임 테스트는 Unity **WebGL**(결정 26, Studio 웹 유지).
+- **머지 완료** (2026-07): backend `main` ← `e9696da`(병합), studio `main` ← `53cf82e`(ff). 작업 브랜치는 최신 main에서 재시작.
   - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---

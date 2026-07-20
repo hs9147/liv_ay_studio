@@ -176,5 +176,15 @@
     "definition": "Definition",
     "aliases": "Aliases (comma-separated)",
     "remove": "Remove"
+  },
+  "preview": {
+    "play": "Play test",
+    "scene": "{{n}} / {{total}}",
+    "next": "Next",
+    "prev": "Prev",
+    "noScenes": "No scenes.",
+    "characters": "Characters",
+    "loadError": "Failed to load preview.",
+    "backgroundLabel": "Background"
   }
 }

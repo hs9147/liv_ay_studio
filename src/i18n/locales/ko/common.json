@@ -176,5 +176,15 @@
     "definition": "정의",
     "aliases": "별칭(쉼표 구분)",
     "remove": "삭제"
+  },
+  "preview": {
+    "play": "플레이 테스트",
+    "scene": "{{n}} / {{total}}",
+    "next": "다음",
+    "prev": "이전",
+    "noScenes": "씬이 없습니다.",
+    "characters": "등장 인물",
+    "loadError": "미리보기를 불러오지 못했습니다.",
+    "backgroundLabel": "배경"
   }
 }

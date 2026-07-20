@@ -176,5 +176,15 @@
     "definition": "定义",
     "aliases": "别名(逗号分隔)",
     "remove": "删除"
+  },
+  "preview": {
+    "play": "试玩",
+    "scene": "{{n}} / {{total}}",
+    "next": "下一个",
+    "prev": "上一个",
+    "noScenes": "没有场景。",
+    "characters": "登场人物",
+    "loadError": "无法加载预览。",
+    "backgroundLabel": "背景"
   }
 }

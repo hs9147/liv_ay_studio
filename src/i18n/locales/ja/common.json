@@ -176,5 +176,15 @@
     "definition": "定義",
     "aliases": "別名(カンマ区切り)",
     "remove": "削除"
+  },
+  "preview": {
+    "play": "プレイテスト",
+    "scene": "{{n}} / {{total}}",
+    "next": "次へ",
+    "prev": "前へ",
+    "noScenes": "シーンがありません。",
+    "characters": "登場人物",
+    "loadError": "プレビューの読み込みに失敗しました。",
+    "backgroundLabel": "背景"
   }
 }

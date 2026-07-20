@@ -2,7 +2,7 @@
 // Work는 발행/번역/원본반영 액션.
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, api } from "../../shared/api/client";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
@@ -207,6 +207,8 @@ function WorkActions({ node }: { node: StudioNode }) {
   return (
     <section className="panel work-actions">
       <h3>{t("editor.type.work")}</h3>
+
+      <Link className="preview-link" to={`/preview/${node.node_id}`}>{t("preview.play")}</Link>
 
       <button type="button" disabled={publish.isPending} onClick={() => publish.mutate(node.node_id)}>
         {publish.isPending ? t("publish.running") : t("publish.run")}

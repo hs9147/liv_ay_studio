@@ -197,6 +197,37 @@ function ExportButton({ work }: { work: StudioNode }) {
   );
 }
 
+// 에셋 노드 참조 선택 (character base/closeup · world background — 발행 시 URL 치환 대상)
+function AssetRefField({
+  label,
+  value,
+  assets,
+  kind,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  assets: StudioNode[];
+  kind: string;
+  onChange: (nodeId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const options = assets.filter((a) => a.kind === kind);
+  return (
+    <label className="field field-asset">
+      <span>{t(`editor.field.${label}`)}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t("editor.field.noAsset")}</option>
+        {options.map((a) => (
+          <option key={a.node_id} value={a.node_id}>
+            {`${t(`assets.kind.${String(a.kind)}`)} · ${a.node_id.slice(-6)}`}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function WorkActions({ node }: { node: StudioNode }) {
   const { t } = useTranslation();
   const publish = usePublishVn();
@@ -272,6 +303,7 @@ export function NodeEditor() {
   const { nodeId = "" } = useParams();
   const { data: node, isPending, error } = useNode(nodeId);
   const { data: allCharacters } = useNodes("character");
+  const { data: allAssets } = useNodes("asset");
   const saveNode = useSaveNode();
   const deleteNode = useDeleteNode();
 
@@ -350,6 +382,35 @@ export function NodeEditor() {
       {mode === "form" && fields.length > 0 ? (
         <>
           <FormFields fields={fields} draft={draft} onChange={setDraft} />
+          {node.type === "character" && (
+            <>
+              <AssetRefField
+                label="baseImage"
+                kind="character_base"
+                assets={allAssets ?? []}
+                value={typeof getByPath(draft, "static.base_image") === "string"
+                  ? (getByPath(draft, "static.base_image") as string) : ""}
+                onChange={(id) => setDraft(setByPath(draft, "static.base_image", id || undefined))}
+              />
+              <AssetRefField
+                label="closeupImage"
+                kind="character_closeup"
+                assets={allAssets ?? []}
+                value={typeof getByPath(draft, "static.closeup_image") === "string"
+                  ? (getByPath(draft, "static.closeup_image") as string) : ""}
+                onChange={(id) => setDraft(setByPath(draft, "static.closeup_image", id || undefined))}
+              />
+            </>
+          )}
+          {node.type === "world" && (
+            <AssetRefField
+              label="backgroundImage"
+              kind="background"
+              assets={allAssets ?? []}
+              value={typeof draft.background_image === "string" ? draft.background_image : ""}
+              onChange={(id) => setDraft(setByPath(draft, "background_image", id || undefined))}
+            />
+          )}
           {node.type === "character" && (
             <CharacterVariablesEditor
               value={(draft.variables as Variable[] | undefined) ?? []}

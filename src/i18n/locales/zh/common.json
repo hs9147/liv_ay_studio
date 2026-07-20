@@ -77,7 +77,11 @@
       "kind": "种类",
       "gcsUrl": "图片URL",
       "synopsis": "梗概",
-      "priority": "优先级"
+      "priority": "优先级",
+      "baseImage": "全身图",
+      "closeupImage": "特写图",
+      "backgroundImage": "背景图",
+      "noAsset": "(未选择)"
     },
     "extract": {
       "title": "从设定文生成结构",

@@ -77,7 +77,11 @@
       "kind": "Kind",
       "gcsUrl": "Image URL",
       "synopsis": "Synopsis",
-      "priority": "Priority"
+      "priority": "Priority",
+      "baseImage": "Base image",
+      "closeupImage": "Close-up image",
+      "backgroundImage": "Background image",
+      "noAsset": "(none)"
     },
     "extract": {
       "title": "Generate structure from source text",

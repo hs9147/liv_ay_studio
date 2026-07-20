@@ -33,9 +33,10 @@
 | `002`/`003_*` | 위 테이블 text/event 컬럼 제거 | 기존 |
 | `004_studio_scenes.sql` | ~~B안(source 모델) 씬~~ | **불필요(폐기)** — 실행하지 말 것 |
 | **`005_studio_scenes_node.sql`** | **v3.0 씬 원문 `studio_scene_nodes`(node_id 키) + `match_studio_scene_nodes` RPC** | **필수** |
+| **`006_studio_rag.sql`** | **RAG 코퍼스 `studio_rag`(world glossary/lore 임베딩) + `match_studio_rag` RPC** | **필수** (인덱싱 훅 backend `9be375c`) |
 
 - `CREATE EXTENSION IF NOT EXISTS vector;` 포함되어 있으니 pgvector 활성화됨.
-- **후속(미구현):** glossary/lore 임베딩용 `studio_rag` 테이블 + 씬 embedding 인덱싱 훅은 아직 없음 → AI 생성/번역의 RAG grounding은 현재 미작동(§8).
+- 인덱싱은 studio-api가 저장 시 BackgroundTasks로 수행(씬 본문→005 embedding, glossary/lore→006). 번역은 용어집을 프롬프트에 직접 주입(E8 용어 기준).
 
 ---
 
@@ -97,7 +98,7 @@ firebase deploy --only hosting
 ---
 
 ## 8. 알려진 제약 / 미검증
-- **RAG grounding 미작동:** 씬 `embedding` 컬럼 nullable이고 인덱싱 훅 미구현 → AI 생성/번역이 용어집·기존 씬을 검색하지 못함. `studio_rag`(E8/lore) 테이블도 미생성. (기능 자체는 동작, grounding만 없음.)
+- **RAG:** ✅ 인덱싱 훅 구현됨(backend `9be375c`) — 씬/glossary/lore 저장 시 임베딩, 번역은 용어집 프롬프트 주입. **의미 검색(retrieval) 소비처는 아직 없음** — match RPC(005/006)는 준비됐고, 자유 생성 기능이 생기는 시점에 배선(현재 studio에 자유 생성 기능 자체가 없어 speculative 구현 배제).
 - **수명주기(A-2) 유보(G8):** 만료→아카이브→삭제 미구현. 노드 `studio.status` 자리만.
 - **기존 테스트 실패 5건**은 content 도메인(app-api)의 pre-existing 이슈(openapi 스냅샷·scene_extract_merge·content_stream) — studio와 무관.
 - **e2e 미수행:** 본 세션엔 배포 환경 없음. 단위/통합은 backend 39·frontend 24 green.

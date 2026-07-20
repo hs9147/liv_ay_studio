@@ -79,7 +79,11 @@
       "kind": "종류",
       "gcsUrl": "이미지 URL",
       "synopsis": "시놉시스",
-      "priority": "우선순위"
+      "priority": "우선순위",
+      "baseImage": "전신 이미지",
+      "closeupImage": "클로즈업 이미지",
+      "backgroundImage": "배경 이미지",
+      "noAsset": "(선택 안 함)"
     },
     "extract": {
       "title": "설정문에서 구조 생성",

@@ -77,7 +77,11 @@
       "kind": "種類",
       "gcsUrl": "画像URL",
       "synopsis": "あらすじ",
-      "priority": "優先度"
+      "priority": "優先度",
+      "baseImage": "全身画像",
+      "closeupImage": "クローズアップ画像",
+      "backgroundImage": "背景画像",
+      "noAsset": "(未選択)"
     },
     "extract": {
       "title": "設定文から構造を生成",

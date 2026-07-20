@@ -102,6 +102,11 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 - **✅ Studio 실행/테스트 모듈 Phase 1** (studio `9585bc6`, 결정 27): `PreviewPlayer`(`/preview/:workId`) — 초안 노드를 씬 단위로 발행 전 플레이-테스트, 씬 시점 E9 상태/관계 표시. `deriveStateAt`(클라 파생). Phase 3 게임 테스트는 Unity **WebGL**(결정 26, Studio 웹 유지).
 - **머지 완료** (2026-07): backend `main` ← `e9696da`(병합), studio `main` ← `53cf82e`(ff). 작업 브랜치는 최신 main에서 재시작.
 - **✅ universe 앱 스캐폴딩 착수** (universe 브랜치 첫 커밋): Flutter 네이티브 앱(결정 25) — 5섹션 탭 셸(books/reels/games/community/shop) + backend 경유 전용 `api_client`(결정 15-4) + frontend와 의존성 버전 정합(공유 패키지 추출 전 단계). **⚠️ 이 env엔 Flutter 툴체인 없음** — `flutter pub get && flutter test`를 첫 로컬 체크아웃에서 검증 필요. `flutterfire configure`로 firebase_options 생성도 로컬 작업.
+- **✅ RAG 인덱싱 훅** (backend `9be375c`, §5-5): `rag_index_service` — 씬 저장→`studio_scene_nodes.embedding`, world 저장→`studio_rag`(glossary/lore, 마이그레이션 006) BackgroundTasks 인덱싱. **번역 = 용어집 프롬프트 주입**(E8 용어 기준). 추출 시드 씬도 인덱싱. studio 스위트 45 green. retrieval 소비처는 자유 생성 기능 등장 시 배선(의도적 유보).
+- **✅ 에셋 참조 선택 UI** (studio `2d736ba`): character base/closeup·world background를 asset 노드 드롭다운으로 선택(수동 id 입력 제거) — 발행 URL 치환 대상. 프론트 26 test green. **프론트 잔여 소규모 항목 소진.**
+
+### 구현 가능 한계 도달 (2026-07 — 이 환경 기준)
+남은 항목은 전부 외부 게이트에 막힘: **D-f~D-i**(발행경로/팬권리/예치금/경매 — 총괄·법무 결정), **G7/G8**(노드경제/수명주기 — 수요·코호트 트리거), **Phase 3**(Unity — runtime/contract, Unity 툴체인 필요), **universe 실장**(Flutter 툴체인 + D-f), **실환경 e2e**(배포 환경). 코드로 진행 가능한 것은 모두 구현·테스트 완료.
   - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---

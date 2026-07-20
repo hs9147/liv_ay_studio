@@ -74,6 +74,9 @@
 | 22 | **창작 주체 2종:** ① **원작자 공식** — 소스 직접, 전 계열(VN·books·reels·games·굿즈) 출력, 소스 편집 전권. ② **팬 2차 창작** — **본인 플레이 이력** 기반(원작=소스 사용 불가), **books·reels 한정**. 산출물은 `origin` 필드로 구분, community에 출처 명시 | 〃 §2 |
 | 23 | **게임 경제:** 원작자 가격 책정, **플랫폼 수수료 30%**(원작자 수익=판매가×70%). 기존 정산 `revenue_rate` 계열에 게임 판매 트랜잭션 타입 추가. Phase 3 | 〃 §3.1 |
 | 24 | **굿즈 경제(POD):** 원작자 가격 책정, **플랫폼 수수료 10%** + **POD 예상금액 연결 API**. 주문 시 `원작자 수익 = 판매가 − 판매가×10% − POD비용`. **재고 판단:** 원작자 수익≥0 판매 / <0 **품절**, 단 **예치금(deposit) 있으면 차감**해 재고 유지, 소진 시 품절. Phase 2 | 〃 §3.2 |
+| 25 | **✅ D-e 해소 — universe = 네이티브 앱** (총괄 확정 2026-07: "앱으로 제작"). 웹-주력 배제. 프레임워크는 **Flutter**(frontend와 Auth·지갑·API·디자인 공유, Unity as a Library 네이티브 임베드 가능). 공개 페이지 SEO 하이브리드는 선택 서브결정 | — |
+| 26 | **✅ Unity 임베드 = 네이티브 성능** (총괄 확정: "unity 성능이 unity native 앱과 차이 없어야 함"). **Unity as a Library로 네이티브 임베드, WebGL 배제.** universe games + Studio 게임 테스트 공통 요구 | — |
+| 27 | **✅ Studio 실행/테스트 모듈 필수** (총괄 확정: "제작과 테스트를 위해 실행 모듈 포함"). 저작 중 인앱 **플레이-테스트**(발행 전) 제공: **Phase 1 = VN 프리뷰**(초안 노드→VN 엔진 실행), **Phase 3 = 게임 Unity 네이티브 테스트**(결정 26). 실행 엔진은 liv_ay_runtime 공유 | [v3.0](./source-content-schema-v3.0.md) |
 
 ---
 
@@ -89,7 +92,8 @@
 | D2 | **POD 파트너** — 마플/피오디샵 등 접촉 시점·담당. 계약 확정 전 FR-2.4 개발 착수 금지 | Phase 2 착수 전 |
 | D3 | **보드게임(P3) vs 쇼츠(P4) 우선순위** — 기술 의존 없어 교환 가능 | Phase 1 게이트 통과 시 |
 | D4 | **Feasibility re-baseline** — Phase 1 실적 기준 일정·공수 재산정 | Phase 1 게이트 통과 시 |
-| D-e | **liv_ay_universe 앱 스택** (Flutter 공유 vs 웹 vs 별도) | Phase 2 착수 전 |
+| ~~D-e~~ | ~~universe 앱 스택~~ → **해소(결정 25):** 네이티브 앱(Flutter) | — |
+| D-e2 | **Studio 웹 + 네이티브 Unity 게임 테스트 호스트** — Studio(React 웹)는 WebGL 없이는 Unity 네이티브 실행 불가(결정 26). 게임 테스트 시 Studio가 네이티브 셸을 갖는지 vs runtime 앱 연동 | Phase 3(게임) 착수 전 |
 | D-f | **books/reels universe 발행 경로** — 서버 렌더 vs 클라 산출물 업로드+서버 검증 | Phase 2 착수 전 |
 | D-g | **팬 2차 창작 "플레이 이력" 접근 범위·권리** (원작자 동의 여부) — 사업·법무 | 2차 창작(Phase 2) 착수 전 |
 | D-h | **예치금(deposit) 계정 구조** — 기존 credit/cash와 별도 지갑 여부 | 굿즈 정산 설계 시 |

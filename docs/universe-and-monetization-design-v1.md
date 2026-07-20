@@ -96,7 +96,7 @@
 
 | # | 결정 | 권고 |
 |---|------|------|
-| D-e | `liv_ay_universe` 신규 앱 스택 (Flutter 공유 vs 웹 vs 별도) | Phase 2 착수 전 확정 (frontend는 VN 전용으로 유지) |
+| ~~D-e~~ | ~~신규 앱 스택~~ → **해소(총괄 2026-07):** universe = **네이티브 앱(Flutter)** — frontend와 Auth·지갑·API·디자인 공유, **Unity as a Library 네이티브 임베드**(games, WebGL 배제). 웹-주력 배제, 공개 페이지 SEO 하이브리드는 선택 | decisions 25·26 |
 | D-f | books/reels universe 발행 = 서버 렌더인지, 클라 산출물 업로드+검증인지 | 매핑 명세 신뢰 경계(C7) 따라 업로드 시 서버 검증. 서버 렌더 필요 시 ④ export-workers 건설(C9 해제 트리거) |
 | D-g | 팬 2차 창작의 "플레이 이력" 접근 범위·권리(원작자 동의 여부) | 사업·법무 확인 — 2차 창작 착수(Phase 2) 전 |
 | D-h | 예치금(deposit) 계정 구조 — 기존 credit/cash와 별도 지갑인지 | 정산 재설계 시 확정 |

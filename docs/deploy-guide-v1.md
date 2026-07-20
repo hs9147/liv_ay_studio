@@ -5,21 +5,12 @@
 
 ---
 
-## ⚠️ 0. 배포 전 반드시 반영할 갭 2건 (현 코드/스크립트 기준)
+## 0. 배포 게이트 — 코드 조치 완료 (backend `a45592d`)
 
-1. **studio-api에 Supabase 시크릿 마운트 필요 (블로커).** v3.0에서 씬 원문은 Supabase `studio_scene_nodes`에 저장되고, `node_graph_service`의 씬 경로는 `self.sb.table(...)`를 **하드 호출**한다 → Supabase 미설정 시 씬 생성/조회/추출/발행이 크래시. 그런데 `deploy-studio.sh`의 `SECRETS`는 현재 `GCP_PROJECT_ID`, `GCS_BUCKET_NAME`만 마운트한다.
-   - **조치:** `deploy-studio.sh`의 `SECRETS`에 `SUPABASE_URL=<secret>:latest,SUPABASE_KEY=<secret>:latest` 추가. AI 생성·번역을 쓰면 Vertex/이미지 provider 관련 시크릿도 app-api와 동일하게 추가.
-2. **`firestore.rules`에 `studio_nodes` 규칙 필요.** 현재 레포에 studio용 규칙이 없다(구 설계는 `studio_projects` owner 읽기 전용·쓰기 차단이었음). 노드가 top-level `studio_nodes`로 바뀌었으므로 규칙을 추가/배포한다:
-   ```
-   match /studio_nodes/{nodeId} {
-     allow read: if request.auth != null && resource.data.owner_uid == request.auth.uid;
-     allow write: if false;   // 쓰기는 studio-api 단일 경로 (결정 §1.4-20 승계)
-   }
-   match /studio_nodes/{nodeId}/versions/{v} {
-     allow read: if request.auth != null;
-     allow write: if false;
-   }
-   ```
+두 블로커는 **코드로 반영됨**. 배포 시 남는 건 Secret Manager 값 채우기 + 배포 실행뿐:
+
+1. ✅ **studio-api Supabase 시크릿** — `deploy-studio.sh`의 `SECRETS`에 `SUPABASE_URL=supabase-url:latest,SUPABASE_KEY=supabase-key:latest` 추가됨. (v3.0 씬 원문이 Supabase라 `node_graph_service`가 `self.sb`를 하드 호출 → 없으면 크래시.) **ops: Secret Manager에 `supabase-url`/`supabase-key` 값 등록**(app-api와 동일 시크릿 재사용). AI 생성·번역 쓰면 Vertex/이미지 provider 시크릿도 추가.
+2. ✅ **`firestore.rules` `studio_nodes` 규칙** — owner 읽기 전용, 쓰기 전면 차단(+`versions/` 서브컬렉션) 추가됨. **ops: `firebase deploy --only firestore:rules`.**
 
 ---
 

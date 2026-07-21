@@ -105,8 +105,10 @@ E1 버전·apply · E2 씬 1급화(context는 발행 산출물로 역전) · E3 
 - **✅ RAG 인덱싱 훅** (backend `9be375c`, §5-5): `rag_index_service` — 씬 저장→`studio_scene_nodes.embedding`, world 저장→`studio_rag`(glossary/lore, 마이그레이션 006) BackgroundTasks 인덱싱. **번역 = 용어집 프롬프트 주입**(E8 용어 기준). 추출 시드 씬도 인덱싱. studio 스위트 45 green. retrieval 소비처는 자유 생성 기능 등장 시 배선(의도적 유보).
 - **✅ 에셋 참조 선택 UI** (studio `2d736ba`): character base/closeup·world background를 asset 노드 드롭다운으로 선택(수동 id 입력 제거) — 발행 URL 치환 대상. 프론트 26 test green. **프론트 잔여 소규모 항목 소진.**
 
-### 구현 가능 한계 도달 (2026-07 — 이 환경 기준)
-남은 항목은 전부 외부 게이트에 막힘: **D-f~D-i**(발행경로/팬권리/예치금/경매 — 총괄·법무 결정), **G7/G8**(노드경제/수명주기 — 수요·코호트 트리거), **Phase 3**(Unity — runtime/contract, Unity 툴체인 필요), **universe 실장**(Flutter 툴체인 + D-f), **실환경 e2e**(배포 환경). 코드로 진행 가능한 것은 모두 구현·테스트 완료.
+- **✅ Phase 3a 착수 — liv_ay_contract Game Definition 기반** (contract `ace6fa7`): Game Definition = studio/backend/runtime 유일 계약(repo-operations-final). `schema/`(JSON Schema v1 — nodeGraph 보드·piece·sequential turn·`slide-adjacent-empty` 무브·`noLegalMoves` 승리 프리미티브) + `engine/`(결정론 TS 참조 엔진: createInitialState/legalMoves/applyCommand/replay, 같은 커맨드열=같은 상태 B4) + `primitives.ts`(범용 프리미티브 라이브러리 §3.1, v1 noLegalMoves) + `fixtures/well-gonu`(우물고누 Golden Replay). 테스트 12 green·typecheck clean. **Unity 툴체인 불요**(TS 엔진+JSON, C# 런타임은 Phase 3b). 다음 증분 = capture·typed-movement·check 프리미티브 + 체스/장기 픽스처(Phase 3a DoD: 고누·체스·장기 JSON 플레이 + 픽스처 30+).
+
+### 구현 가능 한계 (2026-07 — 이 환경 기준)
+게이트 막힘 항목: **D-f~D-i**(발행경로/팬권리/예치금/경매 — 총괄·법무 결정), **G7/G8**(노드경제/수명주기 — 수요·코호트 트리거), **Phase 3b**(Unity C# 런타임 — Unity 툴체인 필요), **universe 실장**(Flutter 툴체인 + D-f), **실환경 e2e**(배포 환경). **Phase 3a 계약(contract) 계층은 툴체인 불요라 착수** — 위 참조 엔진 증분이 진행선.
   - **주의:** 구현현황 문서(decisions §1.5, M0~M6)는 구 모델 기준이라 stale — 갱신 예정.
 
 ---

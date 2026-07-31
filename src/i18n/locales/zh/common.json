@@ -190,5 +190,9 @@
     "characters": "登场人物",
     "loadError": "无法加载预览。",
     "backgroundLabel": "背景"
+  },
+  "error": {
+    "title": "出现了问题",
+    "description": "渲染时发生错误。请重试 — 错误已自动上报。"
   }
 }

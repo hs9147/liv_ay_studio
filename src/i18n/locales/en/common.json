@@ -190,5 +190,9 @@
     "characters": "Characters",
     "loadError": "Failed to load preview.",
     "backgroundLabel": "Background"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "An error occurred while rendering. Please try again — the error has been reported automatically."
   }
 }

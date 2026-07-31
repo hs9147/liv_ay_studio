@@ -1,17 +1,23 @@
+import { Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Route, Routes } from "react-router-dom";
 
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProGateScreen } from "../features/auth/ProGateScreen";
 import { logout, useAuth } from "../features/auth/useAuth";
-import { NodeEditor } from "../features/nodes/NodeEditor";
 import { NodeListScreen } from "../features/nodes/NodeListScreen";
-import { PreviewPlayer } from "../features/nodes/PreviewPlayer";
-import { PrintPage } from "../features/nodes/PrintPage";
-import { RelationshipGraph } from "../features/nodes/RelationshipGraph";
 import { useNodes } from "../features/nodes/useNodes";
 import { ApiError } from "../shared/api/client";
 import { LanguageSwitcher } from "../shared/ui/LanguageSwitcher";
+
+// 목록 화면 밖의 라우트는 무거운 라이브러리를 끌고 온다 — 에디터는 TipTap,
+// 인쇄는 Paged.js. 첫 화면이 그것들을 기다릴 이유가 없어 라우트 단위로 나눈다.
+const NodeEditor = lazy(() => import("../features/nodes/NodeEditor").then((m) => ({ default: m.NodeEditor })));
+const PreviewPlayer = lazy(() => import("../features/nodes/PreviewPlayer").then((m) => ({ default: m.PreviewPlayer })));
+const PrintPage = lazy(() => import("../features/nodes/PrintPage").then((m) => ({ default: m.PrintPage })));
+const RelationshipGraph = lazy(() =>
+  import("../features/nodes/RelationshipGraph").then((m) => ({ default: m.RelationshipGraph })),
+);
 
 function StudioHome() {
   // Pro 게이트 판정용으로 목록을 한 번 조회 (STUDIO_PRO_REQUIRED → 게이트 화면)
@@ -52,13 +58,15 @@ export default function App() {
           </button>
         </nav>
       </header>
-      <Routes>
-        <Route path="/" element={<StudioHome />} />
-        <Route path="/nodes/:nodeId" element={<NodeEditor />} />
-        <Route path="/relations" element={<RelationshipGraph />} />
-        <Route path="/print/:workId" element={<PrintPage />} />
-        <Route path="/preview/:workId" element={<PreviewPlayer />} />
-      </Routes>
+      <Suspense fallback={<p>{t("common.loading")}</p>}>
+        <Routes>
+          <Route path="/" element={<StudioHome />} />
+          <Route path="/nodes/:nodeId" element={<NodeEditor />} />
+          <Route path="/relations" element={<RelationshipGraph />} />
+          <Route path="/print/:workId" element={<PrintPage />} />
+          <Route path="/preview/:workId" element={<PreviewPlayer />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }

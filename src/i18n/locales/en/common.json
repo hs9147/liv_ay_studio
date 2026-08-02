@@ -230,6 +230,28 @@
       "conflict": "Saved elsewhere first — reopen it from the list, then save.",
       "error": "Save failed: {{code}}",
       "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "Structure"
+    },
+    "structure": {
+      "needsJson": "Fix the JSON first — structure editing needs a document.",
+      "basics": "Basics",
+      "players": "Players",
+      "board": "Board",
+      "width": "Width",
+      "height": "Height",
+      "moves": "Actions",
+      "wins": "Win conditions",
+      "moveId": "Action {{n}} id",
+      "moveRule": "Action {{n}} rule",
+      "winPrimitive": "Win condition {{n}} primitive",
+      "winSubject": "Win condition {{n}} subject",
+      "winOutcome": "Win condition {{n}} outcome",
+      "addMove": "Add action",
+      "addWin": "Add win condition",
+      "remove": "Remove"
     }
   }
 }

@@ -253,3 +253,40 @@ describe("Print & Play", () => {
     expect(screen.queryByText(i18n.t("boardgame.project.print"))).not.toBeInTheDocument();
   });
 });
+
+describe("jumping to a line from the structure tab", () => {
+  it("switches to the text pane and then moves the cursor there", async () => {
+    // Switching the tab and selecting in the same tick moves nothing, because the
+    // textarea is not mounted yet. This is the regression for that.
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    const broken = JSON.parse(JSON.stringify(ticTacToe)) as { winConditions: { subject?: string }[] };
+    delete broken.winConditions[0].subject;
+    const text = JSON.stringify(broken, null, 2);
+
+    renderScreen();
+    fireEvent.change(screen.getByLabelText(i18n.t("boardgame.title")), { target: { value: text } });
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("boardgame.tab.structure") }));
+    // "3행" — the line button only; the structure panel also has a "행동 추가".
+    fireEvent.click(screen.getByRole("button", { name: /^\d+행$/ }));
+    await waitFor(() => {
+      const editor = screen.getByLabelText<HTMLTextAreaElement>(i18n.t("boardgame.title"));
+      expect(editor.selectionEnd).toBeGreaterThan(editor.selectionStart);
+    });
+  });
+
+  it("edits through the form and the preview follows", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("boardgame.tab.structure") }));
+    // Grow the board through the form; the same draft feeds the lint and the preview.
+    fireEvent.change(screen.getByLabelText(i18n.t("boardgame.structure.width")), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("boardgame.tab.json") }));
+    const editor = screen.getByLabelText<HTMLTextAreaElement>(i18n.t("boardgame.title"));
+    expect(JSON.parse(editor.value).board.width).toBe(4);
+    expect(screen.getByText(i18n.t("boardgame.lint.ok"))).toBeInTheDocument();
+  });
+});

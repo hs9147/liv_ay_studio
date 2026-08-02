@@ -16,6 +16,7 @@ import ticTacToe from "../../contract/examples/tic-tac-toe.json";
 import { api, ApiError } from "../../shared/api/client";
 import { jsonLineIndex, lineOfPath, lineRange } from "./jsonLines";
 import { PlayPanel } from "./PlayPanel";
+import { StructurePanel } from "./StructurePanel";
 import {
   downloadPrintAndPlay,
   useBoardgames,
@@ -154,6 +155,7 @@ export function BoardgameEditorScreen() {
     return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(ticTacToe, null, 2);
   });
   const [attached, setAttached] = useState<Attached | null>(null);
+  const [tab, setTab] = useState<"json" | "structure">("json");
   const editorRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     localStorage.setItem(DRAFT_KEY, text);
@@ -163,12 +165,23 @@ export function BoardgameEditorScreen() {
   // Only faults address lines, so the index is built only when there are faults.
   const lineIndex = useMemo(() => (lint.kind === "invalid" ? jsonLineIndex(text) : null), [lint.kind, text]);
 
-  const goToLine = (line: number) => {
+  // A line only exists in the text pane, so a jump from the form has to wait for the
+  // textarea to exist — switching the tab and selecting in the same tick would move
+  // nothing, because the element is not mounted yet.
+  const [pendingLine, setPendingLine] = useState<number | null>(null);
+  useEffect(() => {
+    if (pendingLine === null || tab !== "json") return;
     const el = editorRef.current;
     if (!el) return;
-    const [start, end] = lineRange(text, line);
+    const [start, end] = lineRange(text, pendingLine);
     el.focus();
     el.setSelectionRange(start, end);
+    setPendingLine(null);
+  }, [pendingLine, tab, text]);
+
+  const goToLine = (line: number) => {
+    setTab("json");
+    setPendingLine(line);
   };
 
   return (
@@ -187,14 +200,33 @@ export function BoardgameEditorScreen() {
             </button>
           ))}
         </p>
-        <textarea
-          ref={editorRef}
-          aria-label={t("boardgame.title")}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          spellCheck={false}
-          style={{ width: "100%", height: "28em", fontFamily: "monospace", fontSize: "0.85em" }}
-        />
+        <p style={{ display: "flex", gap: "0.4em" }}>
+          {(["json", "structure"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={tab === k}
+              style={{ fontWeight: tab === k ? "bold" : "normal" }}
+              onClick={() => setTab(k)}
+            >
+              {t(`boardgame.tab.${k}`)}
+            </button>
+          ))}
+        </p>
+        {/* One document, two ways in: the structure panel edits the same text, so a
+            line jump from the lint list still lands where the author expects. */}
+        {tab === "structure" ? (
+          <StructurePanel text={text} setText={setText} />
+        ) : (
+          <textarea
+            ref={editorRef}
+            aria-label={t("boardgame.title")}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            spellCheck={false}
+            style={{ width: "100%", height: "28em", fontFamily: "monospace", fontSize: "0.85em" }}
+          />
+        )}
       </section>
       <section style={{ flex: 1, minWidth: 0 }}>
         {lint.kind === "parse-error" && (

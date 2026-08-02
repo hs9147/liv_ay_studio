@@ -230,6 +230,28 @@
       "conflict": "已在其他位置先行保存 — 请从列表重新打开后再保存。",
       "error": "保存失败: {{code}}",
       "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "结构"
+    },
+    "structure": {
+      "needsJson": "请先修复 JSON — 结构编辑需要一个文档。",
+      "basics": "基本",
+      "players": "玩家",
+      "board": "棋盘",
+      "width": "宽",
+      "height": "高",
+      "moves": "行动",
+      "wins": "胜利条件",
+      "moveId": "行动 {{n}} id",
+      "moveRule": "行动 {{n}} 规则",
+      "winPrimitive": "胜利条件 {{n}} 原语",
+      "winSubject": "胜利条件 {{n}} 对象",
+      "winOutcome": "胜利条件 {{n}} 结果",
+      "addMove": "添加行动",
+      "addWin": "添加胜利条件",
+      "remove": "删除"
     }
   }
 }

@@ -230,6 +230,28 @@
       "conflict": "別の場所で先に保存されました — 一覧から開き直してから保存してください。",
       "error": "保存失敗: {{code}}",
       "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "構造"
+    },
+    "structure": {
+      "needsJson": "先にJSONを直してください — 構造編集には文書が必要です。",
+      "basics": "基本",
+      "players": "プレイヤー",
+      "board": "ボード",
+      "width": "幅",
+      "height": "高さ",
+      "moves": "アクション",
+      "wins": "勝利条件",
+      "moveId": "アクション{{n}} id",
+      "moveRule": "アクション{{n}} ルール",
+      "winPrimitive": "勝利条件{{n}} プリミティブ",
+      "winSubject": "勝利条件{{n}} 対象",
+      "winOutcome": "勝利条件{{n}} 結果",
+      "addMove": "アクション追加",
+      "addWin": "勝利条件追加",
+      "remove": "削除"
     }
   }
 }

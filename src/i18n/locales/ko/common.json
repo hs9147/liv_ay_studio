@@ -230,6 +230,28 @@
       "conflict": "다른 곳에서 먼저 저장되었습니다 — 목록에서 다시 연 뒤 저장하세요.",
       "error": "저장 실패: {{code}}",
       "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "구조"
+    },
+    "structure": {
+      "needsJson": "JSON을 먼저 고쳐야 구조로 편집할 수 있습니다.",
+      "basics": "기본",
+      "players": "플레이어",
+      "board": "보드",
+      "width": "가로",
+      "height": "세로",
+      "moves": "행동",
+      "wins": "승리 조건",
+      "moveId": "행동 {{n}} id",
+      "moveRule": "행동 {{n}} 규칙",
+      "winPrimitive": "승리 조건 {{n}} 프리미티브",
+      "winSubject": "승리 조건 {{n}} 대상",
+      "winOutcome": "승리 조건 {{n}} 결과",
+      "addMove": "행동 추가",
+      "addWin": "승리 조건 추가",
+      "remove": "삭제"
     }
   }
 }

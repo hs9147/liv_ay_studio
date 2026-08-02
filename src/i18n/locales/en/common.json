@@ -263,7 +263,13 @@
       "cardId": "Card {{id}} id",
       "cardPoints": "Card {{id}} points",
       "cardCost": "Card {{id}} cost {{resource}}",
-      "cardCopies": "Card {{id}} copies"
+      "cardCopies": "Card {{id}} copies",
+      "nodes": "Nodes",
+      "nodeName": "Node name",
+      "addNode": "Add node",
+      "edge": "{{from}}–{{to}} link",
+      "resources": "Resources",
+      "marketSize": "Face-up cards"
     }
   }
 }

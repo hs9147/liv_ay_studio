@@ -42,13 +42,14 @@ export interface Draft {
   pieces?: DraftPiece[];
   players?: string[];
   turn?: { order?: string[]; mode?: string };
-  board?: { type?: string; width?: number; height?: number; nodes?: string[] };
+  board?: { type?: string; width?: number; height?: number; nodes?: string[]; edges?: [string, string][] };
   moves?: DraftMove[];
   winConditions?: DraftWin[];
   cards?: Record<string, DraftCard>;
   market?: { size?: number; deck?: string[]; shuffle?: boolean };
   playerDecks?: Record<string, string[]>;
   resourceTypes?: string[];
+  supply?: Record<string, number>;
   [key: string]: unknown;
 }
 
@@ -140,6 +141,64 @@ export function freshPieceId(draft: Draft, owner: string): string {
 /** Grid nodes in the engine's own coordinate naming, so what the form writes is what it reads. */
 export function gridNodes(width: number, height: number): string[][] {
   return Array.from({ length: height }, (_, r) => Array.from({ length: width }, (_, c) => `r${r}c${c}`));
+}
+
+/** Add a node to a graph board. Nodes are named by the author, so a blank or duplicate is refused. */
+export function addNode(draft: Draft, name: string): void {
+  const id = name.trim();
+  const nodes = draft.board?.nodes ?? [];
+  if (!id || nodes.includes(id) || draft.board?.type !== "nodeGraph") return;
+  draft.board = { ...draft.board, nodes: [...nodes, id] };
+}
+
+/**
+ * Remove a node, and with it every edge that touched it and every piece that stood
+ * there. An edge to a node that is gone is exactly the referential fault the Loader
+ * catches; a piece left standing on it is worse, because the engine would build a
+ * board the piece is not on.
+ */
+export function removeNode(draft: Draft, id: string): void {
+  if (draft.board?.type !== "nodeGraph") return;
+  draft.board = {
+    ...draft.board,
+    nodes: (draft.board.nodes ?? []).filter((n) => n !== id),
+    edges: (draft.board.edges ?? []).filter(([a, b]) => a !== id && b !== id),
+  };
+  for (const piece of (draft.pieces ?? []) as DraftPiece[]) {
+    if (piece.node === id) delete piece.node;
+  }
+}
+
+/** Connect or disconnect two nodes. Adjacency is undirected, so the pair is matched either way round. */
+export function toggleEdge(draft: Draft, a: string, b: string): void {
+  if (draft.board?.type !== "nodeGraph" || a === b) return;
+  const edges = draft.board.edges ?? [];
+  const has = edges.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  draft.board = {
+    ...draft.board,
+    edges: has ? edges.filter(([x, y]) => !((x === a && y === b) || (x === b && y === a))) : [...edges, [a, b]],
+  };
+}
+
+/** Declare the resources a game trades in. Dropping one takes it out of the supply and every cost. */
+export function setResourceTypes(draft: Draft, types: string[]): void {
+  draft.resourceTypes = types;
+  const keep = new Set(types);
+  if (draft.supply) {
+    draft.supply = Object.fromEntries(Object.entries(draft.supply).filter(([r]) => keep.has(r)));
+  }
+  for (const card of Object.values((draft.cards ?? {}) as Record<string, DraftCard>)) {
+    if (!card.cost) continue;
+    const cost = Object.fromEntries(Object.entries(card.cost).filter(([r]) => keep.has(r)));
+    if (Object.keys(cost).length) card.cost = cost;
+    else delete card.cost;
+  }
+  for (const move of draft.moves ?? []) {
+    if (!move.cost || typeof move.cost !== "object") continue;
+    const cost = Object.fromEntries(Object.entries(move.cost as Record<string, number>).filter(([r]) => keep.has(r)));
+    if (Object.keys(cost).length) move.cost = cost;
+    else delete move.cost;
+  }
 }
 
 export interface DraftCard {

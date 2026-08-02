@@ -263,7 +263,13 @@
       "cardId": "卡牌 {{id}} id",
       "cardPoints": "卡牌 {{id}} 分数",
       "cardCost": "卡牌 {{id}} 费用 {{resource}}",
-      "cardCopies": "卡牌 {{id}} 张数"
+      "cardCopies": "卡牌 {{id}} 张数",
+      "nodes": "节点",
+      "nodeName": "节点名",
+      "addNode": "添加节点",
+      "edge": "{{from}}–{{to}} 连接",
+      "resources": "资源",
+      "marketSize": "公开卡牌数"
     }
   }
 }

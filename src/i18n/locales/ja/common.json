@@ -263,7 +263,13 @@
       "cardId": "カード{{id}} id",
       "cardPoints": "カード{{id}} 点数",
       "cardCost": "カード{{id}} コスト{{resource}}",
-      "cardCopies": "カード{{id}} 枚数"
+      "cardCopies": "カード{{id}} 枚数",
+      "nodes": "ノード",
+      "nodeName": "ノード名",
+      "addNode": "ノード追加",
+      "edge": "{{from}}–{{to}} 接続",
+      "resources": "リソース",
+      "marketSize": "公開カード数"
     }
   }
 }

@@ -12,14 +12,18 @@ import {
   OUTCOMES,
   PRIMITIVES,
   RULES,
+  addNode,
   deckCount,
   editDraft,
   freshCardId,
   freshMoveId,
   gridNodes,
   removeCard,
+  removeNode,
   renameCard,
   setDeckCount,
+  setResourceTypes,
+  toggleEdge,
   parseDraft,
   setBoardType,
   setPlayers,
@@ -211,6 +215,110 @@ function CardTable({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => void
   );
 }
 
+/**
+ * Graph boards have no coordinates, so there is nothing to draw — what an author
+ * needs instead is the node list and, for each node, which others it connects to.
+ * The adjacency is undirected, so each pair is one checkbox shown on both rows.
+ */
+function GraphSetup({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => void) => void }) {
+  const { t } = useTranslation();
+  const [name, setName] = useState("");
+  const nodes = draft.board?.nodes ?? [];
+  const edges = draft.board?.edges ?? [];
+  const linked = (a: string, b: string) => edges.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  const at = new Map<string, DraftPiece[]>();
+  for (const p of (draft.pieces ?? []) as DraftPiece[]) {
+    if (p.node) at.set(p.node, [...(at.get(p.node) ?? []), p]);
+  }
+
+  return (
+    <>
+      <h4>{t("boardgame.structure.nodes")}</h4>
+      <p style={row}>
+        <input
+          aria-label={t("boardgame.structure.nodeName")}
+          value={name}
+          style={{ width: "8em" }}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            edit((d) => addNode(d, name));
+            setName("");
+          }}
+        >
+          {t("boardgame.structure.addNode")}
+        </button>
+      </p>
+      {nodes.map((node) => (
+        <p key={node} style={row}>
+          <strong style={{ width: "6em" }}>{node}</strong>
+          {(at.get(node) ?? []).map((p) => (
+            <small key={p.id}>{p.id}</small>
+          ))}
+          {nodes
+            .filter((other) => other !== node)
+            .map((other) => (
+              <label key={other} style={{ fontSize: "0.8em" }}>
+                <input
+                  type="checkbox"
+                  aria-label={t("boardgame.structure.edge", { from: node, to: other })}
+                  checked={linked(node, other)}
+                  onChange={() => edit((d) => toggleEdge(d, node, other))}
+                />
+                {other}
+              </label>
+            ))}
+          <button type="button" onClick={() => edit((d) => removeNode(d, node))}>
+            {t("boardgame.structure.remove")}
+          </button>
+        </p>
+      ))}
+    </>
+  );
+}
+
+/** Resources are declared once and referenced from every cost — so the list lives here. */
+function EconomyRow({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => void) => void }) {
+  const { t } = useTranslation();
+  return (
+    <p style={row}>
+      <label>
+        {t("boardgame.structure.resources")}{" "}
+        <input
+          aria-label={t("boardgame.structure.resources")}
+          value={(draft.resourceTypes ?? []).join(", ")}
+          onChange={(e) =>
+            edit((d) =>
+              setResourceTypes(
+                d,
+                e.target.value
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+              ),
+            )
+          }
+        />
+      </label>
+      {draft.market !== undefined && (
+        <label>
+          {t("boardgame.structure.marketSize")}{" "}
+          <input
+            aria-label={t("boardgame.structure.marketSize")}
+            type="number"
+            min={1}
+            style={{ width: "4em" }}
+            value={draft.market.size ?? 1}
+            onChange={(e) => edit((d) => void (d.market!.size = Number(e.target.value)))}
+          />
+        </label>
+      )}
+    </p>
+  );
+}
+
 export function StructurePanel({ text, setText }: { text: string; setText: (t: string) => void }) {
   const { t } = useTranslation();
   const draft = parseDraft(text);
@@ -290,6 +398,11 @@ export function StructurePanel({ text, setText }: { text: string; setText: (t: s
         <BoardSetup draft={draft} edit={edit} />
       )}
 
+      {draft.board?.type === "nodeGraph" && <GraphSetup draft={draft} edit={edit} />}
+
+      {(draft.resourceTypes !== undefined || draft.cards !== undefined) && (
+        <EconomyRow draft={draft} edit={edit} />
+      )}
       {draft.cards !== undefined && <CardTable draft={draft} edit={edit} />}
 
       <h4>{t("boardgame.structure.moves")}</h4>

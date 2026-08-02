@@ -7,6 +7,10 @@ import ticTacToe from "../../contract/examples/tic-tac-toe.json";
 import i18n from "../../i18n";
 import {
   BOARD_TYPES,
+  addNode,
+  removeNode,
+  setResourceTypes,
+  toggleEdge,
   deckCount,
   freshCardId,
   removeCard,
@@ -319,5 +323,119 @@ describe("CardTable in the panel", () => {
     await i18n.changeLanguage("ko");
     render(<StructurePanel text={TTT} setText={vi.fn()} />);
     expect(screen.queryByText(i18n.t("boardgame.structure.cards"))).not.toBeInTheDocument();
+  });
+});
+
+describe("graph boards — nodes carry their edges and their pieces", () => {
+  const graph = (): Draft => ({
+    schemaVersion: "1.0.0",
+    id: "g",
+    metadata: { name: { ko: "g" } },
+    players: ["A", "B"],
+    turn: { order: ["A", "B"], mode: "sequential" },
+    board: { type: "nodeGraph", nodes: ["TL", "TR", "W"], edges: [["TL", "TR"], ["TL", "W"]] },
+    pieces: [{ id: "a1", owner: "A", node: "TL" }],
+    moves: [{ id: "slide", rule: "slide-adjacent-empty" }],
+    winConditions: [{ primitive: "noLegalMoves", subject: "active", outcome: "activeLoses" }],
+  });
+
+  it("adds a node, refusing a blank or a duplicate", () => {
+    const d = graph();
+    addNode(d, "BR");
+    addNode(d, "TL");
+    addNode(d, "  ");
+    expect(d.board!.nodes).toEqual(["TL", "TR", "W", "BR"]);
+  });
+
+  it("takes the edges and the standing pieces with a removed node", () => {
+    // An edge to a node that is gone is a referential fault; a piece left standing
+    // on it is worse — the engine would build a board the piece is not on.
+    const d = graph();
+    removeNode(d, "TL");
+    expect(d.board!.nodes).toEqual(["TR", "W"]);
+    expect(d.board!.edges).toEqual([]);
+    expect(d.pieces![0].node).toBeUndefined();
+    expect(lintDefinition(JSON.stringify(d)).kind).toBe("valid");
+  });
+
+  it("treats adjacency as undirected", () => {
+    const d = graph();
+    toggleEdge(d, "TR", "TL"); // the same pair, written the other way round
+    expect(d.board!.edges).toEqual([["TL", "W"]]);
+    toggleEdge(d, "TR", "W");
+    expect(d.board!.edges).toEqual([["TL", "W"], ["TR", "W"]]);
+    expect(lintDefinition(JSON.stringify(d)).kind).toBe("valid");
+  });
+
+  it("refuses to link a node to itself", () => {
+    const d = graph();
+    toggleEdge(d, "TL", "TL");
+    expect(d.board!.edges).toHaveLength(2);
+  });
+});
+
+describe("declaring resources rewrites what refers to them", () => {
+  const economy = (): Draft => ({
+    schemaVersion: "1.0.0",
+    id: "e",
+    metadata: { name: { ko: "e" } },
+    players: ["A", "B"],
+    turn: { order: ["A", "B"], mode: "sequential" },
+    resourceTypes: ["r", "g"],
+    supply: { r: 4, g: 4 },
+    cards: { c1: { points: 1, cost: { r: 1, g: 2 } } },
+    market: { size: 1, deck: ["c1"] },
+    moves: [{ id: "buy", rule: "buy" }, { id: "build", rule: "place", cost: { g: 1 } }],
+    winConditions: [{ primitive: "threshold", subject: "active", outcome: "subjectWins", params: { n: 1 } }],
+  });
+
+  it("drops a retired resource from the supply and from every cost", () => {
+    // Leaving a cost in a currency the game no longer has is unpayable — the action
+    // would simply never be offered, with nothing saying why.
+    const d = economy();
+    setResourceTypes(d, ["r"]);
+    expect(d.supply).toEqual({ r: 4 });
+    expect(d.cards!.c1.cost).toEqual({ r: 1 });
+    expect(d.moves![1].cost).toBeUndefined();
+    expect(lintDefinition(JSON.stringify(d)).kind).toBe("valid");
+  });
+});
+
+describe("GraphSetup and EconomyRow in the panel", () => {
+  const GRAPH = JSON.stringify(
+    {
+      schemaVersion: "1.0.0",
+      id: "g",
+      metadata: { name: { ko: "g" } },
+      players: ["A", "B"],
+      turn: { order: ["A", "B"], mode: "sequential" },
+      board: { type: "nodeGraph", nodes: ["TL", "TR"], edges: [] },
+      pieces: [],
+      moves: [{ id: "slide", rule: "slide-adjacent-empty" }],
+      winConditions: [{ primitive: "noLegalMoves", subject: "active", outcome: "activeLoses" }],
+    },
+    null,
+    2,
+  );
+
+  it("links two nodes from the checkbox that names them", async () => {
+    await i18n.changeLanguage("ko");
+    const setText = vi.fn();
+    render(<StructurePanel text={GRAPH} setText={setText} />);
+    fireEvent.click(screen.getByLabelText(i18n.t("boardgame.structure.edge", { from: "TL", to: "TR" })));
+    const next = setText.mock.calls[0][0] as string;
+    expect(JSON.parse(next).board.edges).toEqual([["TL", "TR"]]);
+    expect(lintDefinition(next).kind).toBe("valid");
+  });
+
+  it("shows the grid for grids and the node list for graphs, never both", async () => {
+    await i18n.changeLanguage("ko");
+    const { unmount } = render(<StructurePanel text={GRAPH} setText={vi.fn()} />);
+    expect(screen.getByText(i18n.t("boardgame.structure.nodes"))).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t("boardgame.structure.setup"))).not.toBeInTheDocument();
+    unmount();
+    render(<StructurePanel text={TTT} setText={vi.fn()} />);
+    expect(screen.getByText(i18n.t("boardgame.structure.setup"))).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t("boardgame.structure.nodes"))).not.toBeInTheDocument();
   });
 });

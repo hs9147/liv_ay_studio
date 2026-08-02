@@ -263,7 +263,13 @@
       "cardId": "카드 {{id}} id",
       "cardPoints": "카드 {{id}} 점수",
       "cardCost": "카드 {{id}} 비용 {{resource}}",
-      "cardCopies": "카드 {{id}} 장수"
+      "cardCopies": "카드 {{id}} 장수",
+      "nodes": "노드",
+      "nodeName": "노드 이름",
+      "addNode": "노드 추가",
+      "edge": "{{from}}–{{to}} 연결",
+      "resources": "자원",
+      "marketSize": "공개 카드 수"
     }
   }
 }

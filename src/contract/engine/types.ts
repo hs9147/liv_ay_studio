@@ -54,6 +54,7 @@ export type MoveRule =
   | "approve"
   | "playSequence"
   | "trade"
+  | "bid"
   | "pass";
 /** Condition gating a move rule's effects. Every present field must hold (AND). */
 export interface MoveWhen {
@@ -69,7 +70,14 @@ export interface StepParams {
   /** empty: quiet move. enemy: capture only. move-or-capture: slide to empty or take the first enemy (rook/bishop). */
   target: "empty" | "enemy" | "move-or-capture";
   /** "replace": the enemy on the destination is removed (chess/breakthrough capture). */
-  capture?: "replace";
+  /**
+   * "replace": the mover takes the square and the occupant is removed. "byRank"
+   * (axis E — captureByRank): the two pieces are COMPARED — `def.ranks` of their
+   * effective kinds — and the lower is removed; the attacker advances only by
+   * winning, dies in place by losing, and a tie removes both. The one capture in
+   * the engine decided by comparing the pieces rather than by who moved.
+   */
+  capture?: "replace" | "byRank";
   /** Max squares travelled along each vector (default 1). Sliding pieces stop at the first blocker. */
   range?: number;
   /**
@@ -276,6 +284,14 @@ export interface ObjectiveDef {
   primitive: WinPrimitive | "adjacencyScoring";
   params?: { n?: number };
   points: number;
+  /**
+   * Scored for this player alone (axis J). A shared goal every player is measured
+   * against is the ordinary case; naming a player makes the objective personal, which
+   * is what turns a cooperative game semi-cooperative — the table can succeed while
+   * one player still fails. Not an interaction mode: the same `interaction:cooperative`
+   * game plus one private condition (matrix §6.10).
+   */
+  player?: string;
 }
 
 // Axis D — Turn / Flow
@@ -336,6 +352,14 @@ export interface GameDefinition {
   /** Cards dealt to each player's hand at setup, from their own deck. */
   initialHandSize?: number;
   /**
+   * Axis G — hidden kind. "own" masks every piece's kind from players who do not own
+   * it: the board is fully visible, the identities on it are not. Stratego-likes are
+   * often called fog of war, but nothing about the SPACE is unseen — what is hidden
+   * is which piece is which, and that is a different capability (matrix §6.8).
+   * The engine still resolves rules on the true kind; only `view()` redacts.
+   */
+  kindVisibility?: "own";
+  /**
    * Whose hand cards a viewer can see. "own" (default) hides everyone else's —
    * ordinary card games. "others" inverts it: you see every hand except your own
    * (Hanabi). Legal moves for such hands are indexed by position, never by card id,
@@ -380,6 +404,29 @@ export interface GameDefinition {
    * to the listed `pieces`, so where a game starts is drawn rather than written.
    */
   randomSetup?: { pieces: string[]; nodes: string[] };
+  /**
+   * Axis B — dice as pieces. At setup each named piece's kind is ROLLED from `faces`
+   * with the seeded PRNG: a piece whose identity is dealt rather than written. The
+   * rolled kind then flows through every kind-filtered rule unchanged, so a pattern
+   * that demands a value is an ordinary kind filter and nothing in the engine knows
+   * what a die is. Requires `rngSeed` (B4).
+   */
+  diceSetup?: { pieces: string[]; faces: string[] };
+  /**
+   * Axis E — captureByRank: each kind's combat rank. Contact compares the two
+   * pieces' ranks and removes the lower (a tie removes both). A kind with no move
+   * rule but a high rank is a bomb: it never moves and everything that touches it
+   * dies. Cyclic exceptions (Stratego's spy>marshal, miner>bomb) are NOT expressible
+   * by a scalar rank and are recorded as an honest reduction, not smuggled in.
+   */
+  ranks?: Record<string, number>;
+  /**
+   * Axis E — auction. The market's front card is the lot, and `bid` commits an amount
+   * of `resource` to win it; the standing high bid is beaten or declined, and the lot
+   * is charged and awarded when the turn order wraps (once-around). The player pays
+   * only on winning, which is what makes an auction different from a cost.
+   */
+  auction?: { resource: string };
   /** Axis C — modular boards: named node/edge groups a module effect can add during play. */
   modules?: Record<string, { nodes: string[]; edges: [string, string][] }>;
   /**
@@ -454,6 +501,10 @@ export interface GameState {
   moved?: Record<string, boolean>;
   /** The previous move command (present only when a rule declares lastMoveThrough). */
   lastMove?: { piece: string; from: string; to: string } | null;
+  /** Standing high bid on the current lot (present only when a definition declares an auction). */
+  highBid?: number;
+  /** Who holds the standing high bid, or null when nobody has bid on this lot yet. */
+  highBidder?: string | null;
   /** The piece mid-capture-chain, or null (present only when a rule declares chainCapture). */
   chained?: string | null;
   /** Board nodes/edges added by modules during play (axis C — modular). */
@@ -512,6 +563,15 @@ export interface ApproveCommand {
   voter: string;
   choice: "approve" | "reject";
 }
+/**
+ * Commit `amount` to win the current lot (axis E — bid). Unlike every other command,
+ * whose payload is a selection from a set the rule fixes, this one carries a number
+ * the player chooses — bounded by the standing bid below and their purse above.
+ */
+export interface BidCommand {
+  type: "bid";
+  amount: number;
+}
 /** Decline to act (axis E — pass). */
 export interface PassCommand {
   type: "pass";
@@ -541,6 +601,7 @@ export type Command =
   | ApproveCommand
   | PlaySequenceCommand
   | TradeCommand
+  | BidCommand
   | PassCommand;
 
 export interface LegalMove {
@@ -558,6 +619,12 @@ export interface LegalMove {
   captures?: string;
   /** This move's rule declares chainCapture: a continuable capture keeps the turn. */
   chain?: boolean;
+  /** Present for placements restricted to one piece kind: which kind leaves the reserve. */
+  kind?: string;
+  /** Present for bids: the quantity this move commits. The one payload a player names. */
+  amount?: number;
+  /** Present for byRank captures: resolution compares ranks instead of replacing. */
+  resolve?: "byRank";
   /** Action-die face this move will consume from the pool. */
   die?: string;
   /** Resources this move will cost its player (moves[].cost). */

@@ -95,7 +95,7 @@
         },
         {
           "id": "bid",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "trade",
@@ -163,6 +163,10 @@
         },
         {
           "id": "legBlock",
+          "coverage": "supported"
+        },
+        {
+          "id": "captureByRank",
           "coverage": "supported"
         }
       ],
@@ -349,10 +353,11 @@
           "coverage": "supported"
         },
         {
-          "id": "fog",
-          "coverage": "deferred"
+          "id": "hiddenKind",
+          "coverage": "supported"
         }
-      ]
+      ],
+      "note": "`fog`는 제거됐다(매트릭스 §6.8·§6.9): 흔히 fog로 불리는 스트라테고류는 공간을 감추지 않고 **정체만** 감추므로 별개 능력이며, 그 능력을 `hiddenKind`로 등재해 채웠다(`kindVisibility` — view()가 비소유 기물의 kind를 가린다). 진짜 시야 안개는 탁상 실례가 확보될 때 다시 판정한다."
     },
     "randomness": {
       "title": "Randomness",
@@ -433,7 +438,7 @@
         },
         {
           "id": "die",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "resourceCube",
@@ -455,22 +460,19 @@
           "coverage": "supported"
         },
         {
-          "id": "semiCoop",
-          "coverage": "deferred"
-        },
-        {
           "id": "variablePlayerPowers",
           "coverage": "supported"
         },
         {
           "id": "solo",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "oneVsMany",
           "coverage": "supported"
         }
-      ]
+      ],
+      "note": "`semiCoop`은 제거됐다(매트릭스 §6.10): 반협력은 상호작용 양식이 아니라 **협력 + 플레이어별 목표**다 — `objectives[].player` 필드 하나이며 픽스처 `dead-of-winter-mini`가 합성을 실증한다(공유 목표는 양쪽에 같은 점수를 주고, 개인 목표 하나가 승부를 가른다). 배신자 역할은 이미 있는 `hiddenRoles`다. `solo`는 기록 도전형만 주장한다(§6.12): 결여는 능력이 아니라 스키마의 players 최소 2 제약 하나였고, 그것을 1로 완화한 것이 증분의 전부다 — 시계는 roundLimit, 도전은 threshold, 패배는 winner null인 종료 상태(상대가 없으므로). 오토마형은 런타임 봇 정책 소관으로 정의 밖이다(§6.8 분해 판정 유지)."
     }
   }
 }

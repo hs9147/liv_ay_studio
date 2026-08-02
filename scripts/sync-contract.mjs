@@ -10,7 +10,7 @@
 //
 //   node scripts/sync-contract.mjs
 //
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CONTRACT = join(process.cwd(), "..", "liv_ay_contract");
@@ -18,6 +18,27 @@ const DEST = join(process.cwd(), "src", "contract");
 const EXAMPLES = ["tic-tac-toe", "chess", "janggi", "checkers"];
 
 const pkg = JSON.parse(readFileSync(join(CONTRACT, "package.json"), "utf8"));
+
+// A stamp that does not move when the contents do is the one failure this scheme
+// cannot survive: the editor would lint against a schema the contract has already
+// left behind, rejecting definitions the contract itself accepts. So if the copy
+// already carries this version and the schema differs, the CONTRACT needs a bump —
+// re-vendoring under the old number would only reprint the lie.
+const stampFile = join(DEST, "VERSION.ts");
+if (existsSync(stampFile)) {
+  const stamped = /"([^"]+)"/.exec(readFileSync(stampFile, "utf8"))?.[1];
+  const same = (a, b) => readFileSync(a, "utf8") === readFileSync(b, "utf8");
+  if (
+    stamped === pkg.version &&
+    !same(join(CONTRACT, "schema", "game-definition.schema.json"), join(DEST, "schema", "game-definition.schema.json"))
+  ) {
+    console.error(
+      `refusing to re-vendor: the contract's schema changed but its version is still ${pkg.version}.\n` +
+        `Bump liv_ay_contract's package.json first — consumers pin the coordinate, not the contents.`,
+    );
+    process.exit(1);
+  }
+}
 
 rmSync(DEST, { recursive: true, force: true });
 mkdirSync(join(DEST, "examples"), { recursive: true });

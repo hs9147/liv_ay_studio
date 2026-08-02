@@ -173,3 +173,44 @@ describe("BoardgameEditorScreen", () => {
     );
   });
 });
+
+describe("vendored contract stays in step with what the editor claims to lint", () => {
+  it("accepts the cells v1.1.0 added — the drift that made the bump necessary", () => {
+    // Each of these was rejected by the vendored v1.0.0 copy while the contract
+    // accepted it. They are the reason the stamp had to move, so they are the
+    // regression test for the stamp having moved.
+    const auction = {
+      schemaVersion: "1.0.0",
+      id: "auction-probe",
+      metadata: { name: { en: "p" } },
+      players: ["A", "B"],
+      turn: { order: ["A", "B"], mode: "sequential" },
+      resourceTypes: ["coin"],
+      supply: { coin: 0 },
+      auction: { resource: "coin" },
+      cards: { lot: { points: 1 } },
+      market: { size: 1, deck: ["lot"] },
+      rounds: 1,
+      initialState: { resources: { A: { coin: 2 }, B: { coin: 2 } } },
+      moves: [{ id: "raise", rule: "bid" }],
+      winConditions: [{ primitive: "roundLimit", subject: "active", outcome: "mostPointsWins", params: { n: 1 } }],
+    };
+    expect(lintDefinition(JSON.stringify(auction)).kind).toBe("valid");
+
+    const solo = {
+      schemaVersion: "1.0.0",
+      id: "solo-probe",
+      metadata: { name: { en: "p" } },
+      players: ["solo"],
+      turn: { order: ["solo"], mode: "sequential" },
+      rounds: 1,
+      moves: [{ id: "wait", rule: "pass" }],
+      winConditions: [{ primitive: "roundLimit", subject: "active", outcome: "activeLoses", params: { n: 1 } }],
+    };
+    expect(lintDefinition(JSON.stringify(solo)).kind).toBe("valid");
+  });
+
+  it("turns a bid into the command that names its amount", () => {
+    expect(commandFor({ rule: "bid", amount: 4 })).toEqual({ type: "bid", amount: 4 });
+  });
+});

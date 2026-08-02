@@ -32,11 +32,13 @@ export function checkReferences(def: GameDefinition): ReferenceIssue[] {
 
   const players = new Set(def.players);
   const pieceIds = new Set((def.pieces ?? []).map((p) => p.id));
-  // A kind exists if a piece starts as one or a transform creates one: the promoted
-  // queen is a real kind even though no piece is printed with it.
+  // A kind exists if a piece starts as one, a transform creates one, or a die can
+  // roll one: the promoted queen and the face a window pattern demands are both real
+  // kinds even though no piece is printed with them.
   const kinds = new Set([
     ...(def.pieces ?? []).flatMap((p) => (p.kind ? [p.kind] : [])),
     ...def.moves.flatMap((m) => (m.effects ?? []).flatMap((e) => (e.op === "transformKind" ? [e.kind] : []))),
+    ...(def.diceSetup?.faces ?? []),
   ]);
   const moveIds = new Set(def.moves.map((m) => m.id));
   const cardIds = new Set(Object.keys(def.cards ?? {}));
@@ -150,6 +152,9 @@ export function checkReferences(def: GameDefinition): ReferenceIssue[] {
     });
   }
 
+  // A rank for a kind nothing is (or can become) is dead data hiding a typo.
+  for (const kind of Object.keys(def.ranks ?? {})) check(`ranks.${kind}`, kind, kinds, "a kind some piece has");
+  def.diceSetup?.pieces.forEach((p, i) => check(`diceSetup.pieces[${i}]`, p, pieceIds, "a declared piece"));
   def.randomSetup?.pieces.forEach((p, i) => check(`randomSetup.pieces[${i}]`, p, pieceIds, "a declared piece"));
   def.randomSetup?.nodes.forEach((n, i) => node(`randomSetup.nodes[${i}]`, n));
 

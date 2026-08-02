@@ -39,6 +39,10 @@ export function commandFor(m: LegalMove): Command | null {
       return m.voter && m.team ? { type: "propose", leader: m.voter, team: m.team } : null;
     case "trade":
       return m.with ? { type: "trade", with: m.with } : null;
+    case "bid":
+      // The one payload a player names rather than selects; the engine still hands
+      // us the enumerated ladder, so each rung is its own button.
+      return m.amount !== undefined ? { type: "bid", amount: m.amount } : null;
   }
 }
 
@@ -49,6 +53,7 @@ export function labelFor(m: LegalMove): string {
   if (m.card) bits.push(m.card);
   if (m.resource) bits.push(m.resource);
   if (m.index !== undefined) bits.push(`#${m.index}`);
+  if (m.amount !== undefined) bits.push(String(m.amount));
   if (m.team) bits.push(m.team.join("+"));
   if (m.with) bits.push(m.with);
   const head = bits.join(" ");

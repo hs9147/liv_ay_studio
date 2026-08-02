@@ -154,6 +154,17 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.moves.some((m) => m.unmovedOnly)) state.moved = {};
   if (def.moves.some((m) => m.lastMoveThrough)) state.lastMove = null;
   if (def.moves.some((m) => m.chainCapture)) state.chained = null;
+  if (def.kindVisibility) {
+    // Hidden kinds live in state so view() has something to redact — the definition's
+    // printed kinds are the deal, exactly as playerRoles is the deal for mafia.
+    const kinds = { ...(state.kinds ?? {}) };
+    for (const p of def.pieces ?? []) if (p.kind !== undefined) kinds[p.id] = p.kind;
+    state.kinds = kinds;
+  }
+  if (def.auction) {
+    state.highBid = 0;
+    state.highBidder = null;
+  }
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -167,6 +178,18 @@ export function createInitialState(def: GameDefinition): GameState {
     const [pool, rngAfter] = rollDicePool(def, state.rng ?? 0);
     state.dicePool = pool;
     state.rng = rngAfter;
+  }
+  if (def.diceSetup) {
+    // Dice as pieces: the roll lands on each piece's kind, so what a player holds is
+    // dealt, not chosen. Everything downstream is the ordinary kind machinery.
+    const kinds = { ...(state.kinds ?? {}) };
+    let r = state.rng ?? 0;
+    for (const id of def.diceSetup.pieces) {
+      r = nextRng(r);
+      kinds[id] = def.diceSetup.faces[r % def.diceSetup.faces.length];
+    }
+    state.kinds = kinds;
+    state.rng = r;
   }
   if (def.randomSetup) {
     // Where the game starts is drawn, not written: the same seed always deals the same board.
@@ -248,10 +271,19 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         }
       }
     } else if (mv.rule === "place" && board) {
-      const hasReserve = pieces.some((p) => p.owner === player && state.pieces[p.id] == null);
+      // A kind-filtered placement draws only from reserves of that kind — with dice
+      // pieces, that is the pattern rule: a cell demanding a six is offered only to
+      // a player still holding one. zoneRestricted walls where the rule may place.
+      const zone = mv.withinNodes ? new Set(mv.withinNodes) : null;
+      const hasReserve = pieces.some(
+        (p) => p.owner === player && state.pieces[p.id] == null && (!mv.kind || kindOf(p) === mv.kind),
+      );
       if (hasReserve) {
         // Stacking placements share a node (cubes pile up); ordinary ones claim it.
-        for (const node of board.nodes) if (mv.stack || !occupied(node)) out.push({ rule: "place", to: node });
+        for (const node of board.nodes) {
+          if (zone && !zone.has(node)) continue;
+          if (mv.stack || !occupied(node)) out.push({ rule: "place", to: node, ...(mv.kind ? { kind: mv.kind } : {}) });
+        }
       }
     } else if (mv.rule === "gain") {
       for (const r of def.resourceTypes ?? []) {
@@ -267,6 +299,18 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         if (partner === player) continue;
         if (mv.get && !canPay(state, partner, mv.get)) continue;
         out.push({ rule: "trade", with: partner, ...(mv.give ? { give: mv.give } : {}), ...(mv.get ? { get: mv.get } : {}) });
+      }
+    } else if (mv.rule === "bid") {
+      // The legal bids are a finite ladder: above the standing bid, up to what the
+      // player actually holds. Enumerating them keeps legalMoves a list — the same
+      // reason `propose` enumerates teams rather than accepting an arbitrary one.
+      const lot = state.market?.[0];
+      const currency = def.auction?.resource;
+      if (lot !== undefined && currency !== undefined) {
+        const purse = state.resources?.[player]?.[currency] ?? 0;
+        for (let amount = (state.highBid ?? 0) + 1; amount <= purse; amount++) {
+          out.push({ rule: "bid", amount });
+        }
       }
     } else if (mv.rule === "pass") {
       out.push({ rule: "pass" });
@@ -383,7 +427,10 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
               !captureNotKinds?.includes(kindAt(occupantId) ?? "")
             ) {
               const lm: LegalMove = { rule: "step", piece: p.id, to: dest };
-              if (capture === "replace") lm.captures = occupantId;
+              if (capture === "replace" || capture === "byRank") lm.captures = occupantId;
+              // byRank: the attack is legal whatever the ranks — you may charge a
+              // stronger piece and die learning what it was. Resolution differs, not legality.
+              if (capture === "byRank") lm.resolve = "byRank";
               out.push(lm);
             }
             if (screens === undefined) break; // any piece blocks an ordinary slide
@@ -434,7 +481,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       cmp(a.piece ?? "", b.piece ?? "") ||
       cmp(a.to ?? "", b.to ?? "") ||
       cmp(a.resource ?? "", b.resource ?? "") ||
-      cmp(a.card ?? "", b.card ?? ""),
+      cmp(a.card ?? "", b.card ?? "") ||
+      (a.amount ?? 0) - (b.amount ?? 0),
   );
   return result;
 }
@@ -719,6 +767,8 @@ function scoreObjectives(def: GameDefinition, state: GameState): GameState {
   const points = { ...state.points };
   for (const player of def.players) {
     for (const obj of def.objectives) {
+      // A personal objective pays nobody else — the private half of a semi-co-op.
+      if (obj.player !== undefined && obj.player !== player) continue;
       // Counting objectives pay per occurrence; every other primitive pays once when it holds.
       if (obj.primitive === "setCollection") {
         points[player] = (points[player] ?? 0) + obj.points * completeSets(state, player, obj.params?.n ?? Infinity);
@@ -759,9 +809,19 @@ function combinations<T>(items: T[], k: number): T[][] {
   return [...withHead, ...withoutHead];
 }
 
-function lowestReserve(def: GameDefinition, state: GameState, player: string): string | undefined {
+function lowestReserve(
+  def: GameDefinition,
+  state: GameState,
+  player: string,
+  kind?: string,
+): string | undefined {
   return (def.pieces ?? [])
-    .filter((p) => p.owner === player && state.pieces[p.id] == null)
+    .filter(
+      (p) =>
+        p.owner === player &&
+        state.pieces[p.id] == null &&
+        (kind === undefined || (state.kinds?.[p.id] ?? p.kind) === kind),
+    )
     .map((p) => p.id)
     .sort(cmp)[0];
 }
@@ -781,7 +841,15 @@ function cloneZones(src?: Record<string, string[]>): Record<string, string[]> {
  * Deterministic engine state is complete; visibility is a per-viewer projection.
  */
 export function view(def: GameDefinition, state: GameState, viewer: string): GameState {
-  if (!state.hand && !state.deckZone && !state.roles && !(def.pieces ?? []).some((p) => p.hidden)) return state;
+  if (
+    !state.hand &&
+    !state.deckZone &&
+    !state.roles &&
+    !def.kindVisibility &&
+    !(def.pieces ?? []).some((p) => p.hidden)
+  ) {
+    return state;
+  }
   const hide = (cards: string[]) => cards.map(() => "hidden");
   // "own": you see only your own hand (ordinary card games).
   // "others": you see every hand except your own (Hanabi) — the exact inverse.
@@ -805,6 +873,14 @@ export function view(def: GameDefinition, state: GameState, viewer: string): Gam
     secretBallot && state.votes
       ? Object.fromEntries(Object.entries(state.votes).map(([p, c]) => [p, p === viewer ? c : "hidden"]))
       : undefined;
+  // Hidden kinds: the table sees where every piece stands and not what any of them is.
+  const owner = ownerMap(def);
+  const kinds =
+    def.kindVisibility && state.kinds
+      ? Object.fromEntries(
+          Object.entries(state.kinds).map(([id, k]) => [id, owner[id] === viewer ? k : "hidden"]),
+        )
+      : undefined;
   // Hidden pieces: where they stand is the owner's information, not the table's.
   const hiddenIds = (def.pieces ?? []).filter((p) => p.hidden && p.owner !== viewer).map((p) => p.id);
   const pieces = hiddenIds.length
@@ -817,6 +893,7 @@ export function view(def: GameDefinition, state: GameState, viewer: string): Gam
     ...(deckZone ? { deckZone } : {}),
     ...(roles ? { roles } : {}),
     ...(votes ? { votes } : {}),
+    ...(kinds ? { kinds } : {}),
   };
 }
 
@@ -876,6 +953,33 @@ function evaluateWin(def: GameDefinition, state: GameState, lastMoved: string): 
   return state;
 }
 
+/**
+ * Award the lot when the bidding wraps: the high bidder pays what they said and takes
+ * the card, and the next lot comes up. Nobody pays for losing — that, not the amount,
+ * is what separates an auction from a cost.
+ */
+function resolveAuction(def: GameDefinition, state: GameState): Partial<GameState> {
+  const winner = state.highBidder;
+  const lot = state.market?.[0];
+  if (!winner || lot === undefined) return { highBid: 0, highBidder: null };
+  const currency = def.auction!.resource;
+  const price = state.highBid ?? 0;
+  const resources = cloneCounts(state.resources);
+  const supply = { ...state.supply };
+  resources[winner][currency] = (resources[winner][currency] ?? 0) - price;
+  supply[currency] = (supply[currency] ?? 0) + price;
+  const points = { ...state.points };
+  points[winner] = (points[winner] ?? 0) + (def.cards?.[lot]?.points ?? 0);
+  const market = (state.market ?? []).filter((c) => c !== lot);
+  let deckPos = state.deckPos ?? 0;
+  const deck = state.deck ?? def.market?.deck ?? [];
+  if (deckPos < deck.length) {
+    market.push(deck[deckPos]);
+    deckPos++;
+  }
+  return { resources, supply, points, market, deckPos, highBid: 0, highBidder: null };
+}
+
 export function applyCommand(def: GameDefinition, state: GameState, cmd: Command): GameState {
   if (state.status !== "playing") throw new EngineError("GAME_ENDED");
   const mover = activePlayer(def, state);
@@ -907,6 +1011,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     };
     // Production pays out before the round's win check, so the round it completes can end the game.
     if (roundEnded && def.production) next = { ...next, resources: produce(def, next) };
+    // The auction closes when everyone has had their one say (once-around).
+    if (roundEnded && def.auction) next = { ...next, ...resolveAuction(def, next) };
     // Workers come home: the spaces they held are free again next round.
     if (roundEnded && def.recall) next = { ...next, pieces: recallPieces(def, next) };
     // Drafting: hands move on, so the cards you passed over are someone else's choice.
@@ -932,8 +1038,27 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const chosen = legalMovesFor(def, state, mover).find((m) => m.piece === cmd.piece && m.to === cmd.to);
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const fromNode = state.pieces[cmd.piece]!;
-    const pieces = { ...state.pieces, [cmd.piece]: cmd.to };
-    if (chosen.captures) pieces[chosen.captures] = null;
+    const pieces = { ...state.pieces };
+    if (chosen.resolve === "byRank" && chosen.captures) {
+      // Contact: compare effective kinds' ranks. The attacker advances only by
+      // winning, dies in place by losing, and a tie removes both pieces.
+      const rankOf = (id: string) =>
+        def.ranks?.[state.kinds?.[id] ?? (def.pieces ?? []).find((p) => p.id === id)?.kind ?? ""] ?? 0;
+      const attacker = rankOf(cmd.piece);
+      const defender = rankOf(chosen.captures);
+      if (attacker > defender) {
+        pieces[cmd.piece] = cmd.to;
+        pieces[chosen.captures] = null;
+      } else if (attacker < defender) {
+        pieces[cmd.piece] = null;
+      } else {
+        pieces[cmd.piece] = null;
+        pieces[chosen.captures] = null;
+      }
+    } else {
+      pieces[cmd.piece] = cmd.to;
+      if (chosen.captures) pieces[chosen.captures] = null;
+    }
     const paid = payCost(state, mover, chosen.cost);
     const fired =
       chosen.effects && moveWhenHolds(def, state, mover, chosen)
@@ -972,7 +1097,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
   if (cmd.type === "place") {
     const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "place" && m.to === cmd.to);
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
-    const reserve = lowestReserve(def, state, mover);
+    const reserve = lowestReserve(def, state, mover, chosen.kind);
     if (!reserve) throw new EngineError("NO_RESERVE");
     const paid = payCost(state, mover, chosen.cost);
     // Worker placement: the space pays whoever occupies it.
@@ -1033,6 +1158,13 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       deckPos,
       ...(bought && zone ? { [zone]: bought } : {}),
     });
+  }
+
+  if (cmd.type === "bid") {
+    const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "bid" && m.amount === cmd.amount);
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
+    // Nothing is charged here: a bid is a promise, and only the winner keeps it.
+    return advance({ highBid: cmd.amount, highBidder: mover });
   }
 
   if (cmd.type === "pass") {
@@ -1176,7 +1308,10 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       next.leaderIndex = ((state.leaderIndex ?? 0) + 1) % def.turn.order.length;
       next.rejectionStreak = 0;
       next.phase = "propose";
-      next.proposedTeam = undefined;
+      // Deleted, not set to undefined: a key holding undefined survives in the state
+      // object but vanishes in JSON, so the in-memory state would stop matching its
+      // own serialization — the one thing a cross-implementation replay compares.
+      delete next.proposedTeam;
     }
     return evaluateWin(def, next, cmd.voter);
   }
@@ -1209,10 +1344,10 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       ...state,
       votes: {},
       phase: "propose",
-      proposedTeam: undefined,
       leaderIndex: ((state.leaderIndex ?? 0) + 1) % def.turn.order.length,
       rejectionStreak: (state.rejectionStreak ?? 0) + 1,
     };
+    delete next.proposedTeam; // see above: undefined-valued keys break serialization parity
     return evaluateWin(def, next, cmd.voter);
   }
 

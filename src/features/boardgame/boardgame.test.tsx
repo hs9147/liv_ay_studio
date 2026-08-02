@@ -1,6 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
+vi.mock("../../shared/firebase", () => ({ auth: { currentUser: null } }));
+vi.mock("../../shared/api/client", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("../../shared/api/client")>();
+  return { ...mod, api: vi.fn() };
+});
+
+import { api, ApiError } from "../../shared/api/client";
 import i18n from "../../i18n";
 import { applyCommand, createInitialState, legalMovesFor, type GameDefinition, type GameState } from "../../contract/engine/index";
 import chess from "../../contract/examples/chess.json";
@@ -60,11 +68,21 @@ describe("play panel logic — a LegalMove becomes the Command it claims", () =>
   });
 });
 
+const renderScreen = () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <BoardgameEditorScreen />
+    </QueryClientProvider>,
+  );
+};
+
 describe("BoardgameEditorScreen", () => {
   it("lints the draft live and flips to a playable preview", async () => {
     await i18n.changeLanguage("ko");
     localStorage.removeItem("livay.boardgame.draft");
-    render(<BoardgameEditorScreen />);
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
     // Default draft is the tic-tac-toe example: valid, preview up.
     expect(screen.getByText(i18n.t("boardgame.lint.ok"))).toBeInTheDocument();
     // Break it: an author typo becomes an addressed lint line, preview gone.
@@ -73,5 +91,59 @@ describe("BoardgameEditorScreen", () => {
     });
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.queryByText(i18n.t("boardgame.lint.ok"))).not.toBeInTheDocument();
+  });
+
+  it("saves the draft as a project and re-saves onto the same base", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    const saved = {
+      game_id: "bg_1",
+      owner_uid: "u",
+      name: "무제",
+      definition: ticTacToe,
+      created_at: "t1",
+      updated_at: "t1",
+    };
+    vi.mocked(api).mockImplementation((_path: string, init?: RequestInit) => {
+      if (init?.method === "POST") return Promise.resolve(saved);
+      if (init?.method === "PUT") return Promise.resolve({ ...saved, updated_at: "t2" });
+      return Promise.resolve([]);
+    });
+    renderScreen();
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    // 저장되면 프로젝트에 붙는다: 분리/삭제 버튼이 나타난다.
+    await waitFor(() => expect(screen.getByText(i18n.t("boardgame.project.detach"))).toBeInTheDocument());
+    // 두 번째 저장은 갱신 — base_updated_at이 직전 저장본을 가리킨다.
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() => {
+      const put = vi.mocked(api).mock.calls.find(([, init]) => init?.method === "PUT");
+      expect(put).toBeDefined();
+      expect(JSON.parse(put![1]!.body as string).base_updated_at).toBe("t1");
+    });
+  });
+
+  it("surfaces a stale-base save as the conflict message", async () => {
+    await i18n.changeLanguage("ko");
+    const saved = {
+      game_id: "bg_1",
+      owner_uid: "u",
+      name: "무제",
+      definition: ticTacToe,
+      created_at: "t1",
+      updated_at: "t1",
+    };
+    vi.mocked(api).mockImplementation((_path: string, init?: RequestInit) => {
+      if (init?.method === "POST") return Promise.resolve(saved);
+      if (init?.method === "PUT")
+        return Promise.reject(new ApiError("STUDIO_BOARDGAME_CONFLICT", 409, {}, undefined));
+      return Promise.resolve([]);
+    });
+    renderScreen();
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() => expect(screen.getByText(i18n.t("boardgame.project.detach"))).toBeInTheDocument());
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("boardgame.project.conflict"))).toBeInTheDocument(),
+    );
   });
 });

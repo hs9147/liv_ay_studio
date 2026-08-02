@@ -213,6 +213,16 @@
       "moves": "Legal moves",
       "noMoves": "No legal moves",
       "reset": "Restart"
+    },
+    "project": {
+      "title": "Project",
+      "name": "Project name",
+      "save": "Save",
+      "detach": "Detach as new draft",
+      "delete": "Delete",
+      "untitled": "Untitled game",
+      "conflict": "Saved elsewhere first — reopen it from the list, then save.",
+      "error": "Save failed: {{code}}"
     }
   }
 }

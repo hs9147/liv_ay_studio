@@ -13,7 +13,15 @@ import checkers from "../../contract/examples/checkers.json";
 import chess from "../../contract/examples/chess.json";
 import janggi from "../../contract/examples/janggi.json";
 import ticTacToe from "../../contract/examples/tic-tac-toe.json";
+import { api, ApiError } from "../../shared/api/client";
 import { PlayPanel } from "./PlayPanel";
+import {
+  useBoardgames,
+  useCreateBoardgame,
+  useDeleteBoardgame,
+  useUpdateBoardgame,
+  type Boardgame,
+} from "./useBoardgames";
 import { lintDefinition } from "./useDefinitionLint";
 
 const DRAFT_KEY = "livay.boardgame.draft";
@@ -24,11 +32,120 @@ const EXAMPLES: Record<string, unknown> = {
   checkers,
 };
 
+/** 서버에 붙어 있는 편집 대상: 어느 프로젝트의, 어느 저장본 위에서 편집 중인가. */
+interface Attached {
+  gameId: string;
+  name: string;
+  baseUpdatedAt: string;
+}
+
+function ProjectBar({
+  attached,
+  setAttached,
+  text,
+  setText,
+}: {
+  attached: Attached | null;
+  setAttached: (a: Attached | null) => void;
+  text: string;
+  setText: (t: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [name, setName] = useState("");
+  const games = useBoardgames();
+  const create = useCreateBoardgame();
+  const update = useUpdateBoardgame();
+  const remove = useDeleteBoardgame();
+
+  const attach = (g: Boardgame) => setAttached({ gameId: g.game_id, name: g.name, baseUpdatedAt: g.updated_at });
+  const parsedOrNull = (): unknown | null => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  };
+
+  const save = () => {
+    // 깨진 초안도 저장한다 — 단, JSON으로 파싱은 되어야 문서로 실어 보낼 수 있다.
+    const definition = parsedOrNull();
+    if (definition === null) return;
+    if (attached) {
+      update.mutate(
+        { gameId: attached.gameId, base_updated_at: attached.baseUpdatedAt, name: name || attached.name, definition },
+        { onSuccess: attach },
+      );
+    } else {
+      create.mutate({ name: name || t("boardgame.project.untitled"), definition }, { onSuccess: attach });
+    }
+  };
+
+  const open = async (gameId: string) => {
+    const game = await api<Boardgame>(`/api/v1/studio/boardgames/${gameId}`);
+    setText(JSON.stringify(game.definition, null, 2));
+    setName(game.name);
+    attach(game);
+  };
+
+  const error = create.error ?? update.error ?? remove.error;
+  const saving = create.isPending || update.isPending;
+
+  return (
+    <section style={{ marginBottom: "0.8em" }}>
+      <p style={{ display: "flex", gap: "0.4em", alignItems: "center", flexWrap: "wrap" }}>
+        <strong>{t("boardgame.project.title")}</strong>
+        <input
+          aria-label={t("boardgame.project.name")}
+          value={name}
+          placeholder={attached?.name ?? t("boardgame.project.untitled")}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <button type="button" disabled={saving || parsedOrNull() === null} onClick={save}>
+          {t("boardgame.project.save")}
+        </button>
+        {attached && (
+          <>
+            <button type="button" onClick={() => setAttached(null)}>
+              {t("boardgame.project.detach")}
+            </button>
+            <button
+              type="button"
+              onClick={() => remove.mutate(attached.gameId, { onSuccess: () => setAttached(null) })}
+            >
+              {t("boardgame.project.delete")}
+            </button>
+          </>
+        )}
+      </p>
+      {error instanceof ApiError && (
+        <p role="alert">
+          {error.code === "STUDIO_BOARDGAME_CONFLICT"
+            ? t("boardgame.project.conflict")
+            : t("boardgame.project.error", { code: error.code })}
+        </p>
+      )}
+      {games.data && games.data.length > 0 && (
+        <ul className="bg-projects">
+          {games.data.map((g) => (
+            <li key={g.game_id}>
+              <button type="button" onClick={() => void open(g.game_id)}>
+                {g.name}
+              </button>{" "}
+              <small>{new Date(g.updated_at).toLocaleString()}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function BoardgameEditorScreen() {
   const { t } = useTranslation();
   const [text, setText] = useState<string>(() => {
     return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(ticTacToe, null, 2);
   });
+  const [attached, setAttached] = useState<Attached | null>(null);
   useEffect(() => {
     localStorage.setItem(DRAFT_KEY, text);
   }, [text]);
@@ -42,6 +159,7 @@ export function BoardgameEditorScreen() {
         <p>
           {t("boardgame.description")} <small>{t("boardgame.contractVersion", { version: CONTRACT_VERSION })}</small>
         </p>
+        <ProjectBar attached={attached} setAttached={setAttached} text={text} setText={setText} />
         <p>
           {t("boardgame.examples")}
           {Object.entries(EXAMPLES).map(([id, def]) => (

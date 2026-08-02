@@ -1,0 +1,74 @@
+// 보드게임 프로젝트 데이터 훅 — studio-api /studio/boardgames (초안 저장소).
+// 서버는 definition을 불투명하게 저장한다: 깨진 초안도 저장되는 것이 사양이고,
+// 린트는 에디터(계약 Loader)가, 실행 검증은 런타임 Loader가 맡는다.
+// 편집 충돌은 노드 그래프와 같은 프로토콜: base_updated_at 조건부 쓰기 → 409.
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api } from "../../shared/api/client";
+
+export interface BoardgameSummary {
+  game_id: string;
+  owner_uid: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Boardgame extends BoardgameSummary {
+  definition: unknown;
+}
+
+const GAMES = "boardgames";
+const gameKey = (id: string) => ["boardgame", id];
+
+export function useBoardgames() {
+  return useQuery({
+    queryKey: [GAMES],
+    queryFn: () => api<BoardgameSummary[]>("/api/v1/studio/boardgames"),
+    retry: false,
+  });
+}
+
+export function useBoardgame(gameId: string | null) {
+  return useQuery({
+    queryKey: gameKey(gameId ?? ""),
+    queryFn: () => api<Boardgame>(`/api/v1/studio/boardgames/${gameId}`),
+    enabled: gameId !== null,
+    retry: false,
+  });
+}
+
+export function useCreateBoardgame() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; definition: unknown }) =>
+      api<Boardgame>("/api/v1/studio/boardgames", { method: "POST", body: JSON.stringify(body) }),
+    onSuccess: (game) => {
+      qc.setQueryData(gameKey(game.game_id), game);
+      void qc.invalidateQueries({ queryKey: [GAMES] });
+    },
+  });
+}
+
+export function useUpdateBoardgame() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ gameId, ...body }: { gameId: string; base_updated_at: string; name?: string; definition?: unknown }) =>
+      api<Boardgame>(`/api/v1/studio/boardgames/${gameId}`, { method: "PUT", body: JSON.stringify(body) }),
+    onSuccess: (game) => {
+      qc.setQueryData(gameKey(game.game_id), game);
+      void qc.invalidateQueries({ queryKey: [GAMES] });
+    },
+  });
+}
+
+export function useDeleteBoardgame() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (gameId: string) => api<void>(`/api/v1/studio/boardgames/${gameId}`, { method: "DELETE" }),
+    onSuccess: (_, gameId) => {
+      qc.removeQueries({ queryKey: gameKey(gameId) });
+      void qc.invalidateQueries({ queryKey: [GAMES] });
+    },
+  });
+}

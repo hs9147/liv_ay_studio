@@ -213,6 +213,16 @@
       "moves": "合法着法",
       "noMoves": "没有合法着法",
       "reset": "重新开始"
+    },
+    "project": {
+      "title": "项目",
+      "name": "项目名称",
+      "save": "保存",
+      "detach": "分离为新草稿",
+      "delete": "删除",
+      "untitled": "未命名游戏",
+      "conflict": "已在其他位置先行保存 — 请从列表重新打开后再保存。",
+      "error": "保存失败: {{code}}"
     }
   }
 }

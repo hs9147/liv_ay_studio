@@ -255,7 +255,15 @@
       "setup": "初始布置",
       "placing": "放置方",
       "kind": "种类",
-      "inReserve": "预备 {{count}}"
+      "inReserve": "预备 {{count}}",
+      "cards": "卡牌",
+      "points": "分数",
+      "copies": "张数",
+      "addCard": "添加卡牌",
+      "cardId": "卡牌 {{id}} id",
+      "cardPoints": "卡牌 {{id}} 分数",
+      "cardCost": "卡牌 {{id}} 费用 {{resource}}",
+      "cardCopies": "卡牌 {{id}} 张数"
     }
   }
 }

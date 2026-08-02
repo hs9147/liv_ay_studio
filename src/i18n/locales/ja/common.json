@@ -255,7 +255,15 @@
       "setup": "初期配置",
       "placing": "配置する側",
       "kind": "種類",
-      "inReserve": "予備 {{count}}"
+      "inReserve": "予備 {{count}}",
+      "cards": "カード",
+      "points": "点数",
+      "copies": "枚数",
+      "addCard": "カード追加",
+      "cardId": "カード{{id}} id",
+      "cardPoints": "カード{{id}} 点数",
+      "cardCost": "カード{{id}} コスト{{resource}}",
+      "cardCopies": "カード{{id}} 枚数"
     }
   }
 }

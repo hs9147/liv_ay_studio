@@ -45,6 +45,10 @@ export interface Draft {
   board?: { type?: string; width?: number; height?: number; nodes?: string[] };
   moves?: DraftMove[];
   winConditions?: DraftWin[];
+  cards?: Record<string, DraftCard>;
+  market?: { size?: number; deck?: string[]; shuffle?: boolean };
+  playerDecks?: Record<string, string[]>;
+  resourceTypes?: string[];
   [key: string]: unknown;
 }
 
@@ -136,6 +140,79 @@ export function freshPieceId(draft: Draft, owner: string): string {
 /** Grid nodes in the engine's own coordinate naming, so what the form writes is what it reads. */
 export function gridNodes(width: number, height: number): string[][] {
   return Array.from({ length: height }, (_, r) => Array.from({ length: width }, (_, c) => `r${r}c${c}`));
+}
+
+export interface DraftCard {
+  points?: number;
+  cost?: Record<string, number>;
+  bonus?: string;
+  value?: number;
+  requires?: string[];
+  [key: string]: unknown;
+}
+
+/**
+ * Rename a card everywhere it is named, not just where it is defined.
+ *
+ * A card id is a reference target: decks list it, other cards require it. Renaming
+ * only the definition key would leave every one of those pointing at nothing — the
+ * exact fault the Loader's referential pass exists to catch, manufactured by the
+ * editor itself. So the rename walks the references too.
+ */
+export function renameCard(draft: Draft, from: string, to: string): void {
+  const cards = (draft.cards ?? {}) as Record<string, DraftCard>;
+  if (!to || to === from || cards[to] !== undefined) return;
+  // Object key order is the deck's printed order elsewhere in this repo, so rebuild
+  // the map in place rather than deleting and appending.
+  draft.cards = Object.fromEntries(
+    Object.entries(cards).map(([id, card]) => [id === from ? to : id, card]),
+  ) as Draft["cards"];
+  const swap = (id: string) => (id === from ? to : id);
+  if (draft.market?.deck) draft.market.deck = draft.market.deck.map(swap);
+  for (const [player, deck] of Object.entries(draft.playerDecks ?? {})) {
+    (draft.playerDecks as Record<string, string[]>)[player] = deck.map(swap);
+  }
+  for (const card of Object.values(draft.cards as Record<string, DraftCard>)) {
+    if (card.requires) card.requires = card.requires.map(swap);
+  }
+}
+
+/** Removing a card also removes the copies of it sitting in decks — a deck of a card that is gone cannot be dealt. */
+export function removeCard(draft: Draft, id: string): void {
+  const cards = { ...((draft.cards ?? {}) as Record<string, DraftCard>) };
+  delete cards[id];
+  draft.cards = cards as Draft["cards"];
+  if (draft.market?.deck) draft.market.deck = draft.market.deck.filter((c) => c !== id);
+  for (const [player, deck] of Object.entries(draft.playerDecks ?? {})) {
+    (draft.playerDecks as Record<string, string[]>)[player] = deck.filter((c) => c !== id);
+  }
+  for (const card of Object.values(draft.cards as Record<string, DraftCard>)) {
+    if (card.requires) card.requires = card.requires.filter((c) => c !== id);
+  }
+}
+
+export function freshCardId(draft: Draft): string {
+  const taken = new Set(Object.keys(draft.cards ?? {}));
+  for (let n = 1; ; n++) {
+    const id = `card${n}`;
+    if (!taken.has(id)) return id;
+  }
+}
+
+/** How many copies of a card the market deck holds — the count that decides how many print. */
+export function deckCount(draft: Draft, id: string): number {
+  return (draft.market?.deck ?? []).filter((c) => c === id).length;
+}
+
+/** Set the number of copies in the market deck, keeping every other card's order. */
+export function setDeckCount(draft: Draft, id: string, count: number): void {
+  const deck = (draft.market?.deck ?? []).filter((c) => c !== id);
+  const wanted = Math.max(0, Math.floor(count));
+  draft.market = {
+    size: draft.market?.size ?? 1,
+    ...draft.market,
+    deck: [...deck, ...Array.from({ length: wanted }, () => id)],
+  };
 }
 
 /** A new rule id that collides with nothing — phases and tests address moves by id. */

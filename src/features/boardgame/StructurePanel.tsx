@@ -12,14 +12,20 @@ import {
   OUTCOMES,
   PRIMITIVES,
   RULES,
+  deckCount,
   editDraft,
+  freshCardId,
   freshMoveId,
   gridNodes,
+  removeCard,
+  renameCard,
+  setDeckCount,
   parseDraft,
   setBoardType,
   setPlayers,
   toggleAt,
   type Draft,
+  type DraftCard,
   type DraftPiece,
 } from "./definitionForm";
 
@@ -112,6 +118,99 @@ function BoardSetup({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => voi
   );
 }
 
+/**
+ * The Card Editor (spec §5.4 / Phase 3b). A card id is a REFERENCE TARGET — decks
+ * list it, other cards require it — so the two operations that touch identity go
+ * through renameCard and removeCard, which carry the references with them. Editing
+ * the raw JSON is where an author breaks that; a form has no excuse to.
+ *
+ * Copies live in the deck, not on the card: the same card listed twice is two cards
+ * to print and two to draw, which is why the count is edited here beside it.
+ */
+function CardTable({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => void) => void }) {
+  const { t } = useTranslation();
+  const cards = Object.entries((draft.cards ?? {}) as Record<string, DraftCard>);
+  const resources = draft.resourceTypes ?? [];
+
+  return (
+    <>
+      <h4>{t("boardgame.structure.cards")}</h4>
+      {cards.map(([id, card]) => (
+        <p key={id} style={row}>
+          <input
+            aria-label={t("boardgame.structure.cardId", { id })}
+            defaultValue={id}
+            style={{ width: "9em" }}
+            onBlur={(e) => edit((d) => renameCard(d, id, e.target.value.trim()))}
+          />
+          <label>
+            {t("boardgame.structure.points")}{" "}
+            <input
+              aria-label={t("boardgame.structure.cardPoints", { id })}
+              type="number"
+              style={{ width: "4em" }}
+              value={card.points ?? 0}
+              onChange={(e) =>
+                edit((d) => void ((d.cards as Record<string, DraftCard>)[id].points = Number(e.target.value)))
+              }
+            />
+          </label>
+          {resources.map((r) => (
+            <label key={r}>
+              {r}{" "}
+              <input
+                aria-label={t("boardgame.structure.cardCost", { id, resource: r })}
+                type="number"
+                min={0}
+                style={{ width: "3.5em" }}
+                value={card.cost?.[r] ?? 0}
+                onChange={(e) =>
+                  edit((d) => {
+                    const target = (d.cards as Record<string, DraftCard>)[id];
+                    const cost = { ...(target.cost ?? {}) };
+                    const n = Number(e.target.value);
+                    // A cost of zero is not a cost — leaving it in would make the
+                    // printed card and the buy rule disagree about what is free.
+                    if (n > 0) cost[r] = n;
+                    else delete cost[r];
+                    if (Object.keys(cost).length) target.cost = cost;
+                    else delete target.cost;
+                  })
+                }
+              />
+            </label>
+          ))}
+          <label>
+            {t("boardgame.structure.copies")}{" "}
+            <input
+              aria-label={t("boardgame.structure.cardCopies", { id })}
+              type="number"
+              min={0}
+              style={{ width: "3.5em" }}
+              value={deckCount(draft, id)}
+              onChange={(e) => edit((d) => setDeckCount(d, id, Number(e.target.value)))}
+            />
+          </label>
+          <button type="button" onClick={() => edit((d) => removeCard(d, id))}>
+            {t("boardgame.structure.remove")}
+          </button>
+        </p>
+      ))}
+      <button
+        type="button"
+        onClick={() =>
+          edit((d) => {
+            const id = freshCardId(d);
+            d.cards = { ...((d.cards ?? {}) as Record<string, DraftCard>), [id]: { points: 0 } };
+          })
+        }
+      >
+        {t("boardgame.structure.addCard")}
+      </button>
+    </>
+  );
+}
+
 export function StructurePanel({ text, setText }: { text: string; setText: (t: string) => void }) {
   const { t } = useTranslation();
   const draft = parseDraft(text);
@@ -190,6 +289,8 @@ export function StructurePanel({ text, setText }: { text: string; setText: (t: s
       {draft.board?.type === "squareGrid" && (
         <BoardSetup draft={draft} edit={edit} />
       )}
+
+      {draft.cards !== undefined && <CardTable draft={draft} edit={edit} />}
 
       <h4>{t("boardgame.structure.moves")}</h4>
       {(draft.moves ?? []).map((mv, i) => (

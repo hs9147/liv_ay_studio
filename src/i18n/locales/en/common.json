@@ -255,7 +255,15 @@
       "setup": "Starting setup",
       "placing": "Placing for",
       "kind": "Kind",
-      "inReserve": "{{count}} in reserve"
+      "inReserve": "{{count}} in reserve",
+      "cards": "Cards",
+      "points": "Points",
+      "copies": "Copies",
+      "addCard": "Add card",
+      "cardId": "Card {{id}} id",
+      "cardPoints": "Card {{id}} points",
+      "cardCost": "Card {{id}} cost {{resource}}",
+      "cardCopies": "Card {{id}} copies"
     }
   }
 }

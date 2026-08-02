@@ -7,6 +7,11 @@ import ticTacToe from "../../contract/examples/tic-tac-toe.json";
 import i18n from "../../i18n";
 import {
   BOARD_TYPES,
+  deckCount,
+  freshCardId,
+  removeCard,
+  renameCard,
+  setDeckCount,
   OUTCOMES,
   PRIMITIVES,
   RULES,
@@ -194,5 +199,125 @@ describe("BoardSetup in the panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "r1c1" }));
     const pieces = JSON.parse(setText.mock.calls[0][0]).pieces as { id: string; node?: string }[];
     expect(pieces.find((p) => p.node === "r1c1")).toBeDefined();
+  });
+});
+
+describe("card ids are reference targets, so editing one carries its references", () => {
+  const market = (): Draft => ({
+    schemaVersion: "1.0.0",
+    id: "m",
+    metadata: { name: { ko: "m" } },
+    players: ["A", "B"],
+    turn: { order: ["A", "B"], mode: "sequential" },
+    resourceTypes: ["r"],
+    supply: { r: 4 },
+    cards: { c1: { points: 1, cost: { r: 1 } }, c2: { points: 2, requires: ["c1"] } },
+    market: { size: 1, deck: ["c1", "c1", "c2"] },
+    playerDecks: { A: ["c1"], B: ["c2"] },
+    moves: [{ id: "buy", rule: "buy" }],
+    winConditions: [{ primitive: "threshold", subject: "active", outcome: "subjectWins", params: { n: 2 } }],
+  });
+
+  it("renames the card everywhere it is named, not just where it is defined", () => {
+    const d = market();
+    renameCard(d, "c1", "ruby");
+    expect(Object.keys(d.cards!)).toEqual(["ruby", "c2"]);
+    expect(d.market!.deck).toEqual(["ruby", "ruby", "c2"]);
+    expect(d.playerDecks!.A).toEqual(["ruby"]);
+    expect(d.cards!.c2.requires).toEqual(["ruby"]);
+    // The rename must not manufacture the very fault the Loader exists to catch.
+    expect(lintDefinition(JSON.stringify(d)).kind).toBe("valid");
+  });
+
+  it("refuses a rename that would collide or empty the id", () => {
+    const d = market();
+    renameCard(d, "c1", "c2");
+    renameCard(d, "c1", "");
+    expect(Object.keys(d.cards!)).toEqual(["c1", "c2"]);
+  });
+
+  it("removes the copies in every deck along with the card", () => {
+    const d = market();
+    removeCard(d, "c1");
+    expect(Object.keys(d.cards!)).toEqual(["c2"]);
+    expect(d.market!.deck).toEqual(["c2"]);
+    expect(d.playerDecks!.A).toEqual([]);
+    expect(d.cards!.c2.requires).toEqual([]);
+    expect(lintDefinition(JSON.stringify(d)).kind).toBe("valid");
+  });
+
+  it("counts and sets copies in the deck, since copies are a deck fact", () => {
+    const d = market();
+    expect(deckCount(d, "c1")).toBe(2);
+    setDeckCount(d, "c1", 3);
+    expect(deckCount(d, "c1")).toBe(3);
+    expect(deckCount(d, "c2")).toBe(1); // untouched
+    setDeckCount(d, "c1", 0);
+    expect(d.market!.deck).toEqual(["c2"]);
+  });
+
+  it("never reuses a card id", () => {
+    expect(freshCardId(market())).toBe("card1");
+  });
+});
+
+describe("CardTable in the panel", () => {
+  const withCards = JSON.stringify(
+    {
+      schemaVersion: "1.0.0",
+      id: "m",
+      metadata: { name: { ko: "m" } },
+      players: ["A", "B"],
+      turn: { order: ["A", "B"], mode: "sequential" },
+      resourceTypes: ["r"],
+      supply: { r: 4 },
+      cards: { c1: { points: 1, cost: { r: 2 } } },
+      market: { size: 1, deck: ["c1"] },
+      moves: [{ id: "buy", rule: "buy" }],
+      winConditions: [{ primitive: "threshold", subject: "active", outcome: "subjectWins", params: { n: 2 } }],
+    },
+    null,
+    2,
+  );
+
+  it("drops a zero cost rather than writing one down", async () => {
+    // A cost of zero is not a cost; leaving it in makes the printed card and the
+    // buy rule disagree about what is free.
+    await i18n.changeLanguage("ko");
+    const setText = vi.fn();
+    render(<StructurePanel text={withCards} setText={setText} />);
+    const costField = screen.getByLabelText(i18n.t("boardgame.structure.cardCost", { id: "c1", resource: "r" }));
+    fireEvent.change(costField, { target: { value: "0" } });
+    const cleared = JSON.parse(setText.mock.calls[0][0]).cards.c1;
+    expect(cleared.cost).toBeUndefined();
+    expect(cleared.points).toBe(1); // only the cost went
+  });
+
+  it("writes a cost the author typed", async () => {
+    await i18n.changeLanguage("ko");
+    const setText = vi.fn();
+    render(<StructurePanel text={withCards} setText={setText} />);
+    fireEvent.change(screen.getByLabelText(i18n.t("boardgame.structure.cardCost", { id: "c1", resource: "r" })), {
+      target: { value: "5" },
+    });
+    expect(JSON.parse(setText.mock.calls[0][0]).cards.c1.cost).toEqual({ r: 5 });
+  });
+
+  it("edits copies through the deck, and the result lints clean", async () => {
+    await i18n.changeLanguage("ko");
+    const setText = vi.fn();
+    render(<StructurePanel text={withCards} setText={setText} />);
+    fireEvent.change(screen.getByLabelText(i18n.t("boardgame.structure.cardCopies", { id: "c1" })), {
+      target: { value: "3" },
+    });
+    const next = setText.mock.calls[0][0] as string;
+    expect(JSON.parse(next).market.deck).toEqual(["c1", "c1", "c1"]);
+    expect(lintDefinition(next).kind).toBe("valid");
+  });
+
+  it("shows no card section for a game that has no cards", async () => {
+    await i18n.changeLanguage("ko");
+    render(<StructurePanel text={TTT} setText={vi.fn()} />);
+    expect(screen.queryByText(i18n.t("boardgame.structure.cards"))).not.toBeInTheDocument();
   });
 });

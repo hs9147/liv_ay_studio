@@ -255,7 +255,15 @@
       "setup": "시작 배치",
       "placing": "놓을 플레이어",
       "kind": "종류",
-      "inReserve": "예비 {{count}}개"
+      "inReserve": "예비 {{count}}개",
+      "cards": "카드",
+      "points": "점수",
+      "copies": "장수",
+      "addCard": "카드 추가",
+      "cardId": "카드 {{id}} id",
+      "cardPoints": "카드 {{id}} 점수",
+      "cardCost": "카드 {{id}} 비용 {{resource}}",
+      "cardCopies": "카드 {{id}} 장수"
     }
   }
 }

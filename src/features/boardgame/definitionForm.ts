@@ -39,6 +39,7 @@ export interface DraftWin {
 }
 export interface Draft {
   metadata?: { name?: Record<string, string> };
+  pieces?: DraftPiece[];
   players?: string[];
   turn?: { order?: string[]; mode?: string };
   board?: { type?: string; width?: number; height?: number; nodes?: string[] };
@@ -85,6 +86,56 @@ export function setBoardType(draft: Draft, type: string): void {
     return;
   }
   draft.board = { type, nodes: draft.board?.nodes ?? [], edges: [] } as Draft["board"];
+}
+
+export interface DraftPiece {
+  id: string;
+  owner: string;
+  node?: string;
+  kind?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * Put a piece on `node`, or take whatever is there off the board.
+ *
+ * Three cases, and they are different on purpose. An occupied square hands the piece
+ * back to the reserve (`node` deleted) rather than deleting the piece — a piece that
+ * vanished because someone clicked twice would take its rules and references with it.
+ * An empty square first tries to seat a piece the owner already has in reserve; only
+ * when there is none does it mint a new one, so clicking around a board does not
+ * breed pieces.
+ */
+export function toggleAt(draft: Draft, node: string, owner: string, kind?: string): void {
+  const pieces = (draft.pieces ?? []) as DraftPiece[];
+  const standing = pieces.find((p) => p.node === node);
+  if (standing) {
+    delete standing.node;
+    draft.pieces = pieces;
+    return;
+  }
+  const spare = pieces.find((p) => p.owner === owner && p.node === undefined && (kind ? p.kind === kind : true));
+  if (spare) {
+    spare.node = node;
+  } else {
+    pieces.push({ id: freshPieceId(draft, owner), owner, ...(kind ? { kind } : {}), node });
+  }
+  draft.pieces = pieces;
+}
+
+/** `a1`, `a2`… derived from the owner, so ids stay readable in the JSON pane. */
+export function freshPieceId(draft: Draft, owner: string): string {
+  const taken = new Set(((draft.pieces ?? []) as DraftPiece[]).map((p) => p.id));
+  const stem = (owner[0] ?? "p").toLowerCase();
+  for (let n = 1; ; n++) {
+    const id = `${stem}${n}`;
+    if (!taken.has(id)) return id;
+  }
+}
+
+/** Grid nodes in the engine's own coordinate naming, so what the form writes is what it reads. */
+export function gridNodes(width: number, height: number): string[][] {
+  return Array.from({ length: height }, (_, r) => Array.from({ length: width }, (_, c) => `r${r}c${c}`));
 }
 
 /** A new rule id that collides with nothing — phases and tests address moves by id. */

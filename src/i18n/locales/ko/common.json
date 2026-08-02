@@ -251,7 +251,11 @@
       "winOutcome": "승리 조건 {{n}} 결과",
       "addMove": "행동 추가",
       "addWin": "승리 조건 추가",
-      "remove": "삭제"
+      "remove": "삭제",
+      "setup": "시작 배치",
+      "placing": "놓을 플레이어",
+      "kind": "종류",
+      "inReserve": "예비 {{count}}개"
     }
   }
 }

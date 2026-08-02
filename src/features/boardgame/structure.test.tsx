@@ -12,9 +12,11 @@ import {
   RULES,
   editDraft,
   freshMoveId,
+  gridNodes,
   parseDraft,
   setBoardType,
   setPlayers,
+  toggleAt,
   type Draft,
 } from "./definitionForm";
 import { StructurePanel } from "./StructurePanel";
@@ -115,5 +117,82 @@ describe("StructurePanel", () => {
     await i18n.changeLanguage("ko");
     renderPanel("{ half-typed");
     expect(screen.getByRole("alert")).toHaveTextContent(i18n.t("boardgame.structure.needsJson"));
+  });
+});
+
+describe("toggleAt — clicking a square", () => {
+  const grid = (): Draft => ({
+    schemaVersion: "1.0.0",
+    id: "g",
+    metadata: { name: { ko: "g" } },
+    players: ["A", "B"],
+    turn: { order: ["A", "B"], mode: "sequential" },
+    board: { type: "squareGrid", width: 2, height: 2 },
+    pieces: [],
+    moves: [{ id: "m", rule: "place" }],
+    winConditions: [{ primitive: "allPassed", subject: "active", outcome: "draw" }],
+  });
+
+  it("seats a new piece on an empty square", () => {
+    const d = grid();
+    toggleAt(d, "r0c0", "A");
+    expect(d.pieces).toEqual([{ id: "a1", owner: "A", node: "r0c0" }]);
+  });
+
+  it("sends a standing piece back to the reserve rather than deleting it", () => {
+    // Deleting on a second click would take the piece's id — and anything referring
+    // to it — with it. Reserve is recoverable; deletion is not.
+    const d = grid();
+    toggleAt(d, "r0c0", "A");
+    toggleAt(d, "r0c0", "A");
+    expect(d.pieces).toEqual([{ id: "a1", owner: "A" }]);
+  });
+
+  it("reuses a reserve piece before minting another", () => {
+    // Otherwise clicking around a board breeds pieces the author never asked for.
+    const d = grid();
+    toggleAt(d, "r0c0", "A");
+    toggleAt(d, "r0c0", "A"); // a1 to reserve
+    toggleAt(d, "r1c1", "A");
+    expect(d.pieces).toEqual([{ id: "a1", owner: "A", node: "r1c1" }]);
+  });
+
+  it("keeps each owner's pieces apart and matches the kind when one is asked for", () => {
+    const d = grid();
+    toggleAt(d, "r0c0", "A", "rook");
+    toggleAt(d, "r0c1", "B", "pawn");
+    toggleAt(d, "r0c0", "A"); // rook back to reserve
+    toggleAt(d, "r1c0", "A", "pawn"); // the reserved rook must NOT be used
+    expect(d.pieces).toEqual([
+      { id: "a1", owner: "A", kind: "rook" },
+      { id: "b1", owner: "B", kind: "pawn", node: "r0c1" },
+      { id: "a2", owner: "A", kind: "pawn", node: "r1c0" },
+    ]);
+  });
+
+  it("writes nodes in the engine's own coordinate naming", () => {
+    // The form must read what it writes: r{row}c{col}, row 0 at the bottom.
+    expect(gridNodes(2, 2)).toEqual([
+      ["r0c0", "r0c1"],
+      ["r1c0", "r1c1"],
+    ]);
+  });
+
+  it("produces a definition that lints clean", () => {
+    const d = grid();
+    toggleAt(d, "r0c0", "A");
+    toggleAt(d, "r1c1", "B");
+    expect(lintDefinition(JSON.stringify(d)).kind).toBe("valid");
+  });
+});
+
+describe("BoardSetup in the panel", () => {
+  it("places a piece where the author clicked, by node name", async () => {
+    await i18n.changeLanguage("ko");
+    const setText = vi.fn();
+    render(<StructurePanel text={TTT} setText={setText} />);
+    fireEvent.click(screen.getByRole("button", { name: "r1c1" }));
+    const pieces = JSON.parse(setText.mock.calls[0][0]).pieces as { id: string; node?: string }[];
+    expect(pieces.find((p) => p.node === "r1c1")).toBeDefined();
   });
 });

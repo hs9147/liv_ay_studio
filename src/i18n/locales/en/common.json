@@ -251,7 +251,11 @@
       "winOutcome": "Win condition {{n}} outcome",
       "addMove": "Add action",
       "addWin": "Add win condition",
-      "remove": "Remove"
+      "remove": "Remove",
+      "setup": "Starting setup",
+      "placing": "Placing for",
+      "kind": "Kind",
+      "inReserve": "{{count}} in reserve"
     }
   }
 }

@@ -251,7 +251,11 @@
       "winOutcome": "勝利条件{{n}} 結果",
       "addMove": "アクション追加",
       "addWin": "勝利条件追加",
-      "remove": "削除"
+      "remove": "削除",
+      "setup": "初期配置",
+      "placing": "配置する側",
+      "kind": "種類",
+      "inReserve": "予備 {{count}}"
     }
   }
 }

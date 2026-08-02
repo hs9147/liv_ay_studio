@@ -4,6 +4,7 @@
 // which removes the largest class of lint error at the source rather than reporting
 // it afterwards. The draft text remains the document; this panel only edits it.
 
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -13,10 +14,13 @@ import {
   RULES,
   editDraft,
   freshMoveId,
+  gridNodes,
   parseDraft,
   setBoardType,
   setPlayers,
+  toggleAt,
   type Draft,
+  type DraftPiece,
 } from "./definitionForm";
 
 const row: React.CSSProperties = { display: "flex", gap: "0.3em", alignItems: "center", marginBottom: "0.3em" };
@@ -25,6 +29,88 @@ const row: React.CSSProperties = { display: "flex", gap: "0.3em", alignItems: "c
 // a strange thing to hand someone adding their first rule. `pass` means the same
 // thing in every game that has it, so it is the honest neutral start.
 const DEFAULT_RULE = RULES.includes("pass") ? "pass" : RULES[0];
+
+const OWNER_COLORS = ["#2563eb", "#dc2626", "#059669", "#d97706"];
+
+/**
+ * Click a square to seat the selected player's piece there; click an occupied square
+ * to send that piece back to the reserve. Starting positions are the part of a
+ * definition that is most tedious to type and most likely to name a node that does
+ * not exist — here the node is the square, so it cannot be misspelled.
+ */
+function BoardSetup({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => void) => void }) {
+  const { t } = useTranslation();
+  const players = draft.players ?? [];
+  const [owner, setOwner] = useState(players[0] ?? "");
+  const [kind, setKind] = useState("");
+  const active = players.includes(owner) ? owner : (players[0] ?? "");
+
+  const at = new Map<string, DraftPiece>();
+  for (const p of (draft.pieces ?? []) as DraftPiece[]) if (p.node) at.set(p.node, p);
+  const reserve = ((draft.pieces ?? []) as DraftPiece[]).filter((p) => !p.node);
+
+  return (
+    <>
+      <h4>{t("boardgame.structure.setup")}</h4>
+      <p style={row}>
+        <label>
+          {t("boardgame.structure.placing")}{" "}
+          <select aria-label={t("boardgame.structure.placing")} value={active} onChange={(e) => setOwner(e.target.value)}>
+            {players.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("boardgame.structure.kind")}{" "}
+          <input
+            aria-label={t("boardgame.structure.kind")}
+            value={kind}
+            style={{ width: "7em" }}
+            onChange={(e) => setKind(e.target.value)}
+          />
+        </label>
+        <small>{t("boardgame.structure.inReserve", { count: reserve.length })}</small>
+      </p>
+      <table style={{ borderCollapse: "collapse", marginBottom: "0.6em" }}>
+        <tbody>
+          {/* Row 0 is the bottom rank, matching how the engine and the printed sheet
+              both read r{row}c{col} — the form must not invent its own orientation. */}
+          {[...gridNodes(draft.board!.width ?? 1, draft.board!.height ?? 1)].reverse().map((cells, i) => (
+            <tr key={i}>
+              {cells.map((node) => {
+                const piece = at.get(node);
+                const color = piece ? OWNER_COLORS[players.indexOf(piece.owner) % OWNER_COLORS.length] : undefined;
+                return (
+                  <td key={node} style={{ border: "1px solid #ccc", padding: 0 }}>
+                    <button
+                      type="button"
+                      aria-label={node}
+                      onClick={() => edit((d) => toggleAt(d, node, active, kind || undefined))}
+                      style={{
+                        width: "3.4em",
+                        height: "2.4em",
+                        fontSize: "0.7em",
+                        color,
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {piece?.id ?? node}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
 
 export function StructurePanel({ text, setText }: { text: string; setText: (t: string) => void }) {
   const { t } = useTranslation();
@@ -100,6 +186,10 @@ export function StructurePanel({ text, setText }: { text: string; setText: (t: s
           </>
         )}
       </p>
+
+      {draft.board?.type === "squareGrid" && (
+        <BoardSetup draft={draft} edit={edit} />
+      )}
 
       <h4>{t("boardgame.structure.moves")}</h4>
       {(draft.moves ?? []).map((mv, i) => (

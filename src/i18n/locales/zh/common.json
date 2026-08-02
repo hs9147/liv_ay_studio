@@ -251,7 +251,11 @@
       "winOutcome": "胜利条件 {{n}} 结果",
       "addMove": "添加行动",
       "addWin": "添加胜利条件",
-      "remove": "删除"
+      "remove": "删除",
+      "setup": "初始布置",
+      "placing": "放置方",
+      "kind": "种类",
+      "inReserve": "预备 {{count}}"
     }
   }
 }

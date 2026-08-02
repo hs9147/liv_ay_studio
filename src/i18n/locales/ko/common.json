@@ -228,7 +228,8 @@
       "delete": "삭제",
       "untitled": "이름 없는 게임",
       "conflict": "다른 곳에서 먼저 저장되었습니다 — 목록에서 다시 연 뒤 저장하세요.",
-      "error": "저장 실패: {{code}}"
+      "error": "저장 실패: {{code}}",
+      "print": "Print & Play PDF"
     }
   }
 }

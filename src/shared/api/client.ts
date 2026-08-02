@@ -53,3 +53,20 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return res.json() as Promise<T>;
 }
+
+/** 같은 인증·요청 id 규약으로 바이너리를 받는다 (PDF 등). 오류 처리는 api()와 동일. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new ApiError("AUTH_REQUIRED", 401);
+  }
+  const token = await user.getIdToken();
+  const requestId = newRequestId();
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { Authorization: `Bearer ${token}`, "X-Request-Id": requestId },
+  });
+  if (!res.ok) {
+    throw new ApiError("HTTP_ERROR", res.status, {}, requestId);
+  }
+  return res.blob();
+}

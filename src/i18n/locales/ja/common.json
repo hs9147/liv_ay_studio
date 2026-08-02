@@ -228,7 +228,8 @@
       "delete": "削除",
       "untitled": "無題のゲーム",
       "conflict": "別の場所で先に保存されました — 一覧から開き直してから保存してください。",
-      "error": "保存失敗: {{code}}"
+      "error": "保存失敗: {{code}}",
+      "print": "Print & Play PDF"
     }
   }
 }

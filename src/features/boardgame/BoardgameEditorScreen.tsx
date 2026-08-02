@@ -17,6 +17,7 @@ import { api, ApiError } from "../../shared/api/client";
 import { jsonLineIndex, lineOfPath, lineRange } from "./jsonLines";
 import { PlayPanel } from "./PlayPanel";
 import {
+  downloadPrintAndPlay,
   useBoardgames,
   useCreateBoardgame,
   useDeleteBoardgame,
@@ -51,7 +52,7 @@ function ProjectBar({
   text: string;
   setText: (t: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [name, setName] = useState("");
   const games = useBoardgames();
   const create = useCreateBoardgame();
@@ -106,6 +107,12 @@ function ProjectBar({
         </button>
         {attached && (
           <>
+            <button
+              type="button"
+              onClick={() => void downloadPrintAndPlay(attached.gameId, name || attached.name, i18n.language)}
+            >
+              {t("boardgame.project.print")}
+            </button>
             <button type="button" onClick={() => setAttached(null)}>
               {t("boardgame.project.detach")}
             </button>

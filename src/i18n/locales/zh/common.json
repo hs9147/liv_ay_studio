@@ -228,7 +228,8 @@
       "delete": "删除",
       "untitled": "未命名游戏",
       "conflict": "已在其他位置先行保存 — 请从列表重新打开后再保存。",
-      "error": "保存失败: {{code}}"
+      "error": "保存失败: {{code}}",
+      "print": "Print & Play PDF"
     }
   }
 }

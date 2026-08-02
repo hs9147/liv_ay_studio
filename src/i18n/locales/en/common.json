@@ -228,7 +228,8 @@
       "delete": "Delete",
       "untitled": "Untitled game",
       "conflict": "Saved elsewhere first — reopen it from the list, then save.",
-      "error": "Save failed: {{code}}"
+      "error": "Save failed: {{code}}",
+      "print": "Print & Play PDF"
     }
   }
 }

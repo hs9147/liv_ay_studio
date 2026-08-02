@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../../shared/firebase", () => ({ auth: { currentUser: null } }));
 vi.mock("../../shared/api/client", async (importOriginal) => {
   const mod = await importOriginal<typeof import("../../shared/api/client")>();
-  return { ...mod, api: vi.fn() };
+  return { ...mod, api: vi.fn(), apiBlob: vi.fn() };
 });
 
-import { api, ApiError } from "../../shared/api/client";
+import { api, apiBlob, ApiError } from "../../shared/api/client";
 import i18n from "../../i18n";
 import { applyCommand, createInitialState, legalMovesFor, type GameDefinition, type GameState } from "../../contract/engine/index";
 import chess from "../../contract/examples/chess.json";
@@ -212,5 +212,44 @@ describe("vendored contract stays in step with what the editor claims to lint", 
 
   it("turns a bid into the command that names its amount", () => {
     expect(commandFor({ rule: "bid", amount: 4 })).toEqual({ type: "bid", amount: 4 });
+  });
+});
+
+describe("Print & Play", () => {
+  it("downloads the PDF for the attached project in the current locale", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    const saved = {
+      game_id: "bg_7",
+      owner_uid: "u",
+      name: "장기 초안",
+      definition: ticTacToe,
+      created_at: "t1",
+      updated_at: "t1",
+    };
+    vi.mocked(api).mockImplementation((_path: string, init?: RequestInit) =>
+      init?.method === "POST" ? Promise.resolve(saved) : Promise.resolve([]),
+    );
+    vi.mocked(apiBlob).mockResolvedValue(new Blob(["%PDF-"], { type: "application/pdf" }));
+    // jsdom has no object URLs or real downloads; stub just enough to observe the call.
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    renderScreen();
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() => expect(screen.getByText(i18n.t("boardgame.project.print"))).toBeInTheDocument());
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.print")));
+    await waitFor(() =>
+      expect(vi.mocked(apiBlob)).toHaveBeenCalledWith("/api/v1/studio/boardgames/bg_7/print?locale=ko"),
+    );
+  });
+
+  it("offers no print button until the draft is a saved project", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
+    // There is nothing on the server to print yet — printing a local draft would
+    // print something the server has never seen.
+    expect(screen.queryByText(i18n.t("boardgame.project.print"))).not.toBeInTheDocument();
   });
 });

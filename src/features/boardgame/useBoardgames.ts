@@ -4,7 +4,7 @@
 // 편집 충돌은 노드 그래프와 같은 프로토콜: base_updated_at 조건부 쓰기 → 409.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api } from "../../shared/api/client";
+import { api, apiBlob } from "../../shared/api/client";
 
 export interface BoardgameSummary {
   game_id: string;
@@ -71,4 +71,15 @@ export function useDeleteBoardgame() {
       void qc.invalidateQueries({ queryKey: [GAMES] });
     },
   });
+}
+
+/** Print & Play PDF를 내려받는다 — 디지털과 실물이 같은 Definition에서 나온다(§5.4). */
+export async function downloadPrintAndPlay(gameId: string, name: string, locale: string): Promise<void> {
+  const blob = await apiBlob(`/api/v1/studio/boardgames/${gameId}/print?locale=${locale}`);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${name || gameId}.pdf`;
+  a.click();
+  URL.revokeObjectURL(url);
 }

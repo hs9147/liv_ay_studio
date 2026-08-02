@@ -203,7 +203,9 @@
     "lint": {
       "ok": "定义有效 — 可在下方直接试玩。",
       "parseError": "JSON 解析错误",
-      "issues": "{{count}} 个问题"
+      "issues": "{{count}} 个问题",
+      "line": "第{{line}}行",
+      "goToLine": "跳转到第{{line}}行"
     },
     "preview": {
       "title": "预览",

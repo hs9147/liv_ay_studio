@@ -203,7 +203,9 @@
     "lint": {
       "ok": "定義は有効です — 下でそのままプレイできます。",
       "parseError": "JSONパースエラー",
-      "issues": "問題 {{count}}件"
+      "issues": "問題 {{count}}件",
+      "line": "{{line}}行",
+      "goToLine": "{{line}}行へ移動"
     },
     "preview": {
       "title": "プレビュー",

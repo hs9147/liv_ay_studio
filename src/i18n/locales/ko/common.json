@@ -203,7 +203,9 @@
     "lint": {
       "ok": "정의가 유효합니다 — 아래에서 바로 플레이해 보세요.",
       "parseError": "JSON 파싱 오류",
-      "issues": "문제 {{count}}건"
+      "issues": "문제 {{count}}건",
+      "line": "{{line}}행",
+      "goToLine": "{{line}}행으로 이동"
     },
     "preview": {
       "title": "미리보기",

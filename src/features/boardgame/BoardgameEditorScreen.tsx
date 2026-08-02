@@ -5,7 +5,7 @@
 // moment it lints clean. Local-first: the draft lives in localStorage; project
 // CRUD arrives with the studio-api boardgame endpoints, not before.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CONTRACT_VERSION } from "../../contract/VERSION";
@@ -14,6 +14,7 @@ import chess from "../../contract/examples/chess.json";
 import janggi from "../../contract/examples/janggi.json";
 import ticTacToe from "../../contract/examples/tic-tac-toe.json";
 import { api, ApiError } from "../../shared/api/client";
+import { jsonLineIndex, lineOfPath, lineRange } from "./jsonLines";
 import { PlayPanel } from "./PlayPanel";
 import {
   useBoardgames,
@@ -146,11 +147,22 @@ export function BoardgameEditorScreen() {
     return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(ticTacToe, null, 2);
   });
   const [attached, setAttached] = useState<Attached | null>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     localStorage.setItem(DRAFT_KEY, text);
   }, [text]);
 
   const lint = useMemo(() => lintDefinition(text), [text]);
+  // Only faults address lines, so the index is built only when there are faults.
+  const lineIndex = useMemo(() => (lint.kind === "invalid" ? jsonLineIndex(text) : null), [lint.kind, text]);
+
+  const goToLine = (line: number) => {
+    const el = editorRef.current;
+    if (!el) return;
+    const [start, end] = lineRange(text, line);
+    el.focus();
+    el.setSelectionRange(start, end);
+  };
 
   return (
     <main style={{ display: "flex", gap: "1em", alignItems: "flex-start", padding: "1em" }}>
@@ -169,6 +181,7 @@ export function BoardgameEditorScreen() {
           ))}
         </p>
         <textarea
+          ref={editorRef}
           aria-label={t("boardgame.title")}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -186,11 +199,23 @@ export function BoardgameEditorScreen() {
           <>
             <p role="alert">{t("boardgame.lint.issues", { count: lint.issues.length })}</p>
             <ul className="bg-lint">
-              {lint.issues.map((issue) => (
-                <li key={issue}>
-                  <code>{issue}</code>
-                </li>
-              ))}
+              {lint.issues.map((issue) => {
+                const line = issue.path !== null && lineIndex ? lineOfPath(lineIndex, issue.path) : null;
+                return (
+                  <li key={issue.text}>
+                    {line !== null && (
+                      <button
+                        type="button"
+                        title={t("boardgame.lint.goToLine", { line })}
+                        onClick={() => goToLine(line)}
+                      >
+                        {t("boardgame.lint.line", { line })}
+                      </button>
+                    )}{" "}
+                    <code>{issue.text}</code>
+                  </li>
+                );
+              })}
             </ul>
           </>
         )}

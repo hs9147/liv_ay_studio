@@ -35,7 +35,12 @@ describe("lintDefinition — the Loader's three stages as editor lint", () => {
     const r = lintDefinition(JSON.stringify(broken));
     expect(r).toEqual({
       kind: "invalid",
-      issues: ['moves[9].withinNodes[0]: "r9c9" does not name a board node'],
+      issues: [
+        {
+          text: 'moves[9].withinNodes[0]: "r9c9" does not name a board node',
+          path: "moves[9].withinNodes[0]",
+        },
+      ],
     });
   });
 });
@@ -91,6 +96,27 @@ describe("BoardgameEditorScreen", () => {
     });
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.queryByText(i18n.t("boardgame.lint.ok"))).not.toBeInTheDocument();
+  });
+
+  it("jumps the cursor to the line a fault addresses", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
+    // Break one node reference deep inside the draft, formatted over many lines.
+    const broken = JSON.parse(JSON.stringify(ticTacToe)) as { winConditions: { subject: string }[] };
+    delete (broken.winConditions[0] as Partial<{ subject: string }>).subject;
+    const text = JSON.stringify(broken, null, 2);
+    const editor = screen.getByLabelText<HTMLTextAreaElement>(i18n.t("boardgame.title"));
+    fireEvent.change(editor, { target: { value: text } });
+
+    const line = Number(/(\d+)/.exec(screen.getByRole("button", { name: /행/ }).textContent!)![1]);
+    fireEvent.click(screen.getByRole("button", { name: /행/ }));
+    // The cursor lands on exactly that line's characters — the author's own formatting.
+    expect(editor.selectionStart).toBe(
+      text.split("\n").slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0),
+    );
+    expect(text.slice(editor.selectionStart, editor.selectionEnd)).toBe(text.split("\n")[line - 1]);
   });
 
   it("saves the draft as a project and re-saves onto the same base", async () => {

@@ -203,7 +203,9 @@
     "lint": {
       "ok": "Definition is valid — play it below.",
       "parseError": "JSON parse error",
-      "issues": "{{count}} issue(s)"
+      "issues": "{{count}} issue(s)",
+      "line": "L{{line}}",
+      "goToLine": "Go to line {{line}}"
     },
     "preview": {
       "title": "Preview",

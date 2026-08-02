@@ -212,7 +212,11 @@
       "draw": "平局",
       "moves": "合法着法",
       "noMoves": "没有合法着法",
-      "reset": "重新开始"
+      "reset": "重新开始",
+      "clickHint": "点击棋子选中，再点击高亮格子移动。",
+      "undo": "悔棋",
+      "export": "导出复盘 (JSON)",
+      "history": "着法记录 ({{count}}手)"
     },
     "project": {
       "title": "项目",

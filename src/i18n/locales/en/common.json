@@ -212,7 +212,11 @@
       "draw": "Draw",
       "moves": "Legal moves",
       "noMoves": "No legal moves",
-      "reset": "Restart"
+      "reset": "Restart",
+      "clickHint": "Click a piece to select it, then a highlighted square to move.",
+      "undo": "Undo",
+      "export": "Export replay (JSON)",
+      "history": "Move history ({{count}})"
     },
     "project": {
       "title": "Project",

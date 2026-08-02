@@ -212,7 +212,11 @@
       "draw": "무승부",
       "moves": "가능한 수",
       "noMoves": "가능한 수가 없습니다",
-      "reset": "처음부터"
+      "reset": "처음부터",
+      "clickHint": "기물을 클릭해 선택하고, 강조된 칸을 클릭해 이동합니다.",
+      "undo": "무르기",
+      "export": "리플레이 내보내기 (JSON)",
+      "history": "수 히스토리 ({{count}}수)"
     },
     "project": {
       "title": "프로젝트",

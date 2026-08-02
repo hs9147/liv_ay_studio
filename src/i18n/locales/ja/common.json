@@ -194,5 +194,25 @@
   "error": {
     "title": "問題が発生しました",
     "description": "画面の描画中にエラーが発生しました。再試行してください。エラーは自動的に報告されました。"
+  },
+  "boardgame": {
+    "title": "ボードゲームエディタ",
+    "description": "Game Definition（JSON）を編集すると、ローダー検証（スキーマ・参照整合性・能力ゲート）がリアルタイムのリントとして表示され、有効になった瞬間にリファレンスエンジンでプレイできます。",
+    "contractVersion": "コントラクト v{{version}}",
+    "examples": "サンプル:",
+    "lint": {
+      "ok": "定義は有効です — 下でそのままプレイできます。",
+      "parseError": "JSONパースエラー",
+      "issues": "問題 {{count}}件"
+    },
+    "preview": {
+      "title": "プレビュー",
+      "turn": "手番: {{player}}",
+      "winner": "勝者: {{winner}}",
+      "draw": "引き分け",
+      "moves": "合法手",
+      "noMoves": "合法手がありません",
+      "reset": "最初から"
+    }
   }
 }

@@ -18,6 +18,10 @@ const PrintPage = lazy(() => import("../features/nodes/PrintPage").then((m) => (
 const RelationshipGraph = lazy(() =>
   import("../features/nodes/RelationshipGraph").then((m) => ({ default: m.RelationshipGraph })),
 );
+// 보드게임 에디터는 벤더된 계약 엔진(ajv 포함)을 통째로 끌고 온다 — 같은 이유로 분리.
+const BoardgameEditorScreen = lazy(() =>
+  import("../features/boardgame/BoardgameEditorScreen").then((m) => ({ default: m.BoardgameEditorScreen })),
+);
 
 function StudioHome() {
   // Pro 게이트 판정용으로 목록을 한 번 조회 (STUDIO_PRO_REQUIRED → 게이트 화면)
@@ -52,6 +56,7 @@ export default function App() {
         <Link to="/">{t("app.title")}</Link>
         <nav>
           <Link to="/relations">{t("graph.title")}</Link>
+          <Link to="/boardgame">{t("boardgame.title")}</Link>
           <LanguageSwitcher />
           <button type="button" onClick={() => logout()}>
             {t("common.logout")}
@@ -63,6 +68,7 @@ export default function App() {
           <Route path="/" element={<StudioHome />} />
           <Route path="/nodes/:nodeId" element={<NodeEditor />} />
           <Route path="/relations" element={<RelationshipGraph />} />
+          <Route path="/boardgame" element={<BoardgameEditorScreen />} />
           <Route path="/print/:workId" element={<PrintPage />} />
           <Route path="/preview/:workId" element={<PreviewPlayer />} />
         </Routes>

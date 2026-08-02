@@ -194,5 +194,25 @@
   "error": {
     "title": "Something went wrong",
     "description": "An error occurred while rendering. Please try again — the error has been reported automatically."
+  },
+  "boardgame": {
+    "title": "Boardgame Editor",
+    "description": "Edit a Game Definition (JSON); the Loader's validation (schema, referential integrity, capability gate) appears as live lint, and the moment it is valid you can play it on the reference engine.",
+    "contractVersion": "contract v{{version}}",
+    "examples": "Examples:",
+    "lint": {
+      "ok": "Definition is valid — play it below.",
+      "parseError": "JSON parse error",
+      "issues": "{{count}} issue(s)"
+    },
+    "preview": {
+      "title": "Preview",
+      "turn": "To move: {{player}}",
+      "winner": "Winner: {{winner}}",
+      "draw": "Draw",
+      "moves": "Legal moves",
+      "noMoves": "No legal moves",
+      "reset": "Restart"
+    }
   }
 }

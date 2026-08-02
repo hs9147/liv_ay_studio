@@ -194,5 +194,25 @@
   "error": {
     "title": "문제가 발생했습니다",
     "description": "화면을 그리는 중 오류가 났습니다. 다시 시도해 주세요. 오류는 자동으로 보고되었습니다."
+  },
+  "boardgame": {
+    "title": "보드게임 에디터",
+    "description": "Game Definition(JSON)을 편집하면 로더 검증(스키마·참조 무결성·능력 게이트)이 실시간 린트로 표시되고, 유효해지는 즉시 참조 엔진으로 플레이할 수 있습니다.",
+    "contractVersion": "계약 v{{version}}",
+    "examples": "예시:",
+    "lint": {
+      "ok": "정의가 유효합니다 — 아래에서 바로 플레이해 보세요.",
+      "parseError": "JSON 파싱 오류",
+      "issues": "문제 {{count}}건"
+    },
+    "preview": {
+      "title": "미리보기",
+      "turn": "차례: {{player}}",
+      "winner": "승자: {{winner}}",
+      "draw": "무승부",
+      "moves": "가능한 수",
+      "noMoves": "가능한 수가 없습니다",
+      "reset": "처음부터"
+    }
   }
 }

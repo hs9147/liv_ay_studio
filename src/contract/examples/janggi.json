@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "janggi",
+  "metadata": {
+    "name": {
+      "ko": "장기 (완전판)",
+      "en": "Janggi (full)"
+    },
+    "note": "The Phase 3a DoD deliverable, second half: FULL janggi as pure data — 9x10, all thirty-two pieces, every rule in element-matrix vocabulary. The palace is zoneRestricted twice over: orthogonal rules confined to the nine points, diagonal rules confined to the FIVE points the diagonal lines actually touch (corners and center) — which expresses the line geometry exactly, because every one-step diagonal between those five points is a real line. The general and advisors live inside it; the chariot and cannon gain palace-diagonal rules whose withinNodes is both palaces' line points; soldiers gain forward diagonals inside the enemy palace only. The horse and elephant are legBlock leapers (`params.through` — one leg and two); the cannon is the screenSlide with two guard configs, screenNotKinds and captureNotKinds, because a cannon may neither jump nor take a cannon. Check and checkmate are the same royal filter and combinators as chess. Reductions, recorded honestly: the bikjang (facing generals) and point-count/repetition rules are out of scope for v1, and a player with no legal moves draws here where real janggi lets them pass the turn. Setup uses the ma-sang-sang-ma arrangement both sides. Node map: file a-i = c0-c8, rank 1-10 = r0-r9.",
+    "reference": "Golden Replay: a constructed 25-ply miniature ending in checkmate — an open-file chariot raid, a cannon battery on the palace file, and a soldier delivering mate from the side, with the engine verifying that neither advisor may legally take the mating soldier: the capturer would become the cannon's new screen."
+  },
+  "board": { "type": "squareGrid", "width": 9, "height": 10 },
+  "players": ["white", "black"],
+  "turn": { "order": ["white", "black"], "mode": "sequential" },
+  "royal": { "kind": "general" },
+  "pieces": [
+    { "id": "wK", "owner": "white", "node": "r1c4", "kind": "general" },
+    { "id": "wA1", "owner": "white", "node": "r0c3", "kind": "advisor" },
+    { "id": "wA2", "owner": "white", "node": "r0c5", "kind": "advisor" },
+    { "id": "wR1", "owner": "white", "node": "r0c0", "kind": "chariot" },
+    { "id": "wR2", "owner": "white", "node": "r0c8", "kind": "chariot" },
+    { "id": "wC1", "owner": "white", "node": "r2c1", "kind": "cannon" },
+    { "id": "wC2", "owner": "white", "node": "r2c7", "kind": "cannon" },
+    { "id": "wH1", "owner": "white", "node": "r0c1", "kind": "horse" },
+    { "id": "wH2", "owner": "white", "node": "r0c7", "kind": "horse" },
+    { "id": "wE1", "owner": "white", "node": "r0c2", "kind": "elephant" },
+    { "id": "wE2", "owner": "white", "node": "r0c6", "kind": "elephant" },
+    { "id": "wS1", "owner": "white", "node": "r3c0", "kind": "soldier" },
+    { "id": "wS2", "owner": "white", "node": "r3c2", "kind": "soldier" },
+    { "id": "wS3", "owner": "white", "node": "r3c4", "kind": "soldier" },
+    { "id": "wS4", "owner": "white", "node": "r3c6", "kind": "soldier" },
+    { "id": "wS5", "owner": "white", "node": "r3c8", "kind": "soldier" },
+    { "id": "bK", "owner": "black", "node": "r8c4", "kind": "general" },
+    { "id": "bA1", "owner": "black", "node": "r9c3", "kind": "advisor" },
+    { "id": "bA2", "owner": "black", "node": "r9c5", "kind": "advisor" },
+    { "id": "bR1", "owner": "black", "node": "r9c0", "kind": "chariot" },
+    { "id": "bR2", "owner": "black", "node": "r9c8", "kind": "chariot" },
+    { "id": "bC1", "owner": "black", "node": "r7c1", "kind": "cannon" },
+    { "id": "bC2", "owner": "black", "node": "r7c7", "kind": "cannon" },
+    { "id": "bH1", "owner": "black", "node": "r9c1", "kind": "horse" },
+    { "id": "bH2", "owner": "black", "node": "r9c7", "kind": "horse" },
+    { "id": "bE1", "owner": "black", "node": "r9c2", "kind": "elephant" },
+    { "id": "bE2", "owner": "black", "node": "r9c6", "kind": "elephant" },
+    { "id": "bS1", "owner": "black", "node": "r6c0", "kind": "soldier" },
+    { "id": "bS2", "owner": "black", "node": "r6c2", "kind": "soldier" },
+    { "id": "bS3", "owner": "black", "node": "r6c4", "kind": "soldier" },
+    { "id": "bS4", "owner": "black", "node": "r6c6", "kind": "soldier" },
+    { "id": "bS5", "owner": "black", "node": "r6c8", "kind": "soldier" }
+  ],
+  "moves": [
+    {
+      "id": "generalOrthoWhite",
+      "rule": "step",
+      "kind": "general",
+      "players": ["white"],
+      "withinNodes": ["r0c3", "r0c4", "r0c5", "r1c3", "r1c4", "r1c5", "r2c3", "r2c4", "r2c5"],
+      "params": { "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "generalDiagWhite",
+      "rule": "step",
+      "kind": "general",
+      "players": ["white"],
+      "withinNodes": ["r0c3", "r0c5", "r1c4", "r2c3", "r2c5"],
+      "params": { "vectors": [[1, 1], [1, -1], [-1, -1], [-1, 1]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "generalOrthoBlack",
+      "rule": "step",
+      "kind": "general",
+      "players": ["black"],
+      "withinNodes": ["r7c3", "r7c4", "r7c5", "r8c3", "r8c4", "r8c5", "r9c3", "r9c4", "r9c5"],
+      "params": { "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "generalDiagBlack",
+      "rule": "step",
+      "kind": "general",
+      "players": ["black"],
+      "withinNodes": ["r7c3", "r7c5", "r8c4", "r9c3", "r9c5"],
+      "params": { "vectors": [[1, 1], [1, -1], [-1, -1], [-1, 1]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "advisorOrthoWhite",
+      "rule": "step",
+      "kind": "advisor",
+      "players": ["white"],
+      "withinNodes": ["r0c3", "r0c4", "r0c5", "r1c3", "r1c4", "r1c5", "r2c3", "r2c4", "r2c5"],
+      "params": { "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "advisorDiagWhite",
+      "rule": "step",
+      "kind": "advisor",
+      "players": ["white"],
+      "withinNodes": ["r0c3", "r0c5", "r1c4", "r2c3", "r2c5"],
+      "params": { "vectors": [[1, 1], [1, -1], [-1, -1], [-1, 1]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "advisorOrthoBlack",
+      "rule": "step",
+      "kind": "advisor",
+      "players": ["black"],
+      "withinNodes": ["r7c3", "r7c4", "r7c5", "r8c3", "r8c4", "r8c5", "r9c3", "r9c4", "r9c5"],
+      "params": { "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "advisorDiagBlack",
+      "rule": "step",
+      "kind": "advisor",
+      "players": ["black"],
+      "withinNodes": ["r7c3", "r7c5", "r8c4", "r9c3", "r9c5"],
+      "params": { "vectors": [[1, 1], [1, -1], [-1, -1], [-1, 1]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "soldierMove",
+      "rule": "step",
+      "kind": "soldier",
+      "params": { "vectors": [[0, 1], [1, 0], [-1, 0]], "forward": true, "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "soldierPalaceDiagWhite",
+      "rule": "step",
+      "kind": "soldier",
+      "players": ["white"],
+      "withinNodes": ["r7c3", "r7c5", "r8c4", "r9c3", "r9c5"],
+      "params": { "vectors": [[1, 1], [-1, 1]], "forward": true, "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "soldierPalaceDiagBlack",
+      "rule": "step",
+      "kind": "soldier",
+      "players": ["black"],
+      "withinNodes": ["r0c3", "r0c5", "r1c4", "r2c3", "r2c5"],
+      "params": { "vectors": [[1, 1], [-1, 1]], "forward": true, "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "chariotMove",
+      "rule": "step",
+      "kind": "chariot",
+      "params": { "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]], "target": "move-or-capture", "capture": "replace", "range": 9 }
+    },
+    {
+      "id": "chariotPalaceDiag",
+      "rule": "step",
+      "kind": "chariot",
+      "withinNodes": ["r0c3", "r0c5", "r1c4", "r2c3", "r2c5", "r7c3", "r7c5", "r8c4", "r9c3", "r9c5"],
+      "params": { "vectors": [[1, 1], [1, -1], [-1, -1], [-1, 1]], "target": "move-or-capture", "capture": "replace", "range": 2 }
+    },
+    {
+      "id": "horseMove",
+      "rule": "step",
+      "kind": "horse",
+      "params": {
+        "vectors": [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]],
+        "through": [[[0, 1]], [[1, 0]], [[1, 0]], [[0, -1]], [[0, -1]], [[-1, 0]], [[-1, 0]], [[0, 1]]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 1
+      }
+    },
+    {
+      "id": "elephantMove",
+      "rule": "step",
+      "kind": "elephant",
+      "params": {
+        "vectors": [[2, 3], [3, 2], [3, -2], [2, -3], [-2, -3], [-3, -2], [-3, 2], [-2, 3]],
+        "through": [
+          [[0, 1], [1, 2]],
+          [[1, 0], [2, 1]],
+          [[1, 0], [2, -1]],
+          [[0, -1], [1, -2]],
+          [[0, -1], [-1, -2]],
+          [[-1, 0], [-2, -1]],
+          [[-1, 0], [-2, 1]],
+          [[0, 1], [-1, 2]]
+        ],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 1
+      }
+    },
+    {
+      "id": "cannonMove",
+      "rule": "step",
+      "kind": "cannon",
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 9,
+        "screens": 1,
+        "screenNotKinds": ["cannon"],
+        "captureNotKinds": ["cannon"]
+      }
+    },
+    {
+      "id": "cannonPalaceDiag",
+      "rule": "step",
+      "kind": "cannon",
+      "withinNodes": ["r0c3", "r0c5", "r1c4", "r2c3", "r2c5", "r7c3", "r7c5", "r8c4", "r9c3", "r9c5"],
+      "params": {
+        "vectors": [[1, 1], [1, -1], [-1, -1], [-1, 1]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 2,
+        "screens": 1,
+        "screenNotKinds": ["cannon"],
+        "captureNotKinds": ["cannon"]
+      }
+    }
+  ],
+  "winConditions": [
+    {
+      "primitive": "all",
+      "subject": "active",
+      "outcome": "activeLoses",
+      "of": [{ "primitive": "isThreatened" }, { "primitive": "noLegalMoves" }]
+    },
+    {
+      "primitive": "all",
+      "subject": "active",
+      "outcome": "draw",
+      "of": [{ "primitive": "isThreatened", "not": true }, { "primitive": "noLegalMoves" }]
+    }
+  ]
+}

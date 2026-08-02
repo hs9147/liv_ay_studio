@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import schema from "../../contract/schema/game-definition.schema.json";
 import vocabulary from "../../contract/schema/element-vocabulary.json";
+import checkers from "../../contract/examples/checkers.json";
+import chess from "../../contract/examples/chess.json";
+import janggi from "../../contract/examples/janggi.json";
 import ticTacToe from "../../contract/examples/tic-tac-toe.json";
 import i18n from "../../i18n";
 import {
@@ -437,5 +440,25 @@ describe("GraphSetup and EconomyRow in the panel", () => {
     render(<StructurePanel text={TTT} setText={vi.fn()} />);
     expect(screen.getByText(i18n.t("boardgame.structure.setup"))).toBeInTheDocument();
     expect(screen.queryByText(i18n.t("boardgame.structure.nodes"))).not.toBeInTheDocument();
+  });
+});
+
+describe("every vendored example survives a round trip through the form", () => {
+  // The editor's claim is that it edits real definitions, not toy ones. Parsing and
+  // writing back must change nothing, and the panel must render each of them without
+  // throwing — a game whose shape the form cannot show is a game it cannot edit.
+  const EXAMPLES: Record<string, unknown> = { ticTacToe, chess, janggi, checkers };
+
+  it.each(Object.keys(EXAMPLES))("round-trips %s unchanged", (name) => {
+    const text = JSON.stringify(EXAMPLES[name], null, 2);
+    expect(editDraft(text, () => {})).toBe(text);
+    expect(lintDefinition(text).kind).toBe("valid");
+  });
+
+  it.each(Object.keys(EXAMPLES))("renders the form for %s", (name) => {
+    const text = JSON.stringify(EXAMPLES[name], null, 2);
+    const { unmount } = render(<StructurePanel text={text} setText={vi.fn()} />);
+    expect(screen.getByText(i18n.t("boardgame.structure.moves"))).toBeInTheDocument();
+    unmount();
   });
 });

@@ -190,5 +190,86 @@
     "characters": "登场人物",
     "loadError": "无法加载预览。",
     "backgroundLabel": "背景"
+  },
+  "error": {
+    "title": "出现了问题",
+    "description": "渲染时发生错误。请重试 — 错误已自动上报。"
+  },
+  "boardgame": {
+    "title": "桌游编辑器",
+    "description": "编辑 Game Definition（JSON）后，加载器校验（模式、引用完整性、能力门）会以实时 lint 显示；一旦有效即可在参考引擎上试玩。",
+    "contractVersion": "契约 v{{version}}",
+    "examples": "示例:",
+    "lint": {
+      "ok": "定义有效 — 可在下方直接试玩。",
+      "parseError": "JSON 解析错误",
+      "issues": "{{count}} 个问题",
+      "line": "第{{line}}行",
+      "goToLine": "跳转到第{{line}}行"
+    },
+    "preview": {
+      "title": "预览",
+      "turn": "轮到: {{player}}",
+      "winner": "胜者: {{winner}}",
+      "draw": "平局",
+      "moves": "合法着法",
+      "noMoves": "没有合法着法",
+      "reset": "重新开始",
+      "clickHint": "点击棋子选中，再点击高亮格子移动。",
+      "undo": "悔棋",
+      "export": "导出复盘 (JSON)",
+      "history": "着法记录 ({{count}}手)"
+    },
+    "project": {
+      "title": "项目",
+      "name": "项目名称",
+      "save": "保存",
+      "detach": "分离为新草稿",
+      "delete": "删除",
+      "untitled": "未命名游戏",
+      "conflict": "已在其他位置先行保存 — 请从列表重新打开后再保存。",
+      "error": "保存失败: {{code}}",
+      "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "结构"
+    },
+    "structure": {
+      "needsJson": "请先修复 JSON — 结构编辑需要一个文档。",
+      "basics": "基本",
+      "players": "玩家",
+      "board": "棋盘",
+      "width": "宽",
+      "height": "高",
+      "moves": "行动",
+      "wins": "胜利条件",
+      "moveId": "行动 {{n}} id",
+      "moveRule": "行动 {{n}} 规则",
+      "winPrimitive": "胜利条件 {{n}} 原语",
+      "winSubject": "胜利条件 {{n}} 对象",
+      "winOutcome": "胜利条件 {{n}} 结果",
+      "addMove": "添加行动",
+      "addWin": "添加胜利条件",
+      "remove": "删除",
+      "setup": "初始布置",
+      "placing": "放置方",
+      "kind": "种类",
+      "inReserve": "预备 {{count}}",
+      "cards": "卡牌",
+      "points": "分数",
+      "copies": "张数",
+      "addCard": "添加卡牌",
+      "cardId": "卡牌 {{id}} id",
+      "cardPoints": "卡牌 {{id}} 分数",
+      "cardCost": "卡牌 {{id}} 费用 {{resource}}",
+      "cardCopies": "卡牌 {{id}} 张数",
+      "nodes": "节点",
+      "nodeName": "节点名",
+      "addNode": "添加节点",
+      "edge": "{{from}}–{{to}} 连接",
+      "resources": "资源",
+      "marketSize": "公开卡牌数"
+    }
   }
 }

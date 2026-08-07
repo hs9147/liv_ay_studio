@@ -190,5 +190,86 @@
     "characters": "등장 인물",
     "loadError": "미리보기를 불러오지 못했습니다.",
     "backgroundLabel": "배경"
+  },
+  "error": {
+    "title": "문제가 발생했습니다",
+    "description": "화면을 그리는 중 오류가 났습니다. 다시 시도해 주세요. 오류는 자동으로 보고되었습니다."
+  },
+  "boardgame": {
+    "title": "보드게임 에디터",
+    "description": "Game Definition(JSON)을 편집하면 로더 검증(스키마·참조 무결성·능력 게이트)이 실시간 린트로 표시되고, 유효해지는 즉시 참조 엔진으로 플레이할 수 있습니다.",
+    "contractVersion": "계약 v{{version}}",
+    "examples": "예시:",
+    "lint": {
+      "ok": "정의가 유효합니다 — 아래에서 바로 플레이해 보세요.",
+      "parseError": "JSON 파싱 오류",
+      "issues": "문제 {{count}}건",
+      "line": "{{line}}행",
+      "goToLine": "{{line}}행으로 이동"
+    },
+    "preview": {
+      "title": "미리보기",
+      "turn": "차례: {{player}}",
+      "winner": "승자: {{winner}}",
+      "draw": "무승부",
+      "moves": "가능한 수",
+      "noMoves": "가능한 수가 없습니다",
+      "reset": "처음부터",
+      "clickHint": "기물을 클릭해 선택하고, 강조된 칸을 클릭해 이동합니다.",
+      "undo": "무르기",
+      "export": "리플레이 내보내기 (JSON)",
+      "history": "수 히스토리 ({{count}}수)"
+    },
+    "project": {
+      "title": "프로젝트",
+      "name": "프로젝트 이름",
+      "save": "저장",
+      "detach": "새 초안으로 분리",
+      "delete": "삭제",
+      "untitled": "이름 없는 게임",
+      "conflict": "다른 곳에서 먼저 저장되었습니다 — 목록에서 다시 연 뒤 저장하세요.",
+      "error": "저장 실패: {{code}}",
+      "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "구조"
+    },
+    "structure": {
+      "needsJson": "JSON을 먼저 고쳐야 구조로 편집할 수 있습니다.",
+      "basics": "기본",
+      "players": "플레이어",
+      "board": "보드",
+      "width": "가로",
+      "height": "세로",
+      "moves": "행동",
+      "wins": "승리 조건",
+      "moveId": "행동 {{n}} id",
+      "moveRule": "행동 {{n}} 규칙",
+      "winPrimitive": "승리 조건 {{n}} 프리미티브",
+      "winSubject": "승리 조건 {{n}} 대상",
+      "winOutcome": "승리 조건 {{n}} 결과",
+      "addMove": "행동 추가",
+      "addWin": "승리 조건 추가",
+      "remove": "삭제",
+      "setup": "시작 배치",
+      "placing": "놓을 플레이어",
+      "kind": "종류",
+      "inReserve": "예비 {{count}}개",
+      "cards": "카드",
+      "points": "점수",
+      "copies": "장수",
+      "addCard": "카드 추가",
+      "cardId": "카드 {{id}} id",
+      "cardPoints": "카드 {{id}} 점수",
+      "cardCost": "카드 {{id}} 비용 {{resource}}",
+      "cardCopies": "카드 {{id}} 장수",
+      "nodes": "노드",
+      "nodeName": "노드 이름",
+      "addNode": "노드 추가",
+      "edge": "{{from}}–{{to}} 연결",
+      "resources": "자원",
+      "marketSize": "공개 카드 수"
+    }
   }
 }

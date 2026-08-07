@@ -1,0 +1,478 @@
+{
+  "vocabularyVersion": "1.0.0",
+  "description": "The board-game element matrix as data (see docs/boardgame-element-matrix-v1.0.md). 11 orthogonal axes; each option carries a coverage flag. 'supported' = executable by the v1 engine; 'deferred' = classified but not yet executable (a later increment fills the cell with a general primitive). Axes with a non-null `slot` are enforced by engine/capabilities.ts against the corresponding Game Definition field.",
+  "coverage": {
+    "supported": "v1 / Phase 3a — engine executes this today",
+    "deferred": "classified in the matrix; not yet executable (fills in a later increment)"
+  },
+  "axes": {
+    "board": {
+      "title": "Space / Board",
+      "slot": "board.type",
+      "options": [
+        {
+          "id": "nodeGraph",
+          "coverage": "supported"
+        },
+        {
+          "id": "squareGrid",
+          "coverage": "supported"
+        },
+        {
+          "id": "hex",
+          "coverage": "supported"
+        },
+        {
+          "id": "free",
+          "coverage": "deferred"
+        },
+        {
+          "id": "none",
+          "coverage": "supported"
+        }
+      ],
+      "note": "Region/area maps are NOT a separate option: they are expressed with nodeGraph (matrix doc §6.2), and neither is `network` (§6.4) or `track` (§6.5) — a track is a path graph, and war-of-the-ring-mini runs two of them as grid columns. `none` means the definition simply omits `board` (splendor-mini, deck-mini). `hex` is distinct because axial geometry is more than adjacency."
+    },
+    "move": {
+      "title": "Actions / Moves",
+      "slot": "moves[].rule",
+      "options": [
+        {
+          "id": "slide-adjacent-empty",
+          "coverage": "supported"
+        },
+        {
+          "id": "place",
+          "coverage": "supported"
+        },
+        {
+          "id": "step",
+          "coverage": "supported"
+        },
+        {
+          "id": "jump-capture",
+          "coverage": "supported"
+        },
+        {
+          "id": "gain",
+          "coverage": "supported"
+        },
+        {
+          "id": "buy",
+          "coverage": "supported"
+        },
+        {
+          "id": "draw",
+          "coverage": "supported"
+        },
+        {
+          "id": "play",
+          "coverage": "supported"
+        },
+        {
+          "id": "vote",
+          "coverage": "supported"
+        },
+        {
+          "id": "questVote",
+          "coverage": "supported"
+        },
+        {
+          "id": "propose",
+          "coverage": "supported"
+        },
+        {
+          "id": "approve",
+          "coverage": "supported"
+        },
+        {
+          "id": "playSequence",
+          "coverage": "supported"
+        },
+        {
+          "id": "draft",
+          "coverage": "supported"
+        },
+        {
+          "id": "bid",
+          "coverage": "supported"
+        },
+        {
+          "id": "trade",
+          "coverage": "supported"
+        },
+        {
+          "id": "workerPlace",
+          "coverage": "supported"
+        },
+        {
+          "id": "build",
+          "coverage": "supported"
+        },
+        {
+          "id": "deckBuild",
+          "coverage": "supported"
+        },
+        {
+          "id": "cardDriven",
+          "coverage": "supported"
+        },
+        {
+          "id": "roll",
+          "coverage": "supported"
+        },
+        {
+          "id": "hold",
+          "coverage": "supported"
+        },
+        {
+          "id": "pass",
+          "coverage": "supported"
+        },
+        {
+          "id": "moveEffects",
+          "coverage": "supported"
+        },
+        {
+          "id": "unmovedOnly",
+          "coverage": "supported"
+        },
+        {
+          "id": "lastMoveGuard",
+          "coverage": "supported"
+        },
+        {
+          "id": "zoneRestricted",
+          "coverage": "supported"
+        },
+        {
+          "id": "screenSlide",
+          "coverage": "supported"
+        },
+        {
+          "id": "throughSafety",
+          "coverage": "supported"
+        },
+        {
+          "id": "mandatoryCapture",
+          "coverage": "supported"
+        },
+        {
+          "id": "chainCapture",
+          "coverage": "supported"
+        },
+        {
+          "id": "legBlock",
+          "coverage": "supported"
+        },
+        {
+          "id": "captureByRank",
+          "coverage": "supported"
+        }
+      ],
+      "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action. Axis L (Exceptions/Special Rules) was dissolved into this axis (matrix doc §6.7): a 'special' rule is a guard, an effect or a policy on an ordinary move, so its cells live here. moveEffects = piece moves carry conditional effects (op vocabulary grows per the cardDriven scope ruling); unmovedOnly/lastMoveGuard/zoneRestricted/screenSlide/throughSafety/legBlock = guards; mandatoryCapture/chainCapture = legality policies. legBlock (`params.through`) is the blockable leaper — janggi/xiangqi horse and elephant, registered when full janggi demanded it (2+ games, 2+ piece kinds). The cannon's same-kind restrictions (screenNotKinds/captureNotKinds) and requiresEmpty are guard config, not cells. State a capability needs (moved flags, last move) ships with it, as dicePool ships with actionDice — state is never a cell."
+    },
+    "winPrimitive": {
+      "title": "Scoring / Victory",
+      "slot": "winConditions[].primitive",
+      "options": [
+        {
+          "id": "noLegalMoves",
+          "coverage": "supported"
+        },
+        {
+          "id": "lineOfN",
+          "coverage": "supported"
+        },
+        {
+          "id": "elimination",
+          "coverage": "supported"
+        },
+        {
+          "id": "raceToGoal",
+          "coverage": "supported"
+        },
+        {
+          "id": "isThreatened",
+          "coverage": "supported"
+        },
+        {
+          "id": "all",
+          "coverage": "supported"
+        },
+        {
+          "id": "threshold",
+          "coverage": "supported"
+        },
+        {
+          "id": "teamElimination",
+          "coverage": "supported"
+        },
+        {
+          "id": "teamParity",
+          "coverage": "supported"
+        },
+        {
+          "id": "teamThreshold",
+          "coverage": "supported"
+        },
+        {
+          "id": "rejectionLimit",
+          "coverage": "supported"
+        },
+        {
+          "id": "sequenceComplete",
+          "coverage": "supported"
+        },
+        {
+          "id": "strikeLimit",
+          "coverage": "supported"
+        },
+        {
+          "id": "roundLimit",
+          "coverage": "supported"
+        },
+        {
+          "id": "pileLimit",
+          "coverage": "supported"
+        },
+        {
+          "id": "allPassed",
+          "coverage": "supported"
+        },
+        {
+          "id": "setCollection",
+          "coverage": "supported"
+        },
+        {
+          "id": "majority",
+          "coverage": "supported"
+        },
+        {
+          "id": "mostAtEnd",
+          "coverage": "supported"
+        },
+        {
+          "id": "endTrigger",
+          "coverage": "supported"
+        },
+        {
+          "id": "objectivePoints",
+          "coverage": "supported"
+        },
+        {
+          "id": "adjacencyScoring",
+          "coverage": "supported"
+        }
+      ],
+      "note": "`cooperative` is NOT a separate primitive (matrix doc §6.4): cooperative victory is `interaction:cooperative` plus any existing trigger, with `outcome:\"draw\"` for the shared loss — hanabi-mini runs both ends of that today."
+    },
+    "setup": {
+      "title": "Setup",
+      "slot": null,
+      "options": [
+        {
+          "id": "fixed",
+          "coverage": "supported"
+        },
+        {
+          "id": "deal",
+          "coverage": "supported"
+        },
+        {
+          "id": "modular",
+          "coverage": "supported"
+        },
+        {
+          "id": "campaign",
+          "coverage": "supported"
+        }
+      ],
+      "note": "Asymmetric starting positions are NOT a separate option: pieces carry owner/kind, moves[].players scope rules per side, and playerRoles assign differing roles (matrix doc §6.3). `draftSetup` is likewise not one: a setup draft is a phase that drafts (phases + passHands + play, as terraforming-mars-draft-mini runs it) — §6.5."
+    },
+    "flow": {
+      "title": "Turn / Flow",
+      "slot": null,
+      "options": [
+        {
+          "id": "sequential",
+          "coverage": "supported"
+        },
+        {
+          "id": "round",
+          "coverage": "supported"
+        },
+        {
+          "id": "phase",
+          "coverage": "supported"
+        },
+        {
+          "id": "actionPoint",
+          "coverage": "supported"
+        },
+        {
+          "id": "priorityPass",
+          "coverage": "supported"
+        },
+        {
+          "id": "simultaneous",
+          "coverage": "supported"
+        },
+        {
+          "id": "variableOrder",
+          "coverage": "supported"
+        },
+        {
+          "id": "realTime",
+          "coverage": "deferred"
+        }
+      ]
+    },
+    "information": {
+      "title": "Information",
+      "slot": null,
+      "options": [
+        {
+          "id": "perfect",
+          "coverage": "supported"
+        },
+        {
+          "id": "hiddenHand",
+          "coverage": "supported"
+        },
+        {
+          "id": "faceDownState",
+          "coverage": "supported"
+        },
+        {
+          "id": "simultaneousReveal",
+          "coverage": "supported"
+        },
+        {
+          "id": "hiddenRoles",
+          "coverage": "supported"
+        },
+        {
+          "id": "hiddenKind",
+          "coverage": "supported"
+        }
+      ],
+      "note": "`fog`는 제거됐다(매트릭스 §6.8·§6.9): 흔히 fog로 불리는 스트라테고류는 공간을 감추지 않고 **정체만** 감추므로 별개 능력이며, 그 능력을 `hiddenKind`로 등재해 채웠다(`kindVisibility` — view()가 비소유 기물의 kind를 가린다). 진짜 시야 안개는 탁상 실례가 확보될 때 다시 판정한다."
+    },
+    "randomness": {
+      "title": "Randomness",
+      "slot": null,
+      "options": [
+        {
+          "id": "none",
+          "coverage": "supported"
+        },
+        {
+          "id": "seededDice",
+          "coverage": "supported"
+        },
+        {
+          "id": "seededShuffle",
+          "coverage": "supported"
+        },
+        {
+          "id": "randomSetup",
+          "coverage": "supported"
+        },
+        {
+          "id": "actionDice",
+          "coverage": "supported"
+        },
+        {
+          "id": "deckWithInsert",
+          "coverage": "supported"
+        }
+      ]
+    },
+    "economy": {
+      "title": "Economy / Resources",
+      "slot": null,
+      "options": [
+        {
+          "id": "none",
+          "coverage": "supported"
+        },
+        {
+          "id": "resourceTracks",
+          "coverage": "supported"
+        },
+        {
+          "id": "currency",
+          "coverage": "supported"
+        },
+        {
+          "id": "engineBuilding",
+          "coverage": "supported"
+        },
+        {
+          "id": "production",
+          "coverage": "supported"
+        },
+        {
+          "id": "techTree",
+          "coverage": "supported"
+        },
+        {
+          "id": "market",
+          "coverage": "supported"
+        }
+      ],
+      "note": "`incomeTrack` and `influenceTrack` are NOT separate options (matrix doc §6.4): automatic income at a round boundary is `production` differing only in what it produces, and an influence track is a per-player named counter — `resourceTracks`, which splendor-mini already runs. `conversion` is not one either (§6.5): paying to gain is `moves[].cost` plus a `gain` effect on the same action."
+    },
+    "pieceKind": {
+      "title": "Components / Pieces",
+      "slot": null,
+      "options": [
+        {
+          "id": "token",
+          "coverage": "supported"
+        },
+        {
+          "id": "card",
+          "coverage": "supported"
+        },
+        {
+          "id": "die",
+          "coverage": "supported"
+        },
+        {
+          "id": "resourceCube",
+          "coverage": "supported"
+        }
+      ],
+      "note": "`tile` is NOT a separate option (matrix doc §6.4): a tile placed into a fixed slot is a typed piece placed by `move:place`. What tile games add is elsewhere — adjacency scoring (`winPrimitive:adjacencyScoring`) and boards whose topology grows during play (`setup:modular`)."
+    },
+    "interaction": {
+      "title": "Players / Interaction",
+      "slot": null,
+      "options": [
+        {
+          "id": "competitive",
+          "coverage": "supported"
+        },
+        {
+          "id": "cooperative",
+          "coverage": "supported"
+        },
+        {
+          "id": "variablePlayerPowers",
+          "coverage": "supported"
+        },
+        {
+          "id": "solo",
+          "coverage": "supported"
+        },
+        {
+          "id": "oneVsMany",
+          "coverage": "supported"
+        }
+      ],
+      "note": "`semiCoop`은 제거됐다(매트릭스 §6.10): 반협력은 상호작용 양식이 아니라 **협력 + 플레이어별 목표**다 — `objectives[].player` 필드 하나이며 픽스처 `dead-of-winter-mini`가 합성을 실증한다(공유 목표는 양쪽에 같은 점수를 주고, 개인 목표 하나가 승부를 가른다). 배신자 역할은 이미 있는 `hiddenRoles`다. `solo`는 기록 도전형만 주장한다(§6.12): 결여는 능력이 아니라 스키마의 players 최소 2 제약 하나였고, 그것을 1로 완화한 것이 증분의 전부다 — 시계는 roundLimit, 도전은 threshold, 패배는 winner null인 종료 상태(상대가 없으므로). 오토마형은 런타임 봇 정책 소관으로 정의 밖이다(§6.8 분해 판정 유지)."
+    }
+  }
+}

@@ -190,5 +190,86 @@
     "characters": "登場人物",
     "loadError": "プレビューの読み込みに失敗しました。",
     "backgroundLabel": "背景"
+  },
+  "error": {
+    "title": "問題が発生しました",
+    "description": "画面の描画中にエラーが発生しました。再試行してください。エラーは自動的に報告されました。"
+  },
+  "boardgame": {
+    "title": "ボードゲームエディタ",
+    "description": "Game Definition（JSON）を編集すると、ローダー検証（スキーマ・参照整合性・能力ゲート）がリアルタイムのリントとして表示され、有効になった瞬間にリファレンスエンジンでプレイできます。",
+    "contractVersion": "コントラクト v{{version}}",
+    "examples": "サンプル:",
+    "lint": {
+      "ok": "定義は有効です — 下でそのままプレイできます。",
+      "parseError": "JSONパースエラー",
+      "issues": "問題 {{count}}件",
+      "line": "{{line}}行",
+      "goToLine": "{{line}}行へ移動"
+    },
+    "preview": {
+      "title": "プレビュー",
+      "turn": "手番: {{player}}",
+      "winner": "勝者: {{winner}}",
+      "draw": "引き分け",
+      "moves": "合法手",
+      "noMoves": "合法手がありません",
+      "reset": "最初から",
+      "clickHint": "駒をクリックして選択し、ハイライトされたマスをクリックして動かします。",
+      "undo": "待った",
+      "export": "リプレイをエクスポート (JSON)",
+      "history": "棋譜 ({{count}}手)"
+    },
+    "project": {
+      "title": "プロジェクト",
+      "name": "プロジェクト名",
+      "save": "保存",
+      "detach": "新しい下書きとして分離",
+      "delete": "削除",
+      "untitled": "無題のゲーム",
+      "conflict": "別の場所で先に保存されました — 一覧から開き直してから保存してください。",
+      "error": "保存失敗: {{code}}",
+      "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "構造"
+    },
+    "structure": {
+      "needsJson": "先にJSONを直してください — 構造編集には文書が必要です。",
+      "basics": "基本",
+      "players": "プレイヤー",
+      "board": "ボード",
+      "width": "幅",
+      "height": "高さ",
+      "moves": "アクション",
+      "wins": "勝利条件",
+      "moveId": "アクション{{n}} id",
+      "moveRule": "アクション{{n}} ルール",
+      "winPrimitive": "勝利条件{{n}} プリミティブ",
+      "winSubject": "勝利条件{{n}} 対象",
+      "winOutcome": "勝利条件{{n}} 結果",
+      "addMove": "アクション追加",
+      "addWin": "勝利条件追加",
+      "remove": "削除",
+      "setup": "初期配置",
+      "placing": "配置する側",
+      "kind": "種類",
+      "inReserve": "予備 {{count}}",
+      "cards": "カード",
+      "points": "点数",
+      "copies": "枚数",
+      "addCard": "カード追加",
+      "cardId": "カード{{id}} id",
+      "cardPoints": "カード{{id}} 点数",
+      "cardCost": "カード{{id}} コスト{{resource}}",
+      "cardCopies": "カード{{id}} 枚数",
+      "nodes": "ノード",
+      "nodeName": "ノード名",
+      "addNode": "ノード追加",
+      "edge": "{{from}}–{{to}} 接続",
+      "resources": "リソース",
+      "marketSize": "公開カード数"
+    }
   }
 }

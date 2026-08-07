@@ -1,0 +1,292 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../shared/firebase", () => ({ auth: { currentUser: null } }));
+vi.mock("../../shared/api/client", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("../../shared/api/client")>();
+  return { ...mod, api: vi.fn(), apiBlob: vi.fn() };
+});
+
+import { api, apiBlob, ApiError } from "../../shared/api/client";
+import i18n from "../../i18n";
+import { applyCommand, createInitialState, legalMovesFor, type GameDefinition, type GameState } from "../../contract/engine/index";
+import chess from "../../contract/examples/chess.json";
+import ticTacToe from "../../contract/examples/tic-tac-toe.json";
+import { BoardgameEditorScreen } from "./BoardgameEditorScreen";
+import { commandFor } from "./playControls";
+import { lintDefinition } from "./useDefinitionLint";
+
+describe("lintDefinition — the Loader's three stages as editor lint", () => {
+  it("accepts every vendored example", () => {
+    for (const def of [ticTacToe, chess]) {
+      expect(lintDefinition(JSON.stringify(def)).kind).toBe("valid");
+    }
+  });
+
+  it("reports a parse error before anything else", () => {
+    const r = lintDefinition("{ not json");
+    expect(r.kind).toBe("parse-error");
+  });
+
+  it("renders a referential fault as one addressed line", () => {
+    const broken = JSON.parse(JSON.stringify(chess)) as GameDefinition;
+    broken.moves[9].withinNodes = ["r9c9"];
+    const r = lintDefinition(JSON.stringify(broken));
+    expect(r).toEqual({
+      kind: "invalid",
+      issues: [
+        {
+          text: 'moves[9].withinNodes[0]: "r9c9" does not name a board node',
+          path: "moves[9].withinNodes[0]",
+        },
+      ],
+    });
+  });
+});
+
+describe("play panel logic — a LegalMove becomes the Command it claims", () => {
+  const def = ticTacToe as unknown as GameDefinition;
+
+  const play = (state: GameState, player: string, to: string): GameState => {
+    const m = legalMovesFor(def, state, player).find((mv) => mv.to === to)!;
+    return applyCommand(def, state, commandFor(m)!);
+  };
+
+  it("plays tic-tac-toe to a win through commandFor", () => {
+    let s = createInitialState(def);
+    s = play(s, "X", "r0c0");
+    s = play(s, "O", "r1c0");
+    s = play(s, "X", "r0c1");
+    s = play(s, "O", "r1c1");
+    s = play(s, "X", "r0c2"); // three in a row
+    expect(s.status).toBe("ended");
+    expect(s.winner).toBe("X");
+  });
+
+  it("maps chess moves — castling included — onto move commands", () => {
+    const chessDef = chess as unknown as GameDefinition;
+    const opening = legalMovesFor(chessDef, createInitialState(chessDef), "white");
+    for (const m of opening) {
+      expect(commandFor(m)).toEqual({ type: "move", piece: m.piece, to: m.to });
+    }
+  });
+});
+
+const renderScreen = () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <BoardgameEditorScreen />
+    </QueryClientProvider>,
+  );
+};
+
+describe("BoardgameEditorScreen", () => {
+  it("lints the draft live and flips to a playable preview", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
+    // Default draft is the tic-tac-toe example: valid, preview up.
+    expect(screen.getByText(i18n.t("boardgame.lint.ok"))).toBeInTheDocument();
+    // Break it: an author typo becomes an addressed lint line, preview gone.
+    fireEvent.change(screen.getByLabelText(i18n.t("boardgame.title")), {
+      target: { value: JSON.stringify({ ...(ticTacToe as object), players: ["X"] }) },
+    });
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t("boardgame.lint.ok"))).not.toBeInTheDocument();
+  });
+
+  it("jumps the cursor to the line a fault addresses", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
+    // Break one node reference deep inside the draft, formatted over many lines.
+    const broken = JSON.parse(JSON.stringify(ticTacToe)) as { winConditions: { subject: string }[] };
+    delete (broken.winConditions[0] as Partial<{ subject: string }>).subject;
+    const text = JSON.stringify(broken, null, 2);
+    const editor = screen.getByLabelText<HTMLTextAreaElement>(i18n.t("boardgame.title"));
+    fireEvent.change(editor, { target: { value: text } });
+
+    const line = Number(/(\d+)/.exec(screen.getByRole("button", { name: /행/ }).textContent!)![1]);
+    fireEvent.click(screen.getByRole("button", { name: /행/ }));
+    // The cursor lands on exactly that line's characters — the author's own formatting.
+    expect(editor.selectionStart).toBe(
+      text.split("\n").slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0),
+    );
+    expect(text.slice(editor.selectionStart, editor.selectionEnd)).toBe(text.split("\n")[line - 1]);
+  });
+
+  it("saves the draft as a project and re-saves onto the same base", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    const saved = {
+      game_id: "bg_1",
+      owner_uid: "u",
+      name: "무제",
+      definition: ticTacToe,
+      created_at: "t1",
+      updated_at: "t1",
+    };
+    vi.mocked(api).mockImplementation((_path: string, init?: RequestInit) => {
+      if (init?.method === "POST") return Promise.resolve(saved);
+      if (init?.method === "PUT") return Promise.resolve({ ...saved, updated_at: "t2" });
+      return Promise.resolve([]);
+    });
+    renderScreen();
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    // 저장되면 프로젝트에 붙는다: 분리/삭제 버튼이 나타난다.
+    await waitFor(() => expect(screen.getByText(i18n.t("boardgame.project.detach"))).toBeInTheDocument());
+    // 두 번째 저장은 갱신 — base_updated_at이 직전 저장본을 가리킨다.
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() => {
+      const put = vi.mocked(api).mock.calls.find(([, init]) => init?.method === "PUT");
+      expect(put).toBeDefined();
+      expect(JSON.parse(put![1]!.body as string).base_updated_at).toBe("t1");
+    });
+  });
+
+  it("surfaces a stale-base save as the conflict message", async () => {
+    await i18n.changeLanguage("ko");
+    const saved = {
+      game_id: "bg_1",
+      owner_uid: "u",
+      name: "무제",
+      definition: ticTacToe,
+      created_at: "t1",
+      updated_at: "t1",
+    };
+    vi.mocked(api).mockImplementation((_path: string, init?: RequestInit) => {
+      if (init?.method === "POST") return Promise.resolve(saved);
+      if (init?.method === "PUT")
+        return Promise.reject(new ApiError("STUDIO_BOARDGAME_CONFLICT", 409, {}, undefined));
+      return Promise.resolve([]);
+    });
+    renderScreen();
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() => expect(screen.getByText(i18n.t("boardgame.project.detach"))).toBeInTheDocument());
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("boardgame.project.conflict"))).toBeInTheDocument(),
+    );
+  });
+});
+
+describe("vendored contract stays in step with what the editor claims to lint", () => {
+  it("accepts the cells v1.1.0 added — the drift that made the bump necessary", () => {
+    // Each of these was rejected by the vendored v1.0.0 copy while the contract
+    // accepted it. They are the reason the stamp had to move, so they are the
+    // regression test for the stamp having moved.
+    const auction = {
+      schemaVersion: "1.0.0",
+      id: "auction-probe",
+      metadata: { name: { en: "p" } },
+      players: ["A", "B"],
+      turn: { order: ["A", "B"], mode: "sequential" },
+      resourceTypes: ["coin"],
+      supply: { coin: 0 },
+      auction: { resource: "coin" },
+      cards: { lot: { points: 1 } },
+      market: { size: 1, deck: ["lot"] },
+      rounds: 1,
+      initialState: { resources: { A: { coin: 2 }, B: { coin: 2 } } },
+      moves: [{ id: "raise", rule: "bid" }],
+      winConditions: [{ primitive: "roundLimit", subject: "active", outcome: "mostPointsWins", params: { n: 1 } }],
+    };
+    expect(lintDefinition(JSON.stringify(auction)).kind).toBe("valid");
+
+    const solo = {
+      schemaVersion: "1.0.0",
+      id: "solo-probe",
+      metadata: { name: { en: "p" } },
+      players: ["solo"],
+      turn: { order: ["solo"], mode: "sequential" },
+      rounds: 1,
+      moves: [{ id: "wait", rule: "pass" }],
+      winConditions: [{ primitive: "roundLimit", subject: "active", outcome: "activeLoses", params: { n: 1 } }],
+    };
+    expect(lintDefinition(JSON.stringify(solo)).kind).toBe("valid");
+  });
+
+  it("turns a bid into the command that names its amount", () => {
+    expect(commandFor({ rule: "bid", amount: 4 })).toEqual({ type: "bid", amount: 4 });
+  });
+});
+
+describe("Print & Play", () => {
+  it("downloads the PDF for the attached project in the current locale", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    const saved = {
+      game_id: "bg_7",
+      owner_uid: "u",
+      name: "장기 초안",
+      definition: ticTacToe,
+      created_at: "t1",
+      updated_at: "t1",
+    };
+    vi.mocked(api).mockImplementation((_path: string, init?: RequestInit) =>
+      init?.method === "POST" ? Promise.resolve(saved) : Promise.resolve([]),
+    );
+    vi.mocked(apiBlob).mockResolvedValue(new Blob(["%PDF-"], { type: "application/pdf" }));
+    // jsdom has no object URLs or real downloads; stub just enough to observe the call.
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    renderScreen();
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.save")));
+    await waitFor(() => expect(screen.getByText(i18n.t("boardgame.project.print"))).toBeInTheDocument());
+    fireEvent.click(screen.getByText(i18n.t("boardgame.project.print")));
+    await waitFor(() =>
+      expect(vi.mocked(apiBlob)).toHaveBeenCalledWith("/api/v1/studio/boardgames/bg_7/print?locale=ko"),
+    );
+  });
+
+  it("offers no print button until the draft is a saved project", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
+    // There is nothing on the server to print yet — printing a local draft would
+    // print something the server has never seen.
+    expect(screen.queryByText(i18n.t("boardgame.project.print"))).not.toBeInTheDocument();
+  });
+});
+
+describe("jumping to a line from the structure tab", () => {
+  it("switches to the text pane and then moves the cursor there", async () => {
+    // Switching the tab and selecting in the same tick moves nothing, because the
+    // textarea is not mounted yet. This is the regression for that.
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    const broken = JSON.parse(JSON.stringify(ticTacToe)) as { winConditions: { subject?: string }[] };
+    delete broken.winConditions[0].subject;
+    const text = JSON.stringify(broken, null, 2);
+
+    renderScreen();
+    fireEvent.change(screen.getByLabelText(i18n.t("boardgame.title")), { target: { value: text } });
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("boardgame.tab.structure") }));
+    // "3행" — the line button only; the structure panel also has a "행동 추가".
+    fireEvent.click(screen.getByRole("button", { name: /^\d+행$/ }));
+    await waitFor(() => {
+      const editor = screen.getByLabelText<HTMLTextAreaElement>(i18n.t("boardgame.title"));
+      expect(editor.selectionEnd).toBeGreaterThan(editor.selectionStart);
+    });
+  });
+
+  it("edits through the form and the preview follows", async () => {
+    await i18n.changeLanguage("ko");
+    localStorage.removeItem("livay.boardgame.draft");
+    vi.mocked(api).mockResolvedValue([]);
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("boardgame.tab.structure") }));
+    // Grow the board through the form; the same draft feeds the lint and the preview.
+    fireEvent.change(screen.getByLabelText(i18n.t("boardgame.structure.width")), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("boardgame.tab.json") }));
+    const editor = screen.getByLabelText<HTMLTextAreaElement>(i18n.t("boardgame.title"));
+    expect(JSON.parse(editor.value).board.width).toBe(4);
+    expect(screen.getByText(i18n.t("boardgame.lint.ok"))).toBeInTheDocument();
+  });
+});

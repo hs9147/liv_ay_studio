@@ -1,0 +1,300 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "checkers",
+  "metadata": {
+    "name": {
+      "ko": "체커 (완전판)",
+      "en": "Checkers (full)"
+    },
+    "note": "The trio's third full game: ENGLISH DRAUGHTS as pure data - 8x8, twenty-four men on the dark squares, every rule in vocabulary. Forced capture is the definition-level mandatoryCapture flag; the multi-jump is chainCapture's pinned turn; crowning is the same transformKind/farRank effect as chess promotion, on both the quiet step and the jump, and the crowned king simply matches the king-kind rules - four diagonals, backward included. A blocked player loses (noLegalMoves/activeLoses), captured-out loses by elimination. Honest variant note: if a man is crowned mid-chain while a continuing capture exists, this engine continues by the new kind's rules, where orthodox English draughts ends the move on crowning - recorded, not hidden. The Golden Replay is not hand-scripted: it is engine self-play under a deterministic greedy policy (captures first, else furthest advance), run until the game ended - the engine playing checkers against itself with no human line to follow."
+  },
+  "board": {
+    "type": "squareGrid",
+    "width": 8,
+    "height": 8
+  },
+  "players": [
+    "white",
+    "black"
+  ],
+  "turn": {
+    "order": [
+      "white",
+      "black"
+    ],
+    "mode": "sequential"
+  },
+  "mandatoryCapture": true,
+  "pieces": [
+    {
+      "id": "wM1",
+      "owner": "white",
+      "node": "r0c0",
+      "kind": "man"
+    },
+    {
+      "id": "wM2",
+      "owner": "white",
+      "node": "r0c2",
+      "kind": "man"
+    },
+    {
+      "id": "wM3",
+      "owner": "white",
+      "node": "r0c4",
+      "kind": "man"
+    },
+    {
+      "id": "wM4",
+      "owner": "white",
+      "node": "r0c6",
+      "kind": "man"
+    },
+    {
+      "id": "wM5",
+      "owner": "white",
+      "node": "r1c1",
+      "kind": "man"
+    },
+    {
+      "id": "wM6",
+      "owner": "white",
+      "node": "r1c3",
+      "kind": "man"
+    },
+    {
+      "id": "wM7",
+      "owner": "white",
+      "node": "r1c5",
+      "kind": "man"
+    },
+    {
+      "id": "wM8",
+      "owner": "white",
+      "node": "r1c7",
+      "kind": "man"
+    },
+    {
+      "id": "wM9",
+      "owner": "white",
+      "node": "r2c0",
+      "kind": "man"
+    },
+    {
+      "id": "wM10",
+      "owner": "white",
+      "node": "r2c2",
+      "kind": "man"
+    },
+    {
+      "id": "wM11",
+      "owner": "white",
+      "node": "r2c4",
+      "kind": "man"
+    },
+    {
+      "id": "wM12",
+      "owner": "white",
+      "node": "r2c6",
+      "kind": "man"
+    },
+    {
+      "id": "bM1",
+      "owner": "black",
+      "node": "r5c1",
+      "kind": "man"
+    },
+    {
+      "id": "bM2",
+      "owner": "black",
+      "node": "r5c3",
+      "kind": "man"
+    },
+    {
+      "id": "bM3",
+      "owner": "black",
+      "node": "r5c5",
+      "kind": "man"
+    },
+    {
+      "id": "bM4",
+      "owner": "black",
+      "node": "r5c7",
+      "kind": "man"
+    },
+    {
+      "id": "bM5",
+      "owner": "black",
+      "node": "r6c0",
+      "kind": "man"
+    },
+    {
+      "id": "bM6",
+      "owner": "black",
+      "node": "r6c2",
+      "kind": "man"
+    },
+    {
+      "id": "bM7",
+      "owner": "black",
+      "node": "r6c4",
+      "kind": "man"
+    },
+    {
+      "id": "bM8",
+      "owner": "black",
+      "node": "r6c6",
+      "kind": "man"
+    },
+    {
+      "id": "bM9",
+      "owner": "black",
+      "node": "r7c1",
+      "kind": "man"
+    },
+    {
+      "id": "bM10",
+      "owner": "black",
+      "node": "r7c3",
+      "kind": "man"
+    },
+    {
+      "id": "bM11",
+      "owner": "black",
+      "node": "r7c5",
+      "kind": "man"
+    },
+    {
+      "id": "bM12",
+      "owner": "black",
+      "node": "r7c7",
+      "kind": "man"
+    }
+  ],
+  "moves": [
+    {
+      "id": "manStep",
+      "rule": "step",
+      "kind": "man",
+      "effects": [
+        {
+          "op": "transformKind",
+          "kind": "king"
+        }
+      ],
+      "when": {
+        "farRank": true
+      },
+      "params": {
+        "vectors": [
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "forward": true,
+        "target": "empty",
+        "range": 1
+      }
+    },
+    {
+      "id": "manJump",
+      "rule": "jump-capture",
+      "kind": "man",
+      "chainCapture": true,
+      "effects": [
+        {
+          "op": "transformKind",
+          "kind": "king"
+        }
+      ],
+      "when": {
+        "farRank": true
+      },
+      "params": {
+        "vectors": [
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "forward": true,
+        "capture": "replace"
+      }
+    },
+    {
+      "id": "kingStep",
+      "rule": "step",
+      "kind": "king",
+      "params": {
+        "vectors": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "target": "empty",
+        "range": 1
+      }
+    },
+    {
+      "id": "kingJump",
+      "rule": "jump-capture",
+      "kind": "king",
+      "chainCapture": true,
+      "params": {
+        "vectors": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "capture": "replace"
+      }
+    }
+  ],
+  "winConditions": [
+    {
+      "primitive": "elimination",
+      "subject": "lastMoved",
+      "outcome": "subjectWins"
+    },
+    {
+      "primitive": "noLegalMoves",
+      "subject": "active",
+      "outcome": "activeLoses"
+    }
+  ]
+}

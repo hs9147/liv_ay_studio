@@ -190,5 +190,86 @@
     "characters": "Characters",
     "loadError": "Failed to load preview.",
     "backgroundLabel": "Background"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "An error occurred while rendering. Please try again — the error has been reported automatically."
+  },
+  "boardgame": {
+    "title": "Boardgame Editor",
+    "description": "Edit a Game Definition (JSON); the Loader's validation (schema, referential integrity, capability gate) appears as live lint, and the moment it is valid you can play it on the reference engine.",
+    "contractVersion": "contract v{{version}}",
+    "examples": "Examples:",
+    "lint": {
+      "ok": "Definition is valid — play it below.",
+      "parseError": "JSON parse error",
+      "issues": "{{count}} issue(s)",
+      "line": "L{{line}}",
+      "goToLine": "Go to line {{line}}"
+    },
+    "preview": {
+      "title": "Preview",
+      "turn": "To move: {{player}}",
+      "winner": "Winner: {{winner}}",
+      "draw": "Draw",
+      "moves": "Legal moves",
+      "noMoves": "No legal moves",
+      "reset": "Restart",
+      "clickHint": "Click a piece to select it, then a highlighted square to move.",
+      "undo": "Undo",
+      "export": "Export replay (JSON)",
+      "history": "Move history ({{count}})"
+    },
+    "project": {
+      "title": "Project",
+      "name": "Project name",
+      "save": "Save",
+      "detach": "Detach as new draft",
+      "delete": "Delete",
+      "untitled": "Untitled game",
+      "conflict": "Saved elsewhere first — reopen it from the list, then save.",
+      "error": "Save failed: {{code}}",
+      "print": "Print & Play PDF"
+    },
+    "tab": {
+      "json": "JSON",
+      "structure": "Structure"
+    },
+    "structure": {
+      "needsJson": "Fix the JSON first — structure editing needs a document.",
+      "basics": "Basics",
+      "players": "Players",
+      "board": "Board",
+      "width": "Width",
+      "height": "Height",
+      "moves": "Actions",
+      "wins": "Win conditions",
+      "moveId": "Action {{n}} id",
+      "moveRule": "Action {{n}} rule",
+      "winPrimitive": "Win condition {{n}} primitive",
+      "winSubject": "Win condition {{n}} subject",
+      "winOutcome": "Win condition {{n}} outcome",
+      "addMove": "Add action",
+      "addWin": "Add win condition",
+      "remove": "Remove",
+      "setup": "Starting setup",
+      "placing": "Placing for",
+      "kind": "Kind",
+      "inReserve": "{{count}} in reserve",
+      "cards": "Cards",
+      "points": "Points",
+      "copies": "Copies",
+      "addCard": "Add card",
+      "cardId": "Card {{id}} id",
+      "cardPoints": "Card {{id}} points",
+      "cardCost": "Card {{id}} cost {{resource}}",
+      "cardCopies": "Card {{id}} copies",
+      "nodes": "Nodes",
+      "nodeName": "Node name",
+      "addNode": "Add node",
+      "edge": "{{from}}–{{to}} link",
+      "resources": "Resources",
+      "marketSize": "Face-up cards"
+    }
   }
 }

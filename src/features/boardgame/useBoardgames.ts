@@ -14,6 +14,8 @@ export interface BoardgameSummary {
   updated_at: string;
   /** 발행된 최신 버전. 한 번도 발행하지 않았으면 없다. */
   published_version?: number;
+  /** 기본은 비공개 — 발행해도 게임 섹션에 뜨지 않는다. 없으면 private. */
+  visibility?: "private" | "public";
 }
 
 export interface Boardgame extends BoardgameSummary {
@@ -96,6 +98,22 @@ export function usePublishBoardgame() {
     onSuccess: (_, gameId) => {
       qc.removeQueries({ queryKey: gameKey(gameId) });
       // 목록이 발행 버전을 보여주므로 같이 갱신한다.
+      void qc.invalidateQueries({ queryKey: [GAMES] });
+    },
+  });
+}
+
+/** 공개 전환 — 발행과 별개다. 발행한 게임만 공개할 수 있다(409). */
+export function useSetVisibility() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ gameId, visibility }: { gameId: string; visibility: "private" | "public" }) =>
+      api<{ game_id: string; visibility: string }>(`/api/v1/studio/boardgames/${gameId}/visibility`, {
+        method: "PUT",
+        body: JSON.stringify({ visibility }),
+      }),
+    onSuccess: (_, { gameId }) => {
+      qc.removeQueries({ queryKey: gameKey(gameId) });
       void qc.invalidateQueries({ queryKey: [GAMES] });
     },
   });

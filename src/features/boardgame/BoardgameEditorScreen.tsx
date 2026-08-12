@@ -23,6 +23,7 @@ import {
   useCreateBoardgame,
   useDeleteBoardgame,
   usePublishBoardgame,
+  useSetVisibility,
   useUpdateBoardgame,
   type Boardgame,
 } from "./useBoardgames";
@@ -61,6 +62,10 @@ function ProjectBar({
   const update = useUpdateBoardgame();
   const remove = useDeleteBoardgame();
   const publish = usePublishBoardgame();
+  const visibility = useSetVisibility();
+  // 공개 상태는 목록이 들고 있다 — 편집 중인 정의와 무관한 작업 단위 속성이다.
+  const attachedGame = games.data?.find((g) => g.game_id === attached?.gameId);
+  const isPublic = attachedGame?.visibility === "public";
 
   const attach = (g: Boardgame) => setAttached({ gameId: g.game_id, name: g.name, baseUpdatedAt: g.updated_at });
   const parsedOrNull = (): unknown | null => {
@@ -115,6 +120,15 @@ function ProjectBar({
             </button>
             <button
               type="button"
+              disabled={visibility.isPending}
+              onClick={() =>
+                visibility.mutate({ gameId: attached.gameId, visibility: isPublic ? "private" : "public" })
+              }
+            >
+              {t(isPublic ? "boardgame.project.makePrivate" : "boardgame.project.makePublic")}
+            </button>
+            <button
+              type="button"
               onClick={() => void downloadPrintAndPlay(attached.gameId, name || attached.name, i18n.language)}
             >
               {t("boardgame.project.print")}
@@ -146,6 +160,13 @@ function ProjectBar({
             : t("boardgame.project.error", { code: publish.error.code })}
         </p>
       )}
+      {visibility.error instanceof ApiError && (
+        <p role="alert">
+          {visibility.error.code === "STUDIO_BOARDGAME_NOT_PUBLISHED"
+            ? t("boardgame.project.publicNeedsPublish")
+            : t("boardgame.project.error", { code: visibility.error.code })}
+        </p>
+      )}
       {games.data && games.data.length > 0 && (
         <ul className="bg-projects">
           {games.data.map((g) => (
@@ -156,7 +177,8 @@ function ProjectBar({
               <small>{new Date(g.updated_at).toLocaleString()}</small>{" "}
               {g.published_version ? (
                 <small>{t("boardgame.project.publishedVersion", { version: g.published_version })}</small>
-              ) : null}
+              ) : null}{" "}
+              {g.visibility === "public" ? <small>{t("boardgame.project.public")}</small> : null}
             </li>
           ))}
         </ul>

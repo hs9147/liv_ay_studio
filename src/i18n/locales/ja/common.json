@@ -233,7 +233,11 @@
       "publish": "発行",
       "published": "v{{version}} を発行しました — ランタイムが受け取るのはこのバージョンです。",
       "publishInvalid": "発行が拒否されました。サーバーは最後に保存された定義を検査します — 保存してから再試行し、それでも拒否される場合は下の欠陥を修正してください。",
-      "publishedVersion": "v{{version}} 発行済み"
+      "publishedVersion": "v{{version}} 発行済み",
+      "makePublic": "ゲームセクションに公開",
+      "makePrivate": "非公開に戻す",
+      "public": "公開中",
+      "publicNeedsPublish": "先に発行してください — 公開一覧が指す版がありません。"
     },
     "tab": {
       "json": "JSON",

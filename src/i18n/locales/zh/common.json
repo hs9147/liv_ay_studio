@@ -233,7 +233,11 @@
       "publish": "发布",
       "published": "已发布 v{{version}} — 运行时接收的就是这个版本。",
       "publishInvalid": "发布被拒绝。服务器检查的是最后保存的定义 — 请先保存再试；若仍被拒绝，请修正下方列出的缺陷。",
-      "publishedVersion": "已发布 v{{version}}"
+      "publishedVersion": "已发布 v{{version}}",
+      "makePublic": "发布到游戏板块",
+      "makePrivate": "改回私有",
+      "public": "已公开",
+      "publicNeedsPublish": "请先发行 — 公开列表没有可指向的版本。"
     },
     "tab": {
       "json": "JSON",

@@ -32,6 +32,8 @@ interface StoredGame {
 /** In-memory studio_boardgames with the service's conflict rule. */
 function fakeServer() {
   const games = new Map<string, StoredGame>();
+  const versions = new Map<string, number>();
+  const packages = new Map<string, unknown>();
   let clock = 0;
   const tick = () => `t${++clock}`;
   const summary = (game: StoredGame) => {
@@ -43,6 +45,21 @@ function fakeServer() {
   vi.mocked(api).mockImplementation((path: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(init.body as string) : {};
     const id = path.split("/").pop()!;
+    if (init?.method === "POST" && path.endsWith("/publish")) {
+      const gameId = path.split("/").slice(-2)[0];
+      const game = games.get(gameId)!;
+      const version = (versions.get(gameId) ?? 0) + 1;
+      versions.set(gameId, version);
+      // 발행은 그 시점의 정의를 복사해 굳힌다 — 이후 초안이 움직여도 이건 그대로다.
+      packages.set(`${gameId}:${version}`, JSON.parse(JSON.stringify(game.definition)));
+      return Promise.resolve({
+        game_id: gameId,
+        version,
+        name: game.name,
+        contract_version: "1.1.0",
+        published_at: tick(),
+      });
+    }
     if (init?.method === "POST") {
       const now = tick();
       const game: StoredGame = {
@@ -77,7 +94,7 @@ function fakeServer() {
     if (games.has(id)) return Promise.resolve(games.get(id));
     return Promise.resolve([...games.values()].map(summary));
   });
-  return games;
+  return { games, packages };
 }
 
 const editor = () => screen.getByLabelText<HTMLTextAreaElement>(i18n.t("boardgame.title"));
@@ -91,7 +108,7 @@ describe("editor flow smoke — draft to project and back, conflict included", (
   });
 
   it("survives the full journey", async () => {
-    const games = fakeServer();
+    const { games, packages } = fakeServer();
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={qc}>
@@ -130,5 +147,23 @@ describe("editor flow smoke — draft to project and back, conflict included", (
     save();
     await waitFor(() => expect(games.get(gameId)!.updated_at).not.toBe("t9"));
     expect(screen.queryByText(i18n.t("boardgame.project.conflict"))).not.toBeInTheDocument();
+
+    // 6. 발행: 런타임이 받는 것은 초안이 아니라 이 버전이다.
+    const publish = () => fireEvent.click(screen.getByText(i18n.t("boardgame.project.publish")));
+    publish();
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("boardgame.project.published", { version: 1 }))).toBeInTheDocument(),
+    );
+
+    // 7. 초안을 고치고 저장한 뒤 다시 발행하면 버전이 하나 올라가고, v1은 그대로 남는다.
+    fireEvent.change(editor(), { target: { value: JSON.stringify({ ...(ticTacToe as object), id: "ttt-v2" }) } });
+    save();
+    await waitFor(() => expect((games.get(gameId)!.definition as { id: string }).id).toBe("ttt-v2"));
+    publish();
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("boardgame.project.published", { version: 2 }))).toBeInTheDocument(),
+    );
+    expect((packages.get(`${gameId}:1`) as { id: string }).id).toBe("ttt-marked");
+    expect((packages.get(`${gameId}:2`) as { id: string }).id).toBe("ttt-v2");
   });
 });

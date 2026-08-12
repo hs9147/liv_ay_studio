@@ -73,6 +73,30 @@ export function useDeleteBoardgame() {
   });
 }
 
+export interface BoardgamePackage {
+  game_id: string;
+  version: number;
+  name: string;
+  contract_version: string;
+  published_at: string;
+}
+
+/** 발행 — 지금 저장된 정의를 불변 버전으로 굳힌다. 런타임이 받는 것은 이것뿐이다.
+ *
+ * 초안 저장과 달리 서버가 계약 스키마를 검사하고 위반 시 422로 거절한다. 여기 린트가
+ * 이미 같은 스키마를 보고 있으므로 통상은 통과하지만, 통과 여부를 클라이언트 말만 믿고
+ * 결정할 수는 없다 — 게이트는 서버에 있다. */
+export function usePublishBoardgame() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (gameId: string) =>
+      api<BoardgamePackage>(`/api/v1/studio/boardgames/${gameId}/publish`, { method: "POST" }),
+    onSuccess: (_, gameId) => {
+      void qc.invalidateQueries({ queryKey: gameKey(gameId) });
+    },
+  });
+}
+
 /** Print & Play PDF를 내려받는다 — 디지털과 실물이 같은 Definition에서 나온다(§5.4). */
 export async function downloadPrintAndPlay(gameId: string, name: string, locale: string): Promise<void> {
   const blob = await apiBlob(`/api/v1/studio/boardgames/${gameId}/print?locale=${locale}`);

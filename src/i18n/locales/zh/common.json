@@ -229,7 +229,10 @@
       "untitled": "未命名游戏",
       "conflict": "已在其他位置先行保存 — 请从列表重新打开后再保存。",
       "error": "保存失败: {{code}}",
-      "print": "Print & Play PDF"
+      "print": "Print & Play PDF",
+      "publish": "发布",
+      "published": "已发布 v{{version}} — 运行时接收的就是这个版本。",
+      "publishInvalid": "发布被拒绝。服务器检查的是最后保存的定义 — 请先保存再试；若仍被拒绝，请修正下方列出的缺陷。"
     },
     "tab": {
       "json": "JSON",

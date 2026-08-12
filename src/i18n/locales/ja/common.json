@@ -229,7 +229,10 @@
       "untitled": "無題のゲーム",
       "conflict": "別の場所で先に保存されました — 一覧から開き直してから保存してください。",
       "error": "保存失敗: {{code}}",
-      "print": "Print & Play PDF"
+      "print": "Print & Play PDF",
+      "publish": "発行",
+      "published": "v{{version}} を発行しました — ランタイムが受け取るのはこのバージョンです。",
+      "publishInvalid": "発行が拒否されました。サーバーは最後に保存された定義を検査します — 保存してから再試行し、それでも拒否される場合は下の欠陥を修正してください。"
     },
     "tab": {
       "json": "JSON",

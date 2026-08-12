@@ -229,7 +229,10 @@
       "untitled": "Untitled game",
       "conflict": "Saved elsewhere first — reopen it from the list, then save.",
       "error": "Save failed: {{code}}",
-      "print": "Print & Play PDF"
+      "print": "Print & Play PDF",
+      "publish": "Publish",
+      "published": "Published v{{version}} — this is the version the runtime receives.",
+      "publishInvalid": "Publish was refused. The server checks the last SAVED definition — save, then try again; if it is still refused, fix the faults listed below."
     },
     "tab": {
       "json": "JSON",

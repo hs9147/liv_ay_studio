@@ -22,6 +22,7 @@ import {
   useBoardgames,
   useCreateBoardgame,
   useDeleteBoardgame,
+  usePublishBoardgame,
   useUpdateBoardgame,
   type Boardgame,
 } from "./useBoardgames";
@@ -59,6 +60,7 @@ function ProjectBar({
   const create = useCreateBoardgame();
   const update = useUpdateBoardgame();
   const remove = useDeleteBoardgame();
+  const publish = usePublishBoardgame();
 
   const attach = (g: Boardgame) => setAttached({ gameId: g.game_id, name: g.name, baseUpdatedAt: g.updated_at });
   const parsedOrNull = (): unknown | null => {
@@ -108,6 +110,9 @@ function ProjectBar({
         </button>
         {attached && (
           <>
+            <button type="button" disabled={publish.isPending} onClick={() => publish.mutate(attached.gameId)}>
+              {t("boardgame.project.publish")}
+            </button>
             <button
               type="button"
               onClick={() => void downloadPrintAndPlay(attached.gameId, name || attached.name, i18n.language)}
@@ -131,6 +136,14 @@ function ProjectBar({
           {error.code === "STUDIO_BOARDGAME_CONFLICT"
             ? t("boardgame.project.conflict")
             : t("boardgame.project.error", { code: error.code })}
+        </p>
+      )}
+      {publish.data && <p role="status">{t("boardgame.project.published", { version: publish.data.version })}</p>}
+      {publish.error instanceof ApiError && (
+        <p role="alert">
+          {publish.error.code === "STUDIO_BOARDGAME_INVALID"
+            ? t("boardgame.project.publishInvalid")
+            : t("boardgame.project.error", { code: publish.error.code })}
         </p>
       )}
       {games.data && games.data.length > 0 && (

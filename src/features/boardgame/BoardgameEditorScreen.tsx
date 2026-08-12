@@ -15,6 +15,7 @@ import janggi from "../../contract/examples/janggi.json";
 import ticTacToe from "../../contract/examples/tic-tac-toe.json";
 import { api, ApiError } from "../../shared/api/client";
 import { jsonLineIndex, lineOfPath, lineRange } from "./jsonLines";
+import { AnalysisPanel } from "./AnalysisPanel";
 import { PlayPanel } from "./PlayPanel";
 import { StructurePanel } from "./StructurePanel";
 import {
@@ -299,6 +300,7 @@ export function BoardgameEditorScreen() {
         {lint.kind === "valid" && (
           <>
             <p>{t("boardgame.lint.ok")}</p>
+            <AnalysisPanel key={text} def={lint.def} />
             <PlayPanel key={text} def={lint.def} />
           </>
         )}

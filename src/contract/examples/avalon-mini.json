@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "avalon-mini",
+  "metadata": {
+    "name": { "ko": "아발론 (미니)", "en": "Avalon (mini)" },
+    "note": "Real hidden-role quest game (The Resistance: Avalon), reduced to its quest-vote core: 2 loyal servants + 1 minion, no leader/team-proposal phase (the whole group quests together every round). Defines E.questVote (secret succeed/fail ballot; only the evil team may vote fail; a single fail dooms the quest), reusing D.simultaneous + G hidden roles from mafia-mini but adding a SECRET ballot (individual choices redacted by view(), unlike mafia-mini's open lynch vote) and a J.teamThreshold that accumulates across multiple rounds (state.round) rather than resolving in one shot. Good needs 2 quest successes; Evil needs only 1 failure (Avalon's core asymmetry)."
+  },
+  "players": ["V1", "V2", "M"],
+  "turn": { "order": ["V1", "V2", "M"], "mode": "simultaneous" },
+  "pieces": [],
+  "playerRoles": { "V1": "servant", "V2": "servant", "M": "minion" },
+  "roleTeams": { "servant": "good", "minion": "evil" },
+  "questFailTeams": ["evil"],
+  "questOutcomeTeams": { "succeed": "good", "fail": "evil" },
+  "moves": [{ "id": "quest", "rule": "questVote" }],
+  "winConditions": [
+    { "primitive": "teamThreshold", "subject": "good", "outcome": "subjectWins", "params": { "n": 2 } },
+    { "primitive": "teamThreshold", "subject": "evil", "outcome": "subjectWins", "params": { "n": 1 } }
+  ]
+}

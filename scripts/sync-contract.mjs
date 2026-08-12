@@ -15,7 +15,7 @@ import { join } from "node:path";
 
 const CONTRACT = join(process.cwd(), "..", "liv_ay_contract");
 const DEST = join(process.cwd(), "src", "contract");
-const EXAMPLES = ["tic-tac-toe", "chess", "janggi", "checkers"];
+const EXAMPLES = ["tic-tac-toe", "chess", "janggi", "checkers", "avalon-mini"];
 
 const pkg = JSON.parse(readFileSync(join(CONTRACT, "package.json"), "utf8"));
 

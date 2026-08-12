@@ -278,6 +278,26 @@
       "edge": "{{from}}–{{to}} link",
       "resources": "Resources",
       "marketSize": "Face-up cards"
+    },
+    "analysis": {
+      "title": "Automatic evaluation",
+      "run": "Play it out",
+      "running": "Playing…",
+      "sample": "{{finished}} of {{played}} playouts finished.",
+      "weight": "Difficulty (estimated 1–5)",
+      "branching": "Mean branching",
+      "length": "Mean length (moves)",
+      "clean": "Nothing came up.",
+      "caveat": "Sampled, not proven. Fun does not come from here — people who play the public game rate that.",
+      "issue": {
+        "noOpeningMoves": "There is no opening move — the game never starts.",
+        "neverEnds": "None of {{detail}} playouts ever ended — the win condition is never reached.",
+        "deadlock": "Play stopped where nobody could move — no win condition ends the deadlock.",
+        "rejectedMove": "The engine refused a move it had offered: {{detail}} — a rule-composition problem.",
+        "isolatedNodes": "Nodes not connected to the rest of the board: {{detail}}",
+        "unusedRules": "Rules that were never playable: {{detail}}",
+        "inconclusive": "Only {{detail}} playout(s) fit the budget — too small a sample to say whether it ends."
+      }
     }
   }
 }

@@ -278,6 +278,26 @@
       "edge": "{{from}}–{{to}} 连接",
       "resources": "资源",
       "marketSize": "公开卡牌数"
+    },
+    "analysis": {
+      "title": "自动评估",
+      "run": "试着走完",
+      "running": "进行中…",
+      "sample": "{{played}}局中有{{finished}}局结束。",
+      "weight": "难度(估算1–5)",
+      "branching": "平均分支",
+      "length": "平均步数",
+      "clean": "没有发现问题。",
+      "caveat": "这是抽样结果。趣味性不来自这里 — 由玩过公开游戏的人评分。",
+      "issue": {
+        "noOpeningMoves": "没有可走的第一步 — 游戏无法开始。",
+        "neverEnds": "走完{{detail}}局，没有一局结束 — 无法达成胜利条件。",
+        "deadlock": "在无人可走的局面停住了 — 没有结束僵局的胜利条件。",
+        "rejectedMove": "引擎拒绝了自己给出的走法: {{detail}} — 规则组合有问题。",
+        "isolatedNodes": "与棋盘其余部分不相连的格: {{detail}}",
+        "unusedRules": "从未能使用的规则: {{detail}}",
+        "inconclusive": "只走了{{detail}}局 — 样本不足以判断是否会结束。"
+      }
     }
   }
 }

@@ -278,6 +278,26 @@
       "edge": "{{from}}–{{to}} 연결",
       "resources": "자원",
       "marketSize": "공개 카드 수"
+    },
+    "analysis": {
+      "title": "자동 평가",
+      "run": "판 둬 보기",
+      "running": "두는 중…",
+      "sample": "{{played}}판 중 {{finished}}판이 끝났습니다.",
+      "weight": "난이도(추정 1~5)",
+      "branching": "평균 분기",
+      "length": "평균 길이(수)",
+      "clean": "걸리는 것이 없습니다.",
+      "caveat": "표본으로 낸 결과입니다. 재미는 여기서 나오지 않습니다 — 공개된 게임을 플레이한 사람이 매깁니다.",
+      "issue": {
+        "noOpeningMoves": "첫 수를 둘 수 없습니다 — 게임이 시작되지 않습니다.",
+        "neverEnds": "{{detail}}판을 끝까지 뒀지만 한 판도 끝나지 않았습니다 — 승리 조건에 닿지 못합니다.",
+        "deadlock": "아무도 둘 수 없는 자리에서 판이 멈췄습니다 — 교착을 끝낼 승리 조건이 없습니다.",
+        "rejectedMove": "엔진이 제안한 수를 엔진이 거부했습니다: {{detail}} — 규칙 조합의 문제입니다.",
+        "isolatedNodes": "판의 나머지와 이어지지 않은 칸: {{detail}}",
+        "unusedRules": "한 번도 쓸 수 없었던 규칙: {{detail}}",
+        "inconclusive": "{{detail}}판밖에 못 뒀습니다 — 끝나는지 판단하기엔 표본이 모자랍니다."
+      }
     }
   }
 }

@@ -278,6 +278,26 @@
       "edge": "{{from}}–{{to}} 接続",
       "resources": "リソース",
       "marketSize": "公開カード数"
+    },
+    "analysis": {
+      "title": "自動評価",
+      "run": "打ってみる",
+      "running": "実行中…",
+      "sample": "{{played}}局のうち{{finished}}局が終局しました。",
+      "weight": "難易度(推定1〜5)",
+      "branching": "平均分岐",
+      "length": "平均手数",
+      "clean": "引っかかるものはありません。",
+      "caveat": "標本による結果です。面白さはここから出ません — 公開されたゲームを遊んだ人が付けます。",
+      "issue": {
+        "noOpeningMoves": "初手が打てません — ゲームが始まりません。",
+        "neverEnds": "{{detail}}局打ちましたが一局も終局しませんでした — 勝利条件に届きません。",
+        "deadlock": "誰も打てない局面で止まりました — 手詰まりを終わらせる勝利条件がありません。",
+        "rejectedMove": "エンジンが提示した手をエンジンが拒否しました: {{detail}} — ルール構成の問題です。",
+        "isolatedNodes": "盤の他と繋がっていないマス: {{detail}}",
+        "unusedRules": "一度も使えなかったルール: {{detail}}",
+        "inconclusive": "{{detail}}局しか打てませんでした — 終局するか判断するには標本が足りません。"
+      }
     }
   }
 }

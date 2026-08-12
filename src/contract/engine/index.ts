@@ -6,6 +6,7 @@ export {
   createInitialState,
   legalMoves,
   legalMovesFor,
+  playableMoves,
   pseudoMovesFor,
   applyCommand,
   replay,

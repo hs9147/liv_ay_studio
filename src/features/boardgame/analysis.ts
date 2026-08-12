@@ -6,7 +6,9 @@
 //
 // 여기서 하는 일은 하나뿐이다: **벤더링된 참조 엔진으로 판을 여러 번 끝까지 둬 보고,
 // 그때 실제로 일어난 일을 센다.** 규칙 의미론을 다시 구현하지 않는다 — 그게 B3가
-// 막는 것이고, 두 번째 구현은 이미 C# 런타임 하나로 충분하다.
+// 막는 것이고, 두 번째 구현은 이미 C# 런타임 하나로 충분하다. "지금 낼 수 있는 수"의
+// 정의도 계약의 playableMoves를 그대로 쓴다. 한때 여기 사본이 있었고, 그 사본과 런타임의
+// 사본이 서로 다른 답을 낼 뻔했다.
 //
 // 표본 추출이므로 판정에 한계가 있다. "끝나지 않는다"는 **이 표본에서** 끝나지
 // 않았다는 뜻이고, 그래서 결과에 표본 수를 같이 싣는다. 확률적 결론을 단정으로
@@ -22,35 +24,12 @@ import {
   applyCommand,
   buildBoard,
   createInitialState,
-  legalMoves,
-  legalMovesFor,
+  playableMoves,
   type GameDefinition,
   type GameState,
   type LegalMove,
 } from "../../contract/engine/index";
 import { commandFor } from "./playControls";
-
-/** 지금 실제로 낼 수 있는 수.
- *
- * 보통은 `legalMoves()` — 능동 플레이어의 수 — 가 전부다. 그런데 동시 투표
- * 게임(아발론·마피아)에서는 첫 투표자가 표를 낸 뒤 그 목록이 비고, 나머지 투표자는
- * 아직 낼 것이 남아 있다. 빈 목록만 보고 몰면 멀쩡한 게임이 교착으로 보인다.
- *
- * 그렇다고 항상 전원을 열거하면 반대로 틀린다: `legalMovesFor(p)`는 "p의 차례라면"
- * 둘 수 있는 수여서, 체스에서 백 차례에 흑의 수까지 준다. 그걸 두려고 하면 엔진이
- * 거부한다 — 실제로 픽스처 51개 중 40개가 그렇게 없는 결함을 보고했다.
- *
- * 그래서 폴백이다: 능동 목록이 비었을 때만 전원을 본다. 폴백에서 나온 수는 추측이라
- * `fallback`으로 표시한다 — 그게 거부되면 그건 정의의 결함이 아니라 추측이 틀린
- * 것이고, 능동 목록이 빈 채로 남았다는 뜻이므로 교착으로 센다. */
-function playableMoves(
-  def: GameDefinition,
-  state: GameState,
-): { moves: LegalMove[]; fallback: boolean } {
-  const active = legalMoves(def, state);
-  if (active.length > 0) return { moves: active, fallback: false };
-  return { moves: def.players.flatMap((p) => legalMovesFor(def, state, p)), fallback: true };
-}
 
 export interface AnalysisIssue {
   /** i18n 키의 마지막 조각. UI가 문구를 고르고, 이 모듈은 문구를 만들지 않는다. */
@@ -144,7 +123,7 @@ export function analyse(
   const warnings: AnalysisIssue[] = [];
 
   const initial = createInitialState(def);
-  if (playableMoves(def, initial).moves.length === 0 && initial.status === "playing") {
+  if (playableMoves(def, initial).length === 0 && initial.status === "playing") {
     // 여기서 멈춘다: 첫 수가 없으면 표본을 뽑아도 전부 같은 자리에 서 있을 뿐이다.
     return {
       playouts: 0,
@@ -178,7 +157,7 @@ export function analyse(
     for (let turn = 0; turn < maxTurns; turn++) {
       if (state.status !== "playing") break;
 
-      const { moves: legal, fallback } = playableMoves(def, state);
+      const legal: LegalMove[] = playableMoves(def, state);
       if (legal.length === 0) {
         // 아무도 낼 수 없다. noLegalMoves 승리 조건이 있는 게임이면 엔진이 이미
         // 끝냈을 것이므로, 여기 온 것은 판이 멈춘 것이다.
@@ -203,10 +182,9 @@ export function analyse(
         }
       }
       if (!applied) {
-        // 능동 목록에서 나온 수를 엔진이 거부했다면 규칙 조합의 문제다. 폴백에서
-        // 나온 것이면 추측이 틀렸을 뿐이고, 능동 목록은 여전히 비어 있다 — 교착이다.
-        if (fallback) deadlock = true;
-        else rejected = move.rule;
+        // 엔진이 제안한 수를 엔진이 거부했다. 계약의 playableMoves는 픽스처 전부에서
+        // 거부되지 않음이 검증돼 있으므로, 여기 걸리는 것은 이 정의의 규칙 조합이다.
+        rejected = move.rule;
         break;
       }
     }

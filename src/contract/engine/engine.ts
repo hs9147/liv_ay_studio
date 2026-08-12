@@ -208,6 +208,31 @@ export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
 }
 
 /**
+ * Everything that may be submitted right now, by anyone.
+ *
+ * `legalMoves` answers for the ACTIVE player, which is the whole answer in a
+ * sequential game. It is not the whole answer during a simultaneous round: once the
+ * first voter has voted, the active player has nothing left to do while the other
+ * voters still owe a command, and the list goes empty with the round still open. A
+ * consumer driving itself off that empty list concludes the game is stuck — which is
+ * most of a hidden-role game's length.
+ *
+ * Asking every player unconditionally is wrong in the other direction, because
+ * `legalMovesFor(p)` means "if it were p's turn": on white's move it returns black's
+ * moves, and `applyCommand` rejects the first one played.
+ *
+ * So: the active player's moves when there are any, and only otherwise the union
+ * over all players. This lives here rather than in each client because two of them
+ * had already written their own version of it, which is the drift B3 exists to
+ * prevent — a UI and an analysis tool disagreeing about what a game is waiting for.
+ */
+export function playableMoves(def: GameDefinition, state: GameState): LegalMove[] {
+  const active = legalMoves(def, state);
+  if (active.length > 0) return active;
+  return def.players.flatMap((p) => legalMovesFor(def, state, p));
+}
+
+/**
  * Candidate moves before king-safety filtering. For coordinate topologies with a
  * `royal` piece, a pseudo-move may leave the mover's own royal in check; use it
  * for attack detection (isThreatened), not as the set a player may actually pick.

@@ -12,6 +12,8 @@ export interface BoardgameSummary {
   name: string;
   created_at: string;
   updated_at: string;
+  /** 발행된 최신 버전. 한 번도 발행하지 않았으면 없다. */
+  published_version?: number;
 }
 
 export interface Boardgame extends BoardgameSummary {
@@ -92,7 +94,9 @@ export function usePublishBoardgame() {
     mutationFn: (gameId: string) =>
       api<BoardgamePackage>(`/api/v1/studio/boardgames/${gameId}/publish`, { method: "POST" }),
     onSuccess: (_, gameId) => {
-      void qc.invalidateQueries({ queryKey: gameKey(gameId) });
+      qc.removeQueries({ queryKey: gameKey(gameId) });
+      // 목록이 발행 버전을 보여주므로 같이 갱신한다.
+      void qc.invalidateQueries({ queryKey: [GAMES] });
     },
   });
 }

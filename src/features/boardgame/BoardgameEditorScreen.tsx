@@ -153,7 +153,10 @@ function ProjectBar({
               <button type="button" onClick={() => void open(g.game_id)}>
                 {g.name}
               </button>{" "}
-              <small>{new Date(g.updated_at).toLocaleString()}</small>
+              <small>{new Date(g.updated_at).toLocaleString()}</small>{" "}
+              {g.published_version ? (
+                <small>{t("boardgame.project.publishedVersion", { version: g.published_version })}</small>
+              ) : null}
             </li>
           ))}
         </ul>

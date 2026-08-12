@@ -27,6 +27,7 @@ interface StoredGame {
   definition: unknown;
   created_at: string;
   updated_at: string;
+  published_version?: number;
 }
 
 /** In-memory studio_boardgames with the service's conflict rule. */
@@ -52,6 +53,7 @@ function fakeServer() {
       versions.set(gameId, version);
       // 발행은 그 시점의 정의를 복사해 굳힌다 — 이후 초안이 움직여도 이건 그대로다.
       packages.set(`${gameId}:${version}`, JSON.parse(JSON.stringify(game.definition)));
+      games.set(gameId, { ...game, published_version: version });
       return Promise.resolve({
         game_id: gameId,
         version,
@@ -165,5 +167,10 @@ describe("editor flow smoke — draft to project and back, conflict included", (
     );
     expect((packages.get(`${gameId}:1`) as { id: string }).id).toBe("ttt-marked");
     expect((packages.get(`${gameId}:2`) as { id: string }).id).toBe("ttt-v2");
+
+    // 8. 목록은 무엇이 발행돼 있는지 보여준다 — 내일 다시 열었을 때 알 방법이 이것뿐이다.
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("boardgame.project.publishedVersion", { version: 2 }))).toBeInTheDocument(),
+    );
   });
 });

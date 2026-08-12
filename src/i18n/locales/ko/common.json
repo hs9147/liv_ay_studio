@@ -232,7 +232,8 @@
       "print": "Print & Play PDF",
       "publish": "발행",
       "published": "v{{version}} 발행 완료 — 런타임이 받는 것은 이 버전입니다.",
-      "publishInvalid": "발행이 거절되었습니다. 서버는 마지막으로 저장된 정의를 검사합니다 — 저장한 뒤 다시 시도하고, 그래도 거절되면 아래 결함 목록을 고치세요."
+      "publishInvalid": "발행이 거절되었습니다. 서버는 마지막으로 저장된 정의를 검사합니다 — 저장한 뒤 다시 시도하고, 그래도 거절되면 아래 결함 목록을 고치세요.",
+      "publishedVersion": "v{{version}} 발행됨"
     },
     "tab": {
       "json": "JSON",

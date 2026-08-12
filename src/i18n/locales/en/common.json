@@ -232,7 +232,8 @@
       "print": "Print & Play PDF",
       "publish": "Publish",
       "published": "Published v{{version}} — this is the version the runtime receives.",
-      "publishInvalid": "Publish was refused. The server checks the last SAVED definition — save, then try again; if it is still refused, fix the faults listed below."
+      "publishInvalid": "Publish was refused. The server checks the last SAVED definition — save, then try again; if it is still refused, fix the faults listed below.",
+      "publishedVersion": "v{{version}} published"
     },
     "tab": {
       "json": "JSON",

@@ -52,7 +52,7 @@
 
 | # | 확정 | 원문 |
 |---|------|------|
-| 17 | 배포 단위: ① app-api(기존) ② studio-api(신설 완료) ③ media-api(실측 후 분리) ④ export-workers(**건설 이연** — C9). 코드는 backend 모노레포 `domains/` + `shared/` + `entrypoints/`, 도메인 간 import 금지(import-linter, 기존 위반 동결 목록) | 분산 체제 v1.0, C9 |
+| 17 | 배포 단위: ① app-api(기존) ② studio-api(신설 완료) ③ media-api(실측 후 분리) ④ export-workers(**건설 이연** — C9) **⑤ universe-api(신설 — 발행물 열람·평가, base 의존성만)**. 코드는 backend 모노레포 `domains/` + `shared/` + `entrypoints/`, 도메인 간 import 금지(import-linter, 기존 위반 동결 목록) | 분산 체제 v1.0, C9 |
 | 18 | 클라이언트 익스포트: EPUB=JSZip 직조립, PDF=Paged.js, Web Worker 실행(postMessage 3종 프로토콜), 데스크톱 기준, 탭 소실 허용, GCS 업로드 없음. 서버 신뢰 경계: 클라 산출물은 미검증 입력 — 플랫폼 유입 시 서버 검증 필수 | C1~C8 |
 | 19 | 프론트 확정: React 19+TS+Vite, TanStack Query(쓰기 REST)+Firestore 구독(읽기 전용 캐시 무효화), i18next, feature 경계, 자동 저장은 `updated_at` 조건부 쓰기(409, CRDT 없음), studio-api CORS 오리진 분리 | 아키텍처 설계 AD1~AD6 |
 | 20 | firestore.rules: `studio_projects`는 owner 읽기 전용, 쓰기 전면 차단(쓰기는 studio-api 단일 경로) | 아키텍처 설계 §4.3 |
@@ -65,6 +65,26 @@
 | 잔여 | 실환경 e2e(재배포→앱 플레이 완주 — 게이트 판정) · 아카이브 코호트 스캔 admin 라우트(ops) · 버전 목록/복원 UI · **에디터 기준선(A-5) 갭: 기능 동등 복제(오디오·멀티·스냅샷·평가) + 시각화·DnD** |
 | 부가 트랙 (게이트 불포함) | 이관(import)/해제(release) · 발행 전 diff · import/release 버전 기록 |
 | Phase 1 게이트 (불변) | ① 스튜디오 작성 콘텐츠가 앱에서 플레이 완주 ② 4개 locale EPUB/PDF 다운로드 |
+
+### 1.5b 구현 현황 — Phase 3a·3b (보드게임)
+
+| 구분 | 내용 |
+|------|------|
+| ✅ 계약 | `liv_ay_contract` **v1.2.0** — JSON Schema + 결정론 TS 참조 엔진 + 픽스처 **51개**. 362 tests green |
+| ✅ 런타임 | `liv_ay_runtime` — C# 포팅(엔진·Loader·정합성 하니스) + 연출 3·4 레이어 + **레이어 1(Game Package 수신)**. 에디터 45 / 하니스 43 green |
+| ✅ 발행 사슬 | Studio 작성 → **발행**(불변 버전) → **공개 전환** → universe 게임 섹션 노출 → Unity 런타임 수신 |
+| ✅ 평가 | 작가 전용 자동 평가(스튜디오, 플레이아웃) + 공개 사람 평가(재미·기능·난이도) |
+| ⏳ 미검증 | **실 HTTP fetch 0회**(Unity↔백엔드) · universe 앱 Flutter 툴체인 미보유 · 배포 e2e |
+| ⏳ 미착수 | Game Package의 `assets/` 절반(U6 — Unity 빌드 파이프라인 필요) · Unity as a Library 임베드(결정 26) |
+
+### 1.5c 확정 — 발행·공개·평가 (총괄 확정 2026-08)
+
+| # | 확정 | 근거 |
+|---|------|------|
+| 28 | **발행 ≠ 공개.** 발행은 그 시점 정의를 불변 버전으로 굳히는 일(재발행=버전+1, 이전 버전 보존). 공개 전환은 별개이고 되돌릴 수 있다. **작업은 비공개가 기본**이며, 비공개 작업은 주인만 받는다(남에게는 "미발행"으로 보인다 — id를 모르기만 바라는 상태는 비공개가 아니다) | — |
+| 29 | **평가 2종을 섞지 않는다.** ① **자동 평가** = 정의를 실제로 플레이해 나오는 것(끝나는가·교착·분기·길이·추정 난이도). **작가만 보고 서버에 저장하지 않는다.** ② **사람 평가** = 재미·기능·난이도, **공개 게임에만**, 한 사람당 한 번(수정 가능), 작가는 자기 게임에 매길 수 없다 | — |
+| 30 | **평균은 최소 인원(`MIN_PUBLIC_RATINGS`) 이상에서만 공개.** 그 아래는 인원수만 보이고 평균은 null이다 — 두 명이 매긴 4.8은 아무것도 말하지 않으면서 숫자처럼 보이고, 지인 둘로 만들 수 있다. 기준선은 응답에 실어 보낸다(앱이 상수를 베끼면 서버가 바꿔도 옛 숫자를 말한다) | — |
+| 31 | **⑤ universe-api 분리** — 발행물 열람·평가는 별도 배포 단위. **재화·상점·결제는 app-api에 남고** universe 앱이 그쪽을 직접 부른다(지갑에 네트워크 경계를 넣지 않는다). 판정 근거 4/4와 범위 결정은 [분산 체제 §6](./server-decomposition-plan-v1.0.md) | 분산 체제 §5 적용 |
 
 ### 1.6 universe(플레이어 앱)·창작 주체·경제 (총괄 확정 2026-07)
 
@@ -125,3 +145,13 @@
 | F5 | 에피소드 연재형 콘텐츠의 이관 품질(에피소드→scene 1:1 변환) 검증 | 이관 트랙 구현 시 |
 | F6 | **공유 유니버스 콘텐츠 구현 (K6 — 지속 고려)** — 원본 소스에 대한 또 하나의 콘텐츠 구현으로 실현. 다대다 참조가 규범이 되는 시점에 구현 형태 구체화 | 상시 고려 (Phase 1은 `source_ref` 자리만) |
 | F7 | **liv_ay_universe 소비 구조·경제** (books/reels/games/community/shop, 게임 30%·굿즈 10%+POD+예치금, 공식/2차 창작) — [universe-and-monetization 설계](./universe-and-monetization-design-v1.md) | 섹션별 Phase에 편입 (굿즈=P2, 게임=P3, reels=P4) |
+
+---
+
+## 3. 알아둘 함정
+
+- studio→media/content 도메인 교차 import는 `.importlinter`에 **승인 edge로 명시 등록**돼 있다(발행 매핑·에셋 생성). 신규 교차는 CI가 막는다.
+- 배포 단위별 라우트 표면은 `tests/test_entrypoint_surfaces.py`가 진술한다. 라우터 등록 한 줄이면 경계가 조용히 무너지는 종류다.
+- vitest는 vite6 호환 위해 3.x. RTL cleanup은 `src/test/setup.ts`에서 수동 등록한다(globals off).
+- 계약은 **좌표로 고정**한다. studio는 `scripts/sync-contract.mjs`, runtime은 `Tools~/sync-schema.py`, backend는 `sync_contract.py`로 벤더링하며, 세 스크립트 모두 **스탬프가 그대로인데 내용이 다르면 거절**한다 — 계약이 버전을 안 올리고 스키마를 바꿨다는 뜻이기 때문이다.
+- **문서 체계: 이 문서가 구현 기준 단일 참조다.** 결론↔원문 충돌 시 결론이 우선한다. 논의 이력은 각 설계 문서에 남는다.

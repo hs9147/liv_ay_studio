@@ -52,7 +52,7 @@
 
 | # | 확정 | 원문 |
 |---|------|------|
-| 17 | 배포 단위: ① app-api(기존) ② studio-api(신설 완료) ③ media-api(실측 후 분리) ④ export-workers(**건설 이연** — C9) **⑤ universe-api(신설 — 발행물 열람·평가, base 의존성만)**. 코드는 backend 모노레포 `domains/` + `shared/` + `entrypoints/`, 도메인 간 import 금지(import-linter, 기존 위반 동결 목록) | 분산 체제 v1.0, C9 |
+| 17 | 배포 단위: ① app-api(기존) ② studio-api(신설 완료) ③ media-api(실측 후 분리) ④ export-workers(**건설 이연** — C9) **⑤ universe-api(신설 — 발행물 열람·평가, base 의존성만)** **⑥ world-api(신설 — `liv_ay_world` Unity 앱 전용, 판정 근거는 그 저장소 ADR-019)**. 코드는 backend 모노레포 `domains/` + `shared/` + `entrypoints/`, 도메인 간 import 금지(import-linter, 기존 위반 동결 목록) | 분산 체제 v1.0, C9 |
 | 18 | 클라이언트 익스포트: EPUB=JSZip 직조립, PDF=Paged.js, Web Worker 실행(postMessage 3종 프로토콜), 데스크톱 기준, 탭 소실 허용, GCS 업로드 없음. 서버 신뢰 경계: 클라 산출물은 미검증 입력 — 플랫폼 유입 시 서버 검증 필수 | C1~C8 |
 | 19 | 프론트 확정: React 19+TS+Vite, TanStack Query(쓰기 REST)+Firestore 구독(읽기 전용 캐시 무효화), i18next, feature 경계, 자동 저장은 `updated_at` 조건부 쓰기(409, CRDT 없음), studio-api CORS 오리진 분리 | 아키텍처 설계 AD1~AD6 |
 | 20 | firestore.rules: `studio_projects`는 owner 읽기 전용, 쓰기 전면 차단(쓰기는 studio-api 단일 경로) | 아키텍처 설계 §4.3 |

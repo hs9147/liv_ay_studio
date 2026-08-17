@@ -204,3 +204,4 @@ universe가 실제로 부르는 엔드포인트가 2개(`/api/v1/boardgames`, `.
 | ③ media-api | — | 이연 (Step 3 실측 후) |
 | ④ export-workers | — | **건설 안 함** (C9 — 클라이언트 익스포트로 대체) |
 | ⑤ universe-api | `liv-ay-universe-api` | 신설 |
+| ⑥ world-api | `liv-ay-world-api` | 신설 — 호출자는 `liv_ay_world` Unity 앱. 판정 근거는 그 저장소의 ADR-019(이 문서의 범위 밖) |

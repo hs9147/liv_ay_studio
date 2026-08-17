@@ -25,6 +25,7 @@ flowchart TB
         STUDIOAPI["② livay-studio-api ✅ M2<br/>Pro 게이트(A-1) → 프로젝트 CRUD<br/>Dockerfile.studio (base 의존성만)"]
         MEDIAAPI["③ livay-media-api<br/>(Step 3 — 실측 후 분리)"]
         UNIVERSEAPI["⑤ livay-universe-api<br/>발행물 열람·평가 (읽기 전용)<br/>Dockerfile.universe (base만)"]
+        WORLDAPI["⑥ livay-world-api<br/>liv_ay_world Unity 앱 전용<br/>(ADR-019 — 이 저장소 범위 밖)"]
     end
 
     subgraph data["공유 데이터 계층 (단일 진실 원천 — 분리하지 않음)"]
@@ -78,6 +79,7 @@ flowchart TB
         E1["app_api.py → ①"]
         E2["studio_api.py → ② ✅"]
         E5["universe_api.py → ⑤ ✅"]
+        E6["world_api.py → ⑥ ✅"]
     end
 
     subgraph domains["app/domains (도메인 간 직접 import 금지 — import-linter CI)"]

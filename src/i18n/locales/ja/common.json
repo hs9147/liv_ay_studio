@@ -299,5 +299,14 @@
         "inconclusive": "{{detail}}局しか打てませんでした — 終局するか判断するには標本が足りません。"
       }
     }
+  },
+  "versions": {
+    "label": "v{{versionNo}}",
+    "title": "バージョン",
+    "none": "まだ凍結された版がありません。",
+    "restore": "復元",
+    "confirm": "v{{versionNo}} に戻します。現在の内容は先に新しい版として凍結されます。",
+    "restored": "復元しました。直前の状態は新しい版として残っています。",
+    "restoreFailed": "復元できませんでした。"
   }
 }

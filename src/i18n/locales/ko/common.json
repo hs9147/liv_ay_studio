@@ -299,5 +299,14 @@
         "inconclusive": "{{detail}}판밖에 못 뒀습니다 — 끝나는지 판단하기엔 표본이 모자랍니다."
       }
     }
+  },
+  "versions": {
+    "label": "v{{versionNo}}",
+    "title": "버전",
+    "none": "아직 얼린 판이 없습니다.",
+    "restore": "복원",
+    "confirm": "v{{versionNo}}로 되돌립니다. 지금 내용은 새 판으로 먼저 얼려집니다.",
+    "restored": "복원했습니다. 직전 상태는 새 버전으로 남아 있습니다.",
+    "restoreFailed": "복원하지 못했습니다."
   }
 }

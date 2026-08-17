@@ -299,5 +299,14 @@
         "inconclusive": "只走了{{detail}}局 — 样本不足以判断是否会结束。"
       }
     }
+  },
+  "versions": {
+    "label": "v{{versionNo}}",
+    "title": "版本",
+    "none": "尚无冻结的版本。",
+    "restore": "还原",
+    "confirm": "还原到 v{{versionNo}}。当前内容会先冻结为新版本。",
+    "restored": "已还原。之前的内容保留为新版本。",
+    "restoreFailed": "还原失败。"
   }
 }

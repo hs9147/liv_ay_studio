@@ -299,5 +299,14 @@
         "inconclusive": "Only {{detail}} playout(s) fit the budget — too small a sample to say whether it ends."
       }
     }
+  },
+  "versions": {
+    "label": "v{{versionNo}}",
+    "title": "Versions",
+    "none": "Nothing has been frozen yet.",
+    "restore": "Restore",
+    "confirm": "Restore v{{versionNo}}. What is there now is frozen as a new version first.",
+    "restored": "Restored. What was there is kept as a new version.",
+    "restoreFailed": "Could not restore."
   }
 }

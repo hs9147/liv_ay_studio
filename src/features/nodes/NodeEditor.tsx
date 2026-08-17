@@ -19,8 +19,10 @@ import {
   useNodes,
   usePublishVn,
   useRefUpdates,
+  useRestoreVersion,
   useSaveNode,
   useTranslate,
+  useVersions,
 } from "./useNodes";
 
 type FieldType = "text" | "textarea" | "number" | "checkbox";
@@ -297,6 +299,46 @@ function WorkActions({ node }: { node: StudioNode }) {
   );
 }
 
+function VersionPanel({ node }: { node: StudioNode }) {
+  const { t } = useTranslation();
+  const { data: versions } = useVersions(node.node_id);
+  const restore = useRestoreVersion();
+
+  // 복원은 편집 중인 초안을 덮는다. 서버가 직전 상태를 한 판 얼려 주므로 되돌릴 수는
+  // 있지만, 되돌릴 수 있다는 것과 물어보지 않아도 된다는 것은 다르다.
+  const confirmRestore = (versionNo: number) => {
+    if (!window.confirm(t("versions.confirm", { versionNo }))) return;
+    restore.mutate({ nodeId: node.node_id, versionNo });
+  };
+
+  return (
+    <section className="panel versions">
+      <h3>{t("versions.title")}</h3>
+      {(!versions || versions.length === 0) && <p>{t("versions.none")}</p>}
+      {versions && versions.length > 0 && (
+        <ul>
+          {versions.map((v) => (
+            <li key={v.version_no}>
+              <strong>{t("versions.label", { versionNo: v.version_no })}</strong>{" "}
+              <small>{v.event ?? "-"}</small>{" "}
+              <small>{v.created_at ? new Date(v.created_at).toLocaleString() : ""}</small>{" "}
+              <button
+                type="button"
+                disabled={restore.isPending}
+                onClick={() => confirmRestore(v.version_no)}
+              >
+                {t("versions.restore")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {restore.isSuccess && <p role="status">{t("versions.restored")}</p>}
+      {restore.isError && <p role="alert">{t("versions.restoreFailed")}</p>}
+    </section>
+  );
+}
+
 export function NodeEditor() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -473,6 +515,8 @@ export function NodeEditor() {
           {t("editor.deleteNode")}
         </button>
       </div>
+
+      <VersionPanel node={node} />
 
       {node.type === "work" && <WorkActions node={node} />}
     </main>

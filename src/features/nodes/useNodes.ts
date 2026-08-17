@@ -174,3 +174,33 @@ export function useApplyRefUpdate() {
     },
   });
 }
+
+export interface NodeVersion {
+  version_no: number;
+  event: string | null;
+  created_at: string;
+}
+
+export function useVersions(nodeId: string) {
+  return useQuery({
+    queryKey: ["versions", nodeId],
+    queryFn: () => api<NodeVersion[]>(`/api/v1/studio/nodes/${nodeId}/versions`),
+    retry: false,
+  });
+}
+
+/** 복원 — 서버가 **되돌리기 직전 상태를 먼저 한 판 얼린다.** 그래서 목록이 늘고,
+ *  노드 본문도 바뀌므로 둘 다 무효화한다. */
+export function useRestoreVersion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ nodeId, versionNo }: { nodeId: string; versionNo: number }) =>
+      api<StudioNode>(`/api/v1/studio/nodes/${nodeId}/versions/${versionNo}/restore`, {
+        method: "POST",
+      }),
+    onSuccess: (_res, { nodeId }) => {
+      qc.invalidateQueries({ queryKey: ["versions", nodeId] });
+      qc.invalidateQueries({ queryKey: nodeKey(nodeId) });
+    },
+  });
+}

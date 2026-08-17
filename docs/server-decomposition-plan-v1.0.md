@@ -198,6 +198,17 @@ universe가 실제로 부르는 엔드포인트가 2개(`/api/v1/boardgames`, `.
 그대로 `"게임 시작용 상세 응답"`이라 `context`·`characters`·`events`·`max_players`·
 `game_mode` 같은 VN 런타임 필드가 열람 화면에 통째로 딸려 나간다.
 
+**실제로 밟은 함정 — 열람 판정은 `is_registered`다.** community 서비스를 처음 쓸 때
+`is_published`로 걸었는데, 앱 목록(`content_service.get_content_list`)이 거르는 조건은
+`is_registered == True` + `is_deleted == False` + 비성인이다. 등록(register)이 목록에
+올라가는 단계이고, 퍼블리시는 creator 등급과 평가 점수를 더 요구하는 상위 단계라
+featured·trending에만 추가로 걸린다. `is_published`로 걸면 community가 **앱보다 좁은**
+답을 내놓는다 — 더 안전한 것이 아니라 다른 답이고, 한 스키마에 답이 둘인 상태다.
+결정 32를 보이려던 커밋에서 두 번째 해석을 만든 셈이라, 판정을 `community_service.
+is_browsable` 한 자리로 모으고 그 사실을 거기 적어 뒀다. **남은 일:** `get_content_list`가
+같은 규칙을 Firestore 질의로 인라인해 두고 있다(출시 리비전이라 지금 건드리지 않는다).
+출시 후 그쪽이 `is_browsable`을 쓰도록 모은다.
+
 **books/reels는 아직 대상이 아니다.** 서버에 산출물이 없고(EPUB은 클라이언트
 익스포트 — C1~C8, C9), 발행 경로 자체가 **D-f 미결**이다. 스키마가 정해지기 전에 짓는
 읽기 표면은 추측이다.

@@ -75,7 +75,7 @@
 | ✅ 발행 사슬 | Studio 작성 → **발행**(불변 버전) → **공개 전환** → universe 게임 섹션 노출 → Unity 런타임 수신 |
 | ✅ 평가 | 작가 전용 자동 평가(스튜디오, 플레이아웃) + 공개 사람 평가(재미·기능·난이도) |
 | ⏳ 미검증 | **실 HTTP fetch 0회**(Unity↔백엔드) · universe 앱 Flutter 툴체인 미보유 · 배포 e2e |
-| ⏳ 미착수 | Game Package의 `assets/` 절반(U6 — Unity 빌드 파이프라인 필요) · Unity as a Library 임베드(결정 26) · **universe 앱 로그인 화면** — 열람은 비로그인으로 열었지만(결정 33) 평가는 계정이 필요하다. frontend의 Google/Apple/이메일/익명 패턴을 옮기는 별건이고, 제공자 선택은 총괄 결정 |
+| ⏳ 미착수 | Game Package의 `assets/` 절반(U6 — Unity 빌드 파이프라인 필요) · Unity as a Library 임베드(결정 26) · **universe 앱 플랫폼 프로젝트** — `android/`·`ios/`가 없는 Dart 스캐폴드다. 로그인 화면은 frontend 패턴으로 구현했지만(Google·Apple·이메일, 동일 버전), `flutter create` + `flutterfire configure` + SHA-1·URL 스킴·Apple entitlement 전까지는 실제로 로그인되지 않는다. **가입 흐름(닉네임·약관·`/auth/register`)은 옮기지 않았다** — universe는 그 프로필을 쓰지 않고, 반쪽만 옮기면 약관 동의 기준이 앱마다 달라진다(총괄 확인 사항) |
 
 ### 1.5c 확정 — 발행·공개·평가 (총괄 확정 2026-08)
 

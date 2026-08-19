@@ -8,6 +8,7 @@ import { ApiError, api } from "../../shared/api/client";
 import { AudioPanel } from "./AudioPanel";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
+import { MultiplayerPanel } from "./MultiplayerPanel";
 import { SceneBodyEditor } from "./SceneBodyEditor";
 import {
   NodeType,
@@ -278,6 +279,8 @@ function WorkActions({ node }: { node: StudioNode }) {
       <ExportButton work={node} />
 
       <AudioPanel node={node} />
+
+      <MultiplayerPanel node={node} />
 
       <div className="ref-updates">
         <h4>{t("work.refTitle")}</h4>

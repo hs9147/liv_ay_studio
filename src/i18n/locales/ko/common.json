@@ -318,5 +318,46 @@
     "unowned": "미보유 — 앱 상점에서 구매",
     "empty": "고를 수 있는 트랙이 없습니다.",
     "loadFailed": "트랙 목록을 불러오지 못했습니다."
+  },
+  "multiplayer": {
+    "title": "멀티플레이 설정",
+    "solo": "1인 작품입니다. 인원을 2명 이상으로 올리면 나머지 설정이 나타납니다.",
+    "saveFailed": "설정을 저장하지 못했습니다.",
+    "field": {
+      "max_players": "최대 인원",
+      "game_mode": "진행 방식",
+      "conflict_resolution": "선택 충돌 처리",
+      "turn_time_limit": "턴 제한 시간(분)",
+      "timeout_change": "시간 초과 시 변화",
+      "allow_late_join": "중간 참가 허용",
+      "party_size_limit": "파티 최대 인원",
+      "allow_party_change": "파티 변경 허용",
+      "individual_activity_allowed": "개별 활동 허용",
+      "temp_solo_allowed": "일시 솔로 전환 허용",
+      "character_selection": "캐릭터 배정",
+      "character_selection_public": "캐릭터 선택 공개",
+      "game_rules": "게임 규칙"
+    },
+    "option": {
+      "game_mode": {
+        "sync": "턴제 — 전원 입력 후 일괄 처리",
+        "async": "실시간 — 제출 순서대로 처리"
+      },
+      "conflict_resolution": {
+        "host": "호스트 결정",
+        "majority": "다수결",
+        "first": "선착순"
+      },
+      "timeout_change": {
+        "none": "없음",
+        "minor": "경미",
+        "moderate": "일반",
+        "drastic": "급격"
+      },
+      "character_selection": {
+        "player": "플레이어가 선택",
+        "random": "랜덤 배정"
+      }
+    }
   }
 }

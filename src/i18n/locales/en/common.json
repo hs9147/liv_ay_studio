@@ -318,5 +318,46 @@
     "unowned": "Not owned — buy it in the app store",
     "empty": "No tracks available.",
     "loadFailed": "Could not load the track list."
+  },
+  "multiplayer": {
+    "title": "Multiplayer",
+    "solo": "A solo work. Raise the player count to 2 or more to see the rest.",
+    "saveFailed": "Could not save the setting.",
+    "field": {
+      "max_players": "Max players",
+      "game_mode": "Turn handling",
+      "conflict_resolution": "When choices conflict",
+      "turn_time_limit": "Turn time limit (min)",
+      "timeout_change": "On timeout",
+      "allow_late_join": "Allow late join",
+      "party_size_limit": "Max party size",
+      "allow_party_change": "Allow party changes",
+      "individual_activity_allowed": "Allow solo activity",
+      "temp_solo_allowed": "Allow temporary solo",
+      "character_selection": "Character assignment",
+      "character_selection_public": "Show who picked whom",
+      "game_rules": "Game rules"
+    },
+    "option": {
+      "game_mode": {
+        "sync": "Turn-based — resolve after everyone submits",
+        "async": "Real time — resolve in submission order"
+      },
+      "conflict_resolution": {
+        "host": "Host decides",
+        "majority": "Majority",
+        "first": "First submission"
+      },
+      "timeout_change": {
+        "none": "Nothing",
+        "minor": "Minor",
+        "moderate": "Moderate",
+        "drastic": "Drastic"
+      },
+      "character_selection": {
+        "player": "Players choose",
+        "random": "Assigned at random"
+      }
+    }
   }
 }

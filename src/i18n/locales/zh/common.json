@@ -318,5 +318,46 @@
     "unowned": "未拥有 — 请在应用商店购买",
     "empty": "没有可选的音轨。",
     "loadFailed": "无法加载音轨列表。"
+  },
+  "multiplayer": {
+    "title": "多人游玩设置",
+    "solo": "这是单人作品。将人数调至 2 人以上即可显示其余设置。",
+    "saveFailed": "无法保存设置。",
+    "field": {
+      "max_players": "最大人数",
+      "game_mode": "进行方式",
+      "conflict_resolution": "选择冲突时",
+      "turn_time_limit": "回合时限（分钟）",
+      "timeout_change": "超时变化",
+      "allow_late_join": "允许中途加入",
+      "party_size_limit": "队伍最大人数",
+      "allow_party_change": "允许更换队伍",
+      "individual_activity_allowed": "允许单独行动",
+      "temp_solo_allowed": "允许临时单人",
+      "character_selection": "角色分配",
+      "character_selection_public": "公开角色选择",
+      "game_rules": "游戏规则"
+    },
+    "option": {
+      "game_mode": {
+        "sync": "回合制 — 全员提交后统一处理",
+        "async": "实时 — 按提交顺序处理"
+      },
+      "conflict_resolution": {
+        "host": "房主决定",
+        "majority": "多数决",
+        "first": "先到先得"
+      },
+      "timeout_change": {
+        "none": "无",
+        "minor": "轻微",
+        "moderate": "一般",
+        "drastic": "剧烈"
+      },
+      "character_selection": {
+        "player": "玩家选择",
+        "random": "随机分配"
+      }
+    }
   }
 }

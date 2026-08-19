@@ -318,5 +318,46 @@
     "unowned": "未所持 — アプリのストアで購入",
     "empty": "選べるトラックがありません。",
     "loadFailed": "トラック一覧を読み込めませんでした。"
+  },
+  "multiplayer": {
+    "title": "マルチプレイ設定",
+    "solo": "1人用の作品です。人数を2人以上にすると残りの設定が表示されます。",
+    "saveFailed": "設定を保存できませんでした。",
+    "field": {
+      "max_players": "最大人数",
+      "game_mode": "進行方式",
+      "conflict_resolution": "選択が競合したとき",
+      "turn_time_limit": "ターン制限時間（分）",
+      "timeout_change": "時間切れ時の変化",
+      "allow_late_join": "途中参加を許可",
+      "party_size_limit": "パーティ最大人数",
+      "allow_party_change": "パーティ変更を許可",
+      "individual_activity_allowed": "個別行動を許可",
+      "temp_solo_allowed": "一時的なソロを許可",
+      "character_selection": "キャラクター割り当て",
+      "character_selection_public": "選択を公開",
+      "game_rules": "ゲームルール"
+    },
+    "option": {
+      "game_mode": {
+        "sync": "ターン制 — 全員の入力後に一括処理",
+        "async": "リアルタイム — 提出順に処理"
+      },
+      "conflict_resolution": {
+        "host": "ホストが決定",
+        "majority": "多数決",
+        "first": "先着順"
+      },
+      "timeout_change": {
+        "none": "なし",
+        "minor": "軽微",
+        "moderate": "標準",
+        "drastic": "大きい"
+      },
+      "character_selection": {
+        "player": "プレイヤーが選択",
+        "random": "ランダム割り当て"
+      }
+    }
   }
 }

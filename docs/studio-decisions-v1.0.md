@@ -62,7 +62,7 @@
 | 구분 | 내용 |
 |------|------|
 | ✅ 완료 | M0~M3(Phase 0) · **M4**(노드 CRUD+자동저장 409+구조 추출+Asset Library 선차감/환불+에디터 UI) · **M5**(VN 퍼블리시: 직렬화 모듈·publish 버전·에셋 복제 0건 검증·A-4 마커+앱 편집 가드) · **M6**(EPUB 워커 4-locale+판번호 · PDF Paged.js 인쇄 뷰 · 번역 초벌 · 수명주기 아카이브/복원 · 버전 목록/복원 API+export dedup) — backend 216 tests / frontend 14 tests 그린 |
-| 잔여 | 실환경 e2e(재배포→앱 플레이 완주 — 게이트 판정) · 아카이브 코호트 스캔 admin 라우트(ops) · 버전 목록/복원 UI · **에디터 기준선(A-5) 갭: 기능 동등 복제(오디오·멀티·스냅샷·평가) + 시각화·DnD** |
+| 잔여 | 실환경 e2e(재배포→앱 플레이 완주 — 게이트 판정) · 아카이브 코호트 스캔 admin 라우트(ops) · **에디터 기준선(A-5) 갭: 오디오·멀티 설정·평가 연동 화면 없음**(실측 — `src`에 audio/bgm·max_players·eval 문자열 0건). 버전 목록/복원 UI와 DnD 정렬(`NodeListScreen`)은 구현됨 |
 | 부가 트랙 (게이트 불포함) | 이관(import)/해제(release) · 발행 전 diff · import/release 버전 기록 |
 | Phase 1 게이트 (불변) | ① 스튜디오 작성 콘텐츠가 앱에서 플레이 완주 ② 4개 locale EPUB/PDF 다운로드 |
 

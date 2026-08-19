@@ -308,5 +308,15 @@
     "confirm": "Restore v{{versionNo}}. What is there now is frozen as a new version first.",
     "restored": "Restored. What was there is kept as a new version.",
     "restoreFailed": "Could not restore."
+  },
+  "audio": {
+    "title": "Theme BGM",
+    "none": "No theme picked.",
+    "selected": "Picked theme",
+    "pick": "Pick",
+    "clear": "Clear",
+    "unowned": "Not owned — buy it in the app store",
+    "empty": "No tracks available.",
+    "loadFailed": "Could not load the track list."
   }
 }

@@ -308,5 +308,15 @@
     "confirm": "还原到 v{{versionNo}}。当前内容会先冻结为新版本。",
     "restored": "已还原。之前的内容保留为新版本。",
     "restoreFailed": "还原失败。"
+  },
+  "audio": {
+    "title": "主题BGM",
+    "none": "尚未选择主题。",
+    "selected": "已选主题",
+    "pick": "选择",
+    "clear": "取消",
+    "unowned": "未拥有 — 请在应用商店购买",
+    "empty": "没有可选的音轨。",
+    "loadFailed": "无法加载音轨列表。"
   }
 }

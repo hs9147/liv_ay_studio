@@ -103,6 +103,25 @@ export function useSaveNode() {
   });
 }
 
+// BGM 카탈로그 — 플랫폼 기본 + 작가가 구매한 것 + 작가가 앱에서 생성한 것.
+// app-api와 **같은 라우터**를 studio-api가 마운트한 것이라 경로가 같다(결정 32).
+export interface AudioCatalogItem {
+  item_id: string;
+  catalog_item_id?: string;
+  name: string;
+  url: string;
+  owned: boolean;
+}
+
+export function useAudioCatalog() {
+  return useQuery({
+    queryKey: ["audio-catalog"],
+    queryFn: async () =>
+      (await api<{ items: AudioCatalogItem[] }>("/api/v1/audio/catalog?category=bgm")).items,
+    retry: false,
+  });
+}
+
 export function useExtract() {
   const qc = useQueryClient();
   return useMutation({

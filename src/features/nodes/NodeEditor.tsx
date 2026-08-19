@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, api } from "../../shared/api/client";
+import { AudioPanel } from "./AudioPanel";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import { SceneBodyEditor } from "./SceneBodyEditor";
@@ -275,6 +276,8 @@ function WorkActions({ node }: { node: StudioNode }) {
       )}
 
       <ExportButton work={node} />
+
+      <AudioPanel node={node} />
 
       <div className="ref-updates">
         <h4>{t("work.refTitle")}</h4>

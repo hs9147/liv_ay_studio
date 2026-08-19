@@ -359,5 +359,28 @@
         "random": "随机分配"
       }
     }
+  },
+  "eval": {
+    "title": "评价与登记",
+    "notPublished": "请先发行，然后才能评价。",
+    "run": "进行评价",
+    "running": "评价中…",
+    "score": "总分 {{total}}",
+    "registered": "已登记（不公开）。公开需在应用中操作。",
+    "register": "作品登记",
+    "registering": "登记中…",
+    "cooldown": "暂时无法重新评价，{{at}} 之后可再试。以下是上次结果。",
+    "axis": {
+      "originality": "独创性 {{score}}",
+      "immersion": "沉浸感 {{score}}",
+      "character_appeal": "角色魅力 {{score}}",
+      "interactivity": "互动性 {{score}}"
+    },
+    "error": {
+      "default": "请求未能完成。",
+      "STUDIO_WORK_NOT_PUBLISHED": "请先发行。",
+      "EVAL_SCORE_INSUFFICIENT": "分数未达到登记标准。",
+      "CONTENT_SUITABILITY_CHECK_FAILED": "未通过适合性检查。"
+    }
   }
 }

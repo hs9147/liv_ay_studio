@@ -359,5 +359,28 @@
         "random": "랜덤 배정"
       }
     }
+  },
+  "eval": {
+    "title": "평가·등록",
+    "notPublished": "먼저 발행해야 평가할 수 있습니다.",
+    "run": "평가 실행",
+    "running": "평가 중…",
+    "score": "총점 {{total}}점",
+    "registered": "작품등록(비공개) 되었습니다. 공개 전환은 앱에서 합니다.",
+    "register": "작품등록",
+    "registering": "등록 중…",
+    "cooldown": "아직 재평가할 수 없습니다. {{at}} 이후에 다시 됩니다. 아래는 지난 결과입니다.",
+    "axis": {
+      "originality": "독창성 {{score}}",
+      "immersion": "몰입도 {{score}}",
+      "character_appeal": "캐릭터 매력 {{score}}",
+      "interactivity": "상호작용 {{score}}"
+    },
+    "error": {
+      "default": "요청을 처리하지 못했습니다.",
+      "STUDIO_WORK_NOT_PUBLISHED": "먼저 발행해야 합니다.",
+      "EVAL_SCORE_INSUFFICIENT": "점수가 등록 기준에 미치지 못합니다.",
+      "CONTENT_SUITABILITY_CHECK_FAILED": "적합성 검사를 통과하지 못했습니다."
+    }
   }
 }

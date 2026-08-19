@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError, api } from "../../shared/api/client";
 import { AudioPanel } from "./AudioPanel";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
+import { EvalPanel } from "./EvalPanel";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import { MultiplayerPanel } from "./MultiplayerPanel";
 import { SceneBodyEditor } from "./SceneBodyEditor";
@@ -281,6 +282,8 @@ function WorkActions({ node }: { node: StudioNode }) {
       <AudioPanel node={node} />
 
       <MultiplayerPanel node={node} />
+
+      <EvalPanel node={node} />
 
       <div className="ref-updates">
         <h4>{t("work.refTitle")}</h4>

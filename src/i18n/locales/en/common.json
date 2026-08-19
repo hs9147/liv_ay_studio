@@ -359,5 +359,28 @@
         "random": "Assigned at random"
       }
     }
+  },
+  "eval": {
+    "title": "Evaluation & registration",
+    "notPublished": "Publish first, then it can be evaluated.",
+    "run": "Evaluate",
+    "running": "Evaluating…",
+    "score": "Total {{total}}",
+    "registered": "Registered (private). Going public happens in the app.",
+    "register": "Register",
+    "registering": "Registering…",
+    "cooldown": "Not yet. You can evaluate again after {{at}}. Below is the last result.",
+    "axis": {
+      "originality": "Originality {{score}}",
+      "immersion": "Immersion {{score}}",
+      "character_appeal": "Character appeal {{score}}",
+      "interactivity": "Interactivity {{score}}"
+    },
+    "error": {
+      "default": "The request did not go through.",
+      "STUDIO_WORK_NOT_PUBLISHED": "Publish it first.",
+      "EVAL_SCORE_INSUFFICIENT": "The score is below the bar for registering.",
+      "CONTENT_SUITABILITY_CHECK_FAILED": "It did not pass the suitability check."
+    }
   }
 }

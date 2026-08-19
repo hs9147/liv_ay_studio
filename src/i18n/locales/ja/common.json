@@ -359,5 +359,28 @@
         "random": "ランダム割り当て"
       }
     }
+  },
+  "eval": {
+    "title": "評価・登録",
+    "notPublished": "先に発行すると評価できます。",
+    "run": "評価する",
+    "running": "評価中…",
+    "score": "総合 {{total}}点",
+    "registered": "作品登録（非公開）しました。公開はアプリで行います。",
+    "register": "作品登録",
+    "registering": "登録中…",
+    "cooldown": "まだ再評価できません。{{at}} 以降に可能です。以下は前回の結果です。",
+    "axis": {
+      "originality": "独創性 {{score}}",
+      "immersion": "没入感 {{score}}",
+      "character_appeal": "キャラクター魅力 {{score}}",
+      "interactivity": "相互作用 {{score}}"
+    },
+    "error": {
+      "default": "リクエストを処理できませんでした。",
+      "STUDIO_WORK_NOT_PUBLISHED": "先に発行してください。",
+      "EVAL_SCORE_INSUFFICIENT": "登録基準に達していません。",
+      "CONTENT_SUITABILITY_CHECK_FAILED": "適合性チェックを通過できませんでした。"
+    }
   }
 }

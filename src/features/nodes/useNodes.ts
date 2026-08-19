@@ -134,6 +134,34 @@ export function useExtract() {
   });
 }
 
+// 발행 다음 관문 — 평가·등록 (결정 3). 점수 기준은 서버에만 있다.
+export interface EvalResult {
+  total?: number;
+  originality?: number;
+  immersion?: number;
+  character_appeal?: number;
+  interactivity?: number;
+  message?: string;
+  reason?: string;
+  cooldown?: boolean;
+  next_evaluation_at?: string;
+}
+
+export function useEvaluatePublished() {
+  return useMutation({
+    mutationFn: (workNodeId: string) =>
+      api<EvalResult>(`/api/v1/studio/nodes/${workNodeId}/publish/evaluate`, { method: "POST" }),
+  });
+}
+
+export function useRegisterPublished() {
+  return useMutation({
+    mutationFn: (workNodeId: string) =>
+      api<{ status: string; message?: string }>(
+        `/api/v1/studio/nodes/${workNodeId}/publish/register`, { method: "POST" }),
+  });
+}
+
 export function useGenerateAsset() {
   const qc = useQueryClient();
   return useMutation({

@@ -317,7 +317,15 @@
     "clear": "取消",
     "unowned": "未拥有 — 请在应用商店购买",
     "empty": "没有可选的音轨。",
-    "loadFailed": "无法加载音轨列表。"
+    "loadFailed": "无法加载音轨列表。",
+    "characterTitle": "角色情绪BGM",
+    "noPick": "不选择",
+    "emotion": {
+      "희": "喜",
+      "노": "怒",
+      "애": "哀",
+      "락": "乐"
+    }
   },
   "multiplayer": {
     "title": "多人游玩设置",

@@ -317,7 +317,15 @@
     "clear": "Clear",
     "unowned": "Not owned — buy it in the app store",
     "empty": "No tracks available.",
-    "loadFailed": "Could not load the track list."
+    "loadFailed": "Could not load the track list.",
+    "characterTitle": "Per-character BGM",
+    "noPick": "None",
+    "emotion": {
+      "희": "Joy",
+      "노": "Anger",
+      "애": "Sorrow",
+      "락": "Calm"
+    }
   },
   "multiplayer": {
     "title": "Multiplayer",

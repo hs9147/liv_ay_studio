@@ -235,6 +235,8 @@ function AssetRefField({
 
 function WorkActions({ node }: { node: StudioNode }) {
   const { t } = useTranslation();
+  // 인물별 BGM은 이 Work가 참조하는 인물에만 물어본다.
+  const { data: characters } = useNodes("character");
   const publish = usePublishVn();
   const translate = useTranslate();
   const applyRef = useApplyRefUpdate();
@@ -279,7 +281,7 @@ function WorkActions({ node }: { node: StudioNode }) {
 
       <ExportButton work={node} />
 
-      <AudioPanel node={node} />
+      <AudioPanel node={node} characters={characters ?? []} />
 
       <MultiplayerPanel node={node} />
 

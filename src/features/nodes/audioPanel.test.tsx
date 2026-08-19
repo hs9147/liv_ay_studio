@@ -35,6 +35,13 @@ const CATALOG = [
   { item_id: "bgm_locked", name: "폭풍 서곡", url: "https://cdn/locked.mp3", owned: false },
 ];
 
+const CAST = [
+  { node_id: "nd_c1", type: "character", owner_uid: "u", version: 1, order: 0,
+    updated_at: "2026-08-18T00:00:00Z", static: { name: "리나" } },
+  { node_id: "nd_c2", type: "character", owner_uid: "u", version: 1, order: 1,
+    updated_at: "2026-08-18T00:00:00Z", static: { name: "세라" } },
+];
+
 function server(work: Record<string, unknown> = WORK) {
   const calls: { path: string; method: string; body?: unknown }[] = [];
   vi.mocked(api).mockImplementation((path: string, init?: RequestInit) => {
@@ -44,6 +51,7 @@ function server(work: Record<string, unknown> = WORK) {
       body: init?.body ? JSON.parse(init.body as string) : undefined,
     });
     if (path.startsWith("/api/v1/audio/catalog")) return Promise.resolve({ items: CATALOG });
+    if (path.includes("type=character")) return Promise.resolve(CAST);
     if (path.endsWith("/versions")) return Promise.resolve([]);
     if (path.endsWith("/ref-updates")) return Promise.resolve([]);
     if (path.includes("type=")) return Promise.resolve([]);
@@ -123,6 +131,55 @@ describe("메인 테마 BGM", () => {
       expect((patch?.body as { data: { publish_settings: { audio: { theme_bgm: unknown } } } })
         .data.publish_settings.audio.theme_bgm).toBeNull();
     });
+  });
+
+  it("Work가 참조하는 인물에만 정서 BGM을 묻는다", async () => {
+    // 참조하지 않는 인물의 트랙은 발행 때 버려진다 — 물어보면 사라질 답을 받는 셈이다.
+    server({ ...WORK, refs: [{ node_id: "nd_c1" }] });
+    renderEditor();
+
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("audio.characterTitle"))).toBeInTheDocument(),
+    );
+    expect(screen.getByText("리나")).toBeInTheDocument();
+    expect(screen.queryByText("세라")).not.toBeInTheDocument();
+  });
+
+  it("인물 정서 트랙은 node_id로 저장된다", async () => {
+    // 층마다 키가 다르다: 여기는 node_id, 발행이 이름으로, content가 char_ id로 바꾼다.
+    // 이름으로 저장하면 인물 이름을 고칠 때 트랙이 딸려오지 않는다.
+    const calls = server({ ...WORK, refs: [{ node_id: "nd_c1" }] });
+    renderEditor();
+
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("audio.characterTitle"))).toBeInTheDocument(),
+    );
+    fireEvent.change(screen.getByLabelText(i18n.t("audio.emotion.희")), {
+      target: { value: "https://cdn/owned.mp3" },
+    });
+
+    await waitFor(() => {
+      const patch = calls.find((c) => c.method === "PATCH");
+      expect(patch?.body).toMatchObject({
+        data: {
+          publish_settings: {
+            audio: { character_bgm: { nd_c1: { "희": { url: "https://cdn/owned.mp3" } } } },
+          },
+        },
+      });
+    });
+  });
+
+  it("정서 선택지에 미보유 트랙은 없다", async () => {
+    server({ ...WORK, refs: [{ node_id: "nd_c1" }] });
+    renderEditor();
+
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("audio.characterTitle"))).toBeInTheDocument(),
+    );
+    const select = screen.getByLabelText(i18n.t("audio.emotion.노"));
+    expect(select).toHaveTextContent("달빛 왈츠");
+    expect(select).not.toHaveTextContent("폭풍 서곡");
   });
 
   it("work가 아닌 노드에는 뜨지 않는다", async () => {

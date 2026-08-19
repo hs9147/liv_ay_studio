@@ -4,39 +4,62 @@
 // 발행된 content_id를 요구해서 발행 전에는 부를 수 없고, 미보유 트랙은 앱 상점에서
 // 산다. 그래서 여기는 목록에서 하나 고르는 화면이다.
 //
-// 인물별 정서 BGM은 없다. 그 키는 발행 시점에 서버가 새로 매기는 char_ id라 발행 전에
-// 알 수 없고, 이름으로 넣으면 런타임 조회가 조용히 빗나간다 — 서버의 발행 매핑도 같은
-// 이유로 싣지 않는다.
+// 인물별 정서 BGM은 **node_id로 저장한다.** 발행이 그것을 이름으로 바꾸고, content가
+// 이름을 char_ id로 바꾼다 — 각 층이 자기가 아는 키를 쓴다. 여기서 이름으로 저장하면
+// 인물 이름을 고칠 때 트랙이 딸려오지 않고, char_ id는 발행 전에는 존재하지 않는다.
 import { useTranslation } from "react-i18next";
 
-import { StudioNode, useAudioCatalog, useSaveNode } from "./useNodes";
+import { StudioNode, nodeLabel, useAudioCatalog, useSaveNode } from "./useNodes";
 
 export interface AudioTrack {
   url: string;
   catalog_item_id?: string;
 }
 
+type AudioSettings = {
+  theme_bgm?: AudioTrack | null;
+  character_bgm?: Record<string, Record<string, AudioTrack | null>>;
+};
+
+function audioOf(node: StudioNode): AudioSettings {
+  return (node.publish_settings as { audio?: AudioSettings } | undefined)?.audio ?? {};
+}
+
 export function themeBgmOf(node: StudioNode): AudioTrack | null {
-  const settings = node.publish_settings as { audio?: { theme_bgm?: AudioTrack | null } } | undefined;
-  const theme = settings?.audio?.theme_bgm;
+  const theme = audioOf(node).theme_bgm;
   return theme && theme.url ? theme : null;
 }
 
-export function AudioPanel({ node }: { node: StudioNode }) {
+// 런타임이 아는 네 정서. 이 목록은 서버의 BGM 힌트 계산과 같은 것이라 늘리려면
+// 양쪽을 같이 봐야 한다.
+const EMOTIONS = ["희", "노", "애", "락"] as const;
+
+export function AudioPanel({ node, characters = [] }: { node: StudioNode; characters?: StudioNode[] }) {
   const { t } = useTranslation();
   const { data: items, isError } = useAudioCatalog();
   const saveNode = useSaveNode();
 
+  const audio = audioOf(node);
   const current = themeBgmOf(node);
+  const owned = (items ?? []).filter((i) => i.owned);
 
-  const pick = (track: AudioTrack | null) =>
+  // 이 Work가 참조하는 인물만. 참조하지 않는 인물의 트랙은 발행 때 버려진다.
+  const refIds = new Set(((node.refs as { node_id: string }[] | undefined) ?? []).map((r) => r.node_id));
+  const cast = characters.filter((c) => refIds.has(c.node_id));
+
+  const save = (settings: AudioSettings) =>
     saveNode.mutate({
       nodeId: node.node_id,
       baseUpdatedAt: node.updated_at,
-      // 서버가 깊은 병합을 하므로 오디오 부분만 보낸다. 해제는 null — 발행 매핑이
-      // 빈 값을 "테마 없음"으로 읽는다.
-      data: { publish_settings: { audio: { theme_bgm: track } } },
+      // 서버가 깊은 병합을 하므로 바뀐 부분만 보낸다. 해제는 null — 발행 매핑이
+      // 빈 값을 "고르지 않음"으로 읽는다.
+      data: { publish_settings: { audio: settings } },
     });
+
+  const pick = (track: AudioTrack | null) => save({ theme_bgm: track });
+
+  const pickForCharacter = (charNodeId: string, emotion: string, url: string) =>
+    save({ character_bgm: { [charNodeId]: { [emotion]: url ? { url } : null } } });
 
   return (
     <section className="panel audio-panel">
@@ -56,6 +79,31 @@ export function AudioPanel({ node }: { node: StudioNode }) {
       )}
 
       {items && items.length === 0 && <p>{t("audio.empty")}</p>}
+
+      {cast.length > 0 && (
+        <div className="character-bgm">
+          <h5>{t("audio.characterTitle")}</h5>
+          {cast.map((c) => (
+            <fieldset key={c.node_id}>
+              <legend>{nodeLabel(c) || c.node_id}</legend>
+              {EMOTIONS.map((emotion) => (
+                <label key={emotion}>
+                  {t(`audio.emotion.${emotion}`)}
+                  <select
+                    value={audio.character_bgm?.[c.node_id]?.[emotion]?.url ?? ""}
+                    onChange={(e) => pickForCharacter(c.node_id, emotion, e.target.value)}
+                  >
+                    <option value="">{t("audio.noPick")}</option>
+                    {owned.map((item) => (
+                      <option key={item.item_id} value={item.url}>{item.name}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+      )}
 
       <ul>
         {(items ?? []).map((item) => (

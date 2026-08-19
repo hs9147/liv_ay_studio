@@ -13,6 +13,8 @@ import {
   useCreateNode,
   useDeleteNode,
   useExtract,
+  useImportCandidates,
+  useImportContent,
   useNodes,
   useSaveNode,
 } from "./useNodes";
@@ -40,6 +42,49 @@ function ExtractPanel() {
       </button>
       {extract.isSuccess && <p role="status">{t("extract.done")}</p>}
       {extract.isError && <p role="alert">{t("extract.failed")}</p>}
+    </section>
+  );
+}
+
+/// 이관 — 앱에서 만든 작품을 Studio로 가져온다 (결정 5).
+///
+/// 이관하면 그 작품의 **앱 편집 경로가 막힌다**(A-4 마커). 되돌리는 것은 해제이고,
+/// 그건 작품 편집 화면에 있다. 이미 Studio가 맡은 것은 목록에 그대로 두되 이관할 수
+/// 없게 둔다 — 사라지면 작가가 자기 작품이 어디 갔는지 알 수 없다.
+function ImportPanel() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { data: candidates, isError } = useImportCandidates();
+  const importContent = useImportContent();
+
+  const run = (contentId: string) => {
+    if (!window.confirm(t("import.confirm"))) return;
+    importContent.mutate(contentId, {
+      onSuccess: (res) => navigate(`/nodes/${res.work_node_id}`),
+    });
+  };
+
+  return (
+    <section className="panel import-panel">
+      <h3>{t("import.title")}</h3>
+      <p>{t("import.description")}</p>
+      {isError && <p role="alert">{t("import.loadFailed")}</p>}
+      {candidates && candidates.length === 0 && <p>{t("import.none")}</p>}
+      <ul>
+        {(candidates ?? []).map((c) => (
+          <li key={c.content_id}>
+            <span>{c.title || c.content_id}</span>
+            {c.managed_by_studio ? (
+              <span className="import-managed">{t("import.alreadyManaged")}</span>
+            ) : (
+              <button type="button" disabled={importContent.isPending} onClick={() => run(c.content_id)}>
+                {importContent.isPending ? t("import.running") : t("import.run")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {importContent.isError && <p role="alert">{t("import.failed")}</p>}
     </section>
   );
 }
@@ -88,6 +133,7 @@ export function NodeListScreen() {
   return (
     <main className="node-list">
       <ExtractPanel />
+      <ImportPanel />
       <AssetPanel />
 
       <section className="panel">

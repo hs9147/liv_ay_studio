@@ -173,6 +173,35 @@ export function useReleasePublication() {
   });
 }
 
+// 이관 — 앱에서 만든 작품을 노드 그래프로 되돌린다 (결정 5).
+export interface ImportCandidate {
+  content_id: string;
+  title: string;
+  is_adult: boolean;
+  managed_by_studio: boolean;
+}
+
+export function useImportCandidates() {
+  return useQuery({
+    queryKey: ["import-candidates"],
+    queryFn: () => api<ImportCandidate[]>("/api/v1/studio/nodes/import/candidates"),
+    retry: false,
+  });
+}
+
+export function useImportContent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (contentId: string) =>
+      api<{ work_node_id: string; created: Record<string, number> }>(
+        `/api/v1/studio/nodes/import/${contentId}`, { method: "POST" }),
+    onSuccess: () => {
+      invalidateNodes(qc);
+      qc.invalidateQueries({ queryKey: ["import-candidates"] });
+    },
+  });
+}
+
 export function useGenerateAsset() {
   const qc = useQueryClient();
   return useMutation({

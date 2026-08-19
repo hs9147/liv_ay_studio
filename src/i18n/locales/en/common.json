@@ -396,5 +396,16 @@
     "running": "Releasing…",
     "done": "Released. The app edits this work now, and the next publish creates a new one.",
     "confirm": "Editing rights go back to the app. Publishing this work again will create a new one instead of updating the existing one. Release?"
+  },
+  "import": {
+    "title": "Import from the app",
+    "description": "Bring a work you made in the app into Studio. Once imported, the app can no longer edit it — Studio holds the original.",
+    "run": "Import",
+    "running": "Importing…",
+    "none": "Nothing to import.",
+    "alreadyManaged": "Already in Studio",
+    "loadFailed": "Could not load your works.",
+    "failed": "Import failed.",
+    "confirm": "The app will stop being able to edit this work, and Studio becomes the original. You can undo this by releasing it from the work screen. Import?"
   }
 }

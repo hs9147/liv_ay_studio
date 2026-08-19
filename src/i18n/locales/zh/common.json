@@ -390,5 +390,11 @@
       "EVAL_SCORE_INSUFFICIENT": "分数未达到登记标准。",
       "CONTENT_SUITABILITY_CHECK_FAILED": "未通过适合性检查。"
     }
+  },
+  "release": {
+    "run": "解除 Studio 关联",
+    "running": "解除中…",
+    "done": "已解除。该发行内容此后在应用中编辑，下次发行会生成新作品。",
+    "confirm": "发行内容的编辑权将回到应用。再次发行此 Work 会新建作品，而不是更新现有作品。要解除吗？"
   }
 }

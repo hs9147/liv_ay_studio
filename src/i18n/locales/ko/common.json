@@ -390,5 +390,11 @@
       "EVAL_SCORE_INSUFFICIENT": "점수가 등록 기준에 미치지 못합니다.",
       "CONTENT_SUITABILITY_CHECK_FAILED": "적합성 검사를 통과하지 못했습니다."
     }
+  },
+  "release": {
+    "run": "Studio 연결 해제",
+    "running": "해제 중…",
+    "done": "해제했습니다. 이 발행물은 이제 앱에서 편집합니다. 다음 발행은 새 작품으로 나갑니다.",
+    "confirm": "발행물의 편집권이 앱으로 돌아갑니다. 이 Work를 다시 발행하면 기존 발행물을 고치는 대신 새 작품이 만들어집니다. 해제할까요?"
   }
 }

@@ -8,7 +8,12 @@
 import { useTranslation } from "react-i18next";
 
 import { ApiError } from "../../shared/api/client";
-import { StudioNode, useEvaluatePublished, useRegisterPublished } from "./useNodes";
+import {
+  StudioNode,
+  useEvaluatePublished,
+  useRegisterPublished,
+  useReleasePublication,
+} from "./useNodes";
 
 const AXES = ["originality", "immersion", "character_appeal", "interactivity"] as const;
 
@@ -16,6 +21,7 @@ export function EvalPanel({ node }: { node: StudioNode }) {
   const { t } = useTranslation();
   const evaluate = useEvaluatePublished();
   const register = useRegisterPublished();
+  const release = useReleasePublication();
 
   // 아직 한 번도 발행하지 않았으면 평가할 대상이 없다 — 서버도 같은 답을 하지만,
   // 누를 수 없는 버튼을 눌러 보게 하지는 않는다.
@@ -70,6 +76,22 @@ export function EvalPanel({ node }: { node: StudioNode }) {
 
       {register.isError && <p role="alert">{failure(register.error)}</p>}
       {register.isSuccess && <p role="status">{t("eval.registered")}</p>}
+
+      {/* 해제 — 되돌리는 동작이 아니다. 앱이 그 발행물을 편집하기 시작하고, 다음 발행은
+          새 작품으로 나간다(결정 5). 그래서 묻고 나서 보낸다. */}
+      <button
+        type="button"
+        disabled={!published || release.isPending}
+        onClick={() => {
+          if (!window.confirm(t("release.confirm"))) return;
+          release.mutate(node.node_id);
+        }}
+      >
+        {release.isPending ? t("release.running") : t("release.run")}
+      </button>
+
+      {release.isError && <p role="alert">{failure(release.error)}</p>}
+      {release.isSuccess && <p role="status">{t("release.done")}</p>}
     </section>
   );
 }

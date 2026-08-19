@@ -390,5 +390,11 @@
       "EVAL_SCORE_INSUFFICIENT": "The score is below the bar for registering.",
       "CONTENT_SUITABILITY_CHECK_FAILED": "It did not pass the suitability check."
     }
+  },
+  "release": {
+    "run": "Release from Studio",
+    "running": "Releasing…",
+    "done": "Released. The app edits this work now, and the next publish creates a new one.",
+    "confirm": "Editing rights go back to the app. Publishing this work again will create a new one instead of updating the existing one. Release?"
   }
 }

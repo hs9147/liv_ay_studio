@@ -31,7 +31,7 @@ const WORK = {
   studio: { published: [{ content_id: "cnt_1", publish_no: 1 }] },
 };
 
-type Reply = { eval?: unknown; register?: unknown };
+type Reply = { eval?: unknown; register?: unknown; release?: unknown };
 
 function server(work: Record<string, unknown> = WORK, reply: Reply = {}) {
   const calls: string[] = [];
@@ -44,6 +44,10 @@ function server(work: Record<string, unknown> = WORK, reply: Reply = {}) {
     }
     if (path.endsWith("/publish/register")) {
       const r = reply.register ?? { status: "registered" };
+      return r instanceof Error ? Promise.reject(r) : Promise.resolve(r);
+    }
+    if (path.endsWith("/publish/release")) {
+      const r = reply.release ?? { released: ["cnt_1"] };
       return r instanceof Error ? Promise.reject(r) : Promise.resolve(r);
     }
     if (path.startsWith("/api/v1/audio/catalog")) return Promise.resolve({ items: [] });
@@ -143,6 +147,48 @@ describe("평가·등록", () => {
     fireEvent.click(screen.getByText(i18n.t("eval.register")));
 
     await waitFor(() => expect(screen.getByText(i18n.t("eval.registered"))).toBeInTheDocument());
+  });
+
+  it("해제는 확인을 받고 나서 보낸다", async () => {
+    // 되돌리는 동작이 아니다: 앱이 그 발행물을 편집하기 시작하고, 다음 발행은 새 작품이
+    // 된다(결정 5). 실수로 눌러 일어날 일이 아니다.
+    const calls = server();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderEditor();
+
+    await waitFor(() => expect(screen.getByText(i18n.t("release.run"))).toBeInTheDocument());
+    fireEvent.click(screen.getByText(i18n.t("release.run")));
+
+    expect(confirm).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(calls).toContain("POST /api/v1/studio/nodes/nd_w/publish/release"),
+    );
+    expect(screen.getByText(i18n.t("release.done"))).toBeInTheDocument();
+  });
+
+  it("해제를 취소하면 아무것도 보내지 않는다", async () => {
+    const calls = server();
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderEditor();
+
+    await waitFor(() => expect(screen.getByText(i18n.t("release.run"))).toBeInTheDocument());
+    fireEvent.click(screen.getByText(i18n.t("release.run")));
+
+    // mutate()는 비동기다 — 큐가 비워질 때까지 기다린 뒤에 봐야 "안 보냈다"가 검사된다.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(calls.filter((c) => c.includes("/release"))).toEqual([]);
+  });
+
+  it("발행 전에는 해제할 것도 없다", async () => {
+    const calls = server({ ...WORK, studio: {} });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderEditor();
+
+    await waitFor(() => expect(screen.getByText(i18n.t("release.run"))).toBeInTheDocument());
+    fireEvent.click(screen.getByText(i18n.t("release.run")));
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(calls.filter((c) => c.includes("/release"))).toEqual([]);
   });
 
   it("work가 아닌 노드에는 뜨지 않는다", async () => {

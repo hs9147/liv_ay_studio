@@ -162,6 +162,17 @@ export function useRegisterPublished() {
   });
 }
 
+// 해제 — A-4 마커를 내리고 Studio 연결을 끊는다 (결정 5). 만료 구독자도 부를 수 있다.
+export function useReleasePublication() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (workNodeId: string) =>
+      api<{ released: string[] }>(`/api/v1/studio/nodes/${workNodeId}/publish/release`,
+        { method: "POST" }),
+    onSuccess: (_res, workNodeId) => qc.invalidateQueries({ queryKey: nodeKey(workNodeId) }),
+  });
+}
+
 export function useGenerateAsset() {
   const qc = useQueryClient();
   return useMutation({

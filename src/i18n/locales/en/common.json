@@ -407,5 +407,26 @@
     "loadFailed": "Could not load your works.",
     "failed": "Import failed.",
     "confirm": "The app will stop being able to edit this work, and Studio becomes the original. You can undo this by releasing it from the work screen. Import?"
+  },
+  "diff": {
+    "loading": "Checking what changed…",
+    "none": "Nothing changed since the last publish.",
+    "firstPublish": "First publish — all of it is new.",
+    "failed": "Could not check what changed.",
+    "nothing": "none",
+    "scenes": "{{label}}: {{before}} → {{after}}, {{changed}} rewritten",
+    "members": "{{label}}: added {{added}} · removed {{removed}}",
+    "changed": "{{label}}: changed",
+    "replaced": "{{label}}: {{from}} → {{to}}",
+    "field": {
+      "title": "Title",
+      "synopsis": "Synopsis",
+      "is_adult": "Adult flag",
+      "characters": "Cast",
+      "scenes": "Scenes",
+      "events": "Events",
+      "audio_settings": "Audio",
+      "multiplayer": "Multiplayer"
+    }
   }
 }

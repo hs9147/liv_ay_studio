@@ -407,5 +407,26 @@
     "loadFailed": "作品一覧を読み込めませんでした。",
     "failed": "移管できませんでした。",
     "confirm": "この作品はアプリで編集できなくなり、Studio が原本になります。戻すには作品画面で解除します。移管しますか？"
+  },
+  "diff": {
+    "loading": "変更点を確認中…",
+    "none": "前回の発行から変わったものはありません。",
+    "firstPublish": "初回の発行です — すべて新規です。",
+    "failed": "変更点を確認できませんでした。",
+    "nothing": "なし",
+    "scenes": "{{label}}: {{before}}件 → {{after}}件、{{changed}}件を修正",
+    "members": "{{label}}: 追加 {{added}} · 削除 {{removed}}",
+    "changed": "{{label}}: 変更あり",
+    "replaced": "{{label}}: {{from}} → {{to}}",
+    "field": {
+      "title": "タイトル",
+      "synopsis": "あらすじ",
+      "is_adult": "成人設定",
+      "characters": "登場人物",
+      "scenes": "シーン",
+      "events": "イベント",
+      "audio_settings": "オーディオ",
+      "multiplayer": "マルチプレイ設定"
+    }
   }
 }

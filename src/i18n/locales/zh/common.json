@@ -407,5 +407,26 @@
     "loadFailed": "无法加载作品列表。",
     "failed": "迁入失败。",
     "confirm": "该作品将无法在应用中编辑，Studio 成为原本。如需撤销，可在作品页面解除。要迁入吗？"
+  },
+  "diff": {
+    "loading": "正在确认变更…",
+    "none": "自上次发行以来没有变更。",
+    "firstPublish": "首次发行 — 全部为新内容。",
+    "failed": "无法确认变更。",
+    "nothing": "无",
+    "scenes": "{{label}}：{{before}} 个 → {{after}} 个，修改 {{changed}} 个",
+    "members": "{{label}}：新增 {{added}} · 移除 {{removed}}",
+    "changed": "{{label}}：有变更",
+    "replaced": "{{label}}：{{from}} → {{to}}",
+    "field": {
+      "title": "标题",
+      "synopsis": "简介",
+      "is_adult": "成人设置",
+      "characters": "登场人物",
+      "scenes": "场景",
+      "events": "事件",
+      "audio_settings": "音频",
+      "multiplayer": "多人设置"
+    }
   }
 }

@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError, api } from "../../shared/api/client";
 import { AudioPanel } from "./AudioPanel";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
-import { EvalPanel } from "./EvalPanel";
+import { EvalPanel, PublishDiff } from "./EvalPanel";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import { MultiplayerPanel } from "./MultiplayerPanel";
 import { SceneBodyEditor } from "./SceneBodyEditor";
@@ -247,6 +247,9 @@ function WorkActions({ node }: { node: StudioNode }) {
       <h3>{t("editor.type.work")}</h3>
 
       <Link className="preview-link" to={`/preview/${node.node_id}`}>{t("preview.play")}</Link>
+
+      {/* 재발행은 나가 있는 작품을 덮는다 — 무엇이 바뀌는지 누르기 전에 본다. */}
+      <PublishDiff node={node} />
 
       <button type="button" disabled={publish.isPending} onClick={() => publish.mutate(node.node_id)}>
         {publish.isPending ? t("publish.running") : t("publish.run")}

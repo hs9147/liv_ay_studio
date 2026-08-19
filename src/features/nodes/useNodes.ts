@@ -162,6 +162,28 @@ export function useRegisterPublished() {
   });
 }
 
+// 발행 전 diff — 다음 발행이 무엇을 바꾸는가 (발행물과의 차이).
+export interface PublishChange {
+  field: string;
+  from?: unknown;
+  to?: unknown;
+  added?: string[];
+  removed?: string[];
+  before?: number;
+  after?: number;
+  changed?: number | boolean;
+}
+
+export function usePublishDiff(workNodeId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["publish-diff", workNodeId],
+    queryFn: () => api<{ first_publish: boolean; changes: PublishChange[] }>(
+      `/api/v1/studio/nodes/${workNodeId}/publish/diff`),
+    enabled,
+    retry: false,
+  });
+}
+
 // 해제 — A-4 마커를 내리고 Studio 연결을 끊는다 (결정 5). 만료 구독자도 부를 수 있다.
 export function useReleasePublication() {
   const qc = useQueryClient();

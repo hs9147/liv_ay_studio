@@ -5,17 +5,63 @@
 // 볼 수 있게 두는 것도 같은 이유다: 될지 안 될지는 서버가 안다.
 //
 // **공개 전환은 여기 없다.** 발행 ≠ 공개(결정 28)이고, 공개는 앱의 동작이다.
+import { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { ApiError } from "../../shared/api/client";
 import {
+  PublishChange,
   StudioNode,
   useEvaluatePublished,
+  usePublishDiff,
   useRegisterPublished,
   useReleasePublication,
 } from "./useNodes";
 
 const AXES = ["originality", "immersion", "character_appeal", "interactivity"] as const;
+
+/// 발행 전 diff — 재발행이 무엇을 바꾸는지 먼저 보여준다.
+///
+/// 비교 대상은 **지금 나가 있는 발행물**이다(노드 버전 스냅샷이 아니라). 그래서
+/// "바뀐 것 없음"이 실제로 아무것도 안 바뀐 것을 뜻한다.
+export function PublishDiff({ node }: { node: StudioNode }) {
+  const { t } = useTranslation();
+  const published = ((node.studio as { published?: unknown[] } | undefined)?.published ?? []).length > 0;
+  const { data, isPending, isError } = usePublishDiff(node.node_id, published);
+
+  if (!published) return null;
+  if (isError) return <p role="alert">{t("diff.failed")}</p>;
+  if (isPending || !data) return <p>{t("diff.loading")}</p>;
+  if (data.first_publish) return <p>{t("diff.firstPublish")}</p>;
+  if (data.changes.length === 0) return <p role="status">{t("diff.none")}</p>;
+
+  return (
+    <ul className="publish-diff">
+      {data.changes.map((c) => (
+        <li key={c.field}>{describe(c, t)}</li>
+      ))}
+    </ul>
+  );
+}
+
+/// 항목마다 말이 다르다 — 이름이 오간 것과 문장이 고쳐진 것을 같은 문장으로 말하면
+/// 무엇을 확인해야 하는지 알 수 없다.
+function describe(c: PublishChange, t: TFunction): string {
+  const label = t(`diff.field.${c.field}`);
+  if (c.field === "scenes") {
+    return t("diff.scenes", { label, before: c.before, after: c.after, changed: c.changed });
+  }
+  if (c.added || c.removed) {
+    return t("diff.members", {
+      label,
+      added: (c.added ?? []).join(", ") || t("diff.nothing"),
+      removed: (c.removed ?? []).join(", ") || t("diff.nothing"),
+    });
+  }
+  if (c.changed) return t("diff.changed", { label });
+  return t("diff.replaced", { label, from: String(c.from ?? ""), to: String(c.to ?? "") });
+}
+
 
 export function EvalPanel({ node }: { node: StudioNode }) {
   const { t } = useTranslation();

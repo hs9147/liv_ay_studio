@@ -31,12 +31,15 @@ const WORK = {
   studio: { published: [{ content_id: "cnt_1", publish_no: 1 }] },
 };
 
-type Reply = { eval?: unknown; register?: unknown; release?: unknown };
+type Reply = { eval?: unknown; register?: unknown; release?: unknown; diff?: unknown };
 
 function server(work: Record<string, unknown> = WORK, reply: Reply = {}) {
   const calls: string[] = [];
   vi.mocked(api).mockImplementation((path: string, init?: RequestInit) => {
     calls.push(`${init?.method ?? "GET"} ${path}`);
+    if (path.endsWith("/publish/diff")) {
+      return Promise.resolve(reply.diff ?? { first_publish: false, changes: [] });
+    }
     if (path.endsWith("/publish/evaluate")) {
       const r = reply.eval ?? { total: 72, originality: 18, immersion: 18,
                                 character_appeal: 18, interactivity: 18, message: "등록 가능합니다" };
@@ -189,6 +192,47 @@ describe("평가·등록", () => {
 
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(calls.filter((c) => c.includes("/release"))).toEqual([]);
+  });
+
+  it("바뀐 것이 없으면 없다고 말한다", async () => {
+    server();
+    renderEditor();
+
+    await waitFor(() => expect(screen.getByText(i18n.t("diff.none"))).toBeInTheDocument());
+  });
+
+  it("바뀐 것을 항목마다 다른 말로 보여준다", async () => {
+    // 이름이 오간 것과 문장이 고쳐진 것을 같은 문장으로 말하면 무엇을 확인해야 하는지
+    // 알 수 없다.
+    server(WORK, {
+      diff: {
+        first_publish: false,
+        changes: [
+          { field: "title", from: "달빛", to: "달빛 아래" },
+          { field: "characters", added: ["하나"], removed: ["세라"] },
+          { field: "scenes", before: 2, after: 3, changed: 1 },
+        ],
+      },
+    });
+    renderEditor();
+
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("diff.replaced", {
+        label: i18n.t("diff.field.title"), from: "달빛", to: "달빛 아래" }))).toBeInTheDocument(),
+    );
+    expect(screen.getByText(i18n.t("diff.members", {
+      label: i18n.t("diff.field.characters"), added: "하나", removed: "세라" }))).toBeInTheDocument();
+    expect(screen.getByText(i18n.t("diff.scenes", {
+      label: i18n.t("diff.field.scenes"), before: 2, after: 3, changed: 1 }))).toBeInTheDocument();
+  });
+
+  it("한 번도 발행하지 않았으면 diff를 묻지 않는다", async () => {
+    // 비교 대상이 없다. 서버도 first_publish로 답하지만, 물어볼 이유부터 없다.
+    const calls = server({ ...WORK, studio: {} });
+    renderEditor();
+
+    await waitFor(() => expect(screen.getByText(i18n.t("eval.notPublished"))).toBeInTheDocument());
+    expect(calls.filter((c) => c.includes("/publish/diff"))).toEqual([]);
   });
 
   it("work가 아닌 노드에는 뜨지 않는다", async () => {

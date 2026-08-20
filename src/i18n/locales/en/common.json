@@ -414,13 +414,13 @@
   "import": {
     "title": "Import from the app",
     "description": "Bring a work you made in the app into Studio. Once imported, the app can no longer edit it — Studio holds the original.",
-    "run": "Import",
+    "run": "Import selected ({{count}})",
     "running": "Importing…",
     "none": "Nothing to import.",
     "alreadyManaged": "Already in Studio",
     "loadFailed": "Could not load your works.",
-    "failed": "Import failed.",
-    "confirm": "The app will stop being able to edit this work, and Studio becomes the original. You can undo this by releasing it from the work screen. Import?"
+    "failed": "Could not import {{count}} work(s).",
+    "confirm": "The app will stop being able to edit the {{count}} selected work(s), and Studio becomes the original. You can undo this by releasing each from its work screen. Import?"
   },
   "diff": {
     "loading": "Checking what changed…",

@@ -7,6 +7,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../../shared/api/client";
 import { CutEditor } from "../comics/CutEditor";
 import { Cut } from "../comics/cuts";
+import { GoodsPanel } from "../goods/GoodsPanel";
+import { GoodsItem } from "../goods/products";
 import { ShotEditor } from "../reels/ShotEditor";
 import { Shot } from "../reels/shots";
 import { AudioPanel } from "./AudioPanel";
@@ -170,6 +172,8 @@ function WorkActions({ node }: { node: StudioNode }) {
   const { t } = useTranslation();
   // 인물별 BGM은 이 Work가 참조하는 인물에만 물어본다.
   const { data: characters } = useNodes("character");
+  const { data: assets } = useNodes("asset");
+  const saveNode = useSaveNode();
   const publish = usePublishVn();
   const translate = useTranslate();
   const applyRef = useApplyRefUpdate();
@@ -220,6 +224,14 @@ function WorkActions({ node }: { node: StudioNode }) {
       <AudioPanel node={node} characters={characters ?? []} />
 
       <MultiplayerPanel node={node} />
+
+      <GoodsPanel
+        value={(node.goods as GoodsItem[] | undefined) ?? []}
+        assets={assets ?? []}
+        onChange={(goods) =>
+          saveNode.mutate({ nodeId: node.node_id, baseUpdatedAt: node.updated_at, data: { goods } })
+        }
+      />
 
       <EvalPanel node={node} />
 

@@ -546,5 +546,33 @@
     "overLimit": "Over {{limit}}s — that is the usual shorts length.",
     "preview": "Preview",
     "workNotFound": "That work was not found."
+  },
+  "goods": {
+    "title": "Merch",
+    "description": "Lay out characters and illustrations against each product's print size. Whether they reach 300 DPI is decided here.",
+    "orderGate": "Ordering and settlement open once the POD partner contract is signed — the design work can be done now.",
+    "none": "No goods yet.",
+    "noneYet": "No goods — add them from the work editor.",
+    "noWorks": "No works yet.",
+    "loadFailed": "Could not load your works.",
+    "add": "Add goods",
+    "remove": "Delete",
+    "itemTitle": "Name",
+    "product": "Product",
+    "asset": "Artwork to print",
+    "noAsset": "No artwork",
+    "unknownSize": "The artwork's size is unknown, so this cannot be judged.",
+    "printReady": "Print ready — {{dpi}} DPI",
+    "printShort": "Too low — {{dpi}} DPI. Needs a {{scale}}x upscale.",
+    "size": "{{width}}×{{height}}mm",
+    "count": "{{count}} goods",
+    "shortCount": "{{count}} not print ready",
+    "allReady": "All print ready",
+    "productName": {
+      "acrylic_stand": "Acrylic stand",
+      "photo_card": "Photo card",
+      "tshirt": "T-shirt",
+      "mug": "Mug"
+    }
   }
 }

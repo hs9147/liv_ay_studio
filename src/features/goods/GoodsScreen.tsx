@@ -1,0 +1,58 @@
+// 굿즈 — 작품마다 무엇을 낼 수 있고, 그중 **인쇄가 안 되는 것이 몇 개인가.**
+//
+// 목록이 세는 것은 굿즈 수와 "인쇄 준비 안 된" 수 둘이다. 후자를 안 세면 300DPI 판정이
+// 항목 안에 숨어서, 굿즈가 스무 개쯤 되면 아무도 안 본다.
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
+import { StudioNode, nodeLabel, useNodes } from "../nodes/useNodes";
+import { GoodsItem, checkResolution, productOf } from "./products";
+
+/** 인쇄 규격에 닿지 못하는 항목 수. 크기를 모르는 것도 여기 센다 — 모르는 것은 통과가 아니다. */
+export function notPrintReady(goods: GoodsItem[], assets: StudioNode[]): number {
+  const byId = new Map(assets.map((a) => [a.node_id, a]));
+  return goods.filter((g) => {
+    const product = productOf(g.product);
+    if (!product) return true;
+    return !checkResolution(byId.get(g.asset ?? ""), product).ok;
+  }).length;
+}
+
+export function GoodsScreen() {
+  const { t } = useTranslation();
+  const { data: works, isPending, isError } = useNodes("work");
+  const { data: assets } = useNodes("asset");
+
+  if (isPending) return <p>{t("common.loading")}</p>;
+  if (isError) return <p role="alert">{t("goods.loadFailed")}</p>;
+
+  return (
+    <main className="goods-screen">
+      <h2>{t("goods.title")}</h2>
+      <p>{t("goods.description")}</p>
+      <p className="goods-gate">{t("goods.orderGate")}</p>
+
+      {works && works.length === 0 && <p>{t("goods.noWorks")}</p>}
+
+      <ul>
+        {(works ?? []).map((work) => {
+          const goods = (work.goods as GoodsItem[] | undefined) ?? [];
+          const short = notPrintReady(goods, assets ?? []);
+          return (
+            <li key={work.node_id}>
+              <Link to={`/nodes/${work.node_id}`}>{nodeLabel(work) || work.node_id}</Link>
+              <span className="goods-count">{t("goods.count", { count: goods.length })}</span>
+              {goods.length === 0 ? (
+                <span className="goods-empty">{t("goods.noneYet")}</span>
+              ) : short > 0 ? (
+                <span className="goods-short">{t("goods.shortCount", { count: short })}</span>
+              ) : (
+                <span className="goods-ok">{t("goods.allReady")}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  );
+}

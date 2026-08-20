@@ -546,5 +546,33 @@
     "overLimit": "超过 {{limit}} 秒 — 这是短视频的惯例时长。",
     "preview": "预览",
     "workNotFound": "未找到该作品。"
+  },
+  "goods": {
+    "title": "周边",
+    "description": "按各商品的印刷规格摆放人物与插画。是否达到 300DPI 在这里判定。",
+    "orderGate": "下单与结算需等 POD 合作合同确定后开放 — 设计部分现在就能做。",
+    "none": "还没有周边。",
+    "noneYet": "还没有周边 — 请在作品编辑页添加。",
+    "noWorks": "还没有作品。",
+    "loadFailed": "无法加载作品列表。",
+    "add": "添加周边",
+    "remove": "删除",
+    "itemTitle": "名称",
+    "product": "商品",
+    "asset": "用于印刷的图",
+    "noAsset": "未选图",
+    "unknownSize": "不知道图片尺寸，无法判定。",
+    "printReady": "可印刷 — {{dpi}}DPI",
+    "printShort": "分辨率不足 — {{dpi}}DPI，需要放大 {{scale}} 倍。",
+    "size": "{{width}}×{{height}}mm",
+    "count": "{{count}} 件周边",
+    "shortCount": "{{count}} 件不可印刷",
+    "allReady": "全部可印刷",
+    "productName": {
+      "acrylic_stand": "亚克力立牌",
+      "photo_card": "小卡",
+      "tshirt": "T恤",
+      "mug": "马克杯"
+    }
   }
 }

@@ -355,3 +355,58 @@ textarea {
   border-top: 1px solid rgba(128, 128, 128, 0.3);
   padding: 0.5rem 0;
 }
+
+/* ── 굿즈 평면 목업 ──────────────────────────────────────────
+   3D(Three.js + .gltf)는 아직 없다. 지금 답할 수 있는 것만 그린다:
+   이 비율에 이 그림을 넣으면 어디가 잘리는가, 재단선 안쪽인가. */
+.goods-mockup {
+  position: relative;
+  max-width: 14rem;
+  margin: 0.5rem 0;
+  overflow: hidden;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.goods-mockup img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.goods-mockup-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  opacity: 0.5;
+}
+
+.goods-safe-area {
+  position: absolute;
+  border: 1px dashed rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+}
+
+.goods-mockup figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.3rem;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.goods-list .goods-item {
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+.goods-gate {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

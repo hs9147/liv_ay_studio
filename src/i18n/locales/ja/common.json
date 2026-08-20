@@ -546,5 +546,33 @@
     "overLimit": "{{limit}} 秒を超えています — ショートの慣例的な長さです。",
     "preview": "プレビュー",
     "workNotFound": "その作品が見つかりませんでした。"
+  },
+  "goods": {
+    "title": "グッズ",
+    "description": "人物・イラストを商品ごとの印刷規格に合わせて構成します。300DPI に届くかはここで判定します。",
+    "orderGate": "注文・精算は POD パートナー契約の確定後に開きます — デザインの構成は今できます。",
+    "none": "まだグッズがありません。",
+    "noneYet": "グッズがありません — 作品編集画面で追加してください。",
+    "noWorks": "まだ作品がありません。",
+    "loadFailed": "作品一覧を読み込めませんでした。",
+    "add": "グッズを追加",
+    "remove": "削除",
+    "itemTitle": "名前",
+    "product": "商品",
+    "asset": "印刷に使う絵",
+    "noAsset": "絵なし",
+    "unknownSize": "絵のサイズが不明で判定できません。",
+    "printReady": "印刷可能 — {{dpi}}DPI",
+    "printShort": "解像度不足 — {{dpi}}DPI。{{scale}} 倍のアップスケールが必要です。",
+    "size": "{{width}}×{{height}}mm",
+    "count": "グッズ {{count}} 件",
+    "shortCount": "印刷不可 {{count}} 件",
+    "allReady": "すべて印刷可能",
+    "productName": {
+      "acrylic_stand": "アクリルスタンド",
+      "photo_card": "フォトカード",
+      "tshirt": "Tシャツ",
+      "mug": "マグカップ"
+    }
   }
 }

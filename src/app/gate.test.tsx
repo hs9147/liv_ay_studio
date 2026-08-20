@@ -54,13 +54,10 @@ describe("an author without Studio access", () => {
   it("meets the gate, not the node list", async () => {
     api.mockRejectedValue(new ApiError("STUDIO_PRO_REQUIRED", 403));
     renderApp();
-    // 게이트가 먼저 뜨고(사유를 읽을 틈), 그다음 앱으로 옮겨간다.
+    // 게이트가 서고, 기다림 없이 앱으로 옮겨간다.
     // 문구 대신 역할로 본다 — 이 테스트가 검사하는 것은 번역이 아니라 경로다.
-    // (링크 자체는 ProGateScreen 테스트가 본다 — 여기서 보는 것은 403이 게이트로 이어지는 길이다)
     expect(await screen.findByRole("status")).toBeInTheDocument();
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://liv-ay.web.app"), {
-      timeout: 5000,
-    });
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://liv-ay.web.app"));
   });
 
   it("is not sent away for an unrelated failure", async () => {

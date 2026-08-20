@@ -5,15 +5,14 @@ import { useTranslation } from "react-i18next";
 /** 구독은 앱에서 한다 — 자격이 없는 작가가 갈 곳은 여기다. */
 export const APP_URL = "https://liv-ay.web.app";
 
-const REDIRECT_DELAY_MS = 3000;
-
 export function ProGateScreen() {
   const { t } = useTranslation();
 
-  // 곧바로 튕기면 왜 나갔는지 못 읽는다. 사유를 보여준 뒤 옮긴다.
+  // 기다렸다 옮기지 않는다. 이 화면은 목록 조회가 실패하는 동안만 서 있어서,
+  // 재조회로 한 번 사라졌다 돌아오면 지연 타이머가 처음부터 다시 세어졌다 —
+  // 자격 없는 작가가 영영 여기 갇힌다. 사유는 이동하는 잠깐 동안 보인다.
   useEffect(() => {
-    const timer = setTimeout(() => window.location.assign(APP_URL), REDIRECT_DELAY_MS);
-    return () => clearTimeout(timer);
+    window.location.assign(APP_URL);
   }, []);
 
   return (

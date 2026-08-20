@@ -158,6 +158,7 @@
     "version": "v{{version}}",
     "column": {
       "type": "Type",
+      "work": "Work",
       "name": "Name",
       "version": "Version",
       "updated": "Updated",

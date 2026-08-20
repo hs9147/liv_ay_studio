@@ -158,6 +158,7 @@
     "version": "v{{version}}",
     "column": {
       "type": "종류",
+      "work": "작품명",
       "name": "이름",
       "version": "판",
       "updated": "수정일",

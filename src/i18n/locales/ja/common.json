@@ -158,6 +158,7 @@
     "version": "v{{version}}",
     "column": {
       "type": "種類",
+      "work": "作品名",
       "name": "名前",
       "version": "版",
       "updated": "更新日",

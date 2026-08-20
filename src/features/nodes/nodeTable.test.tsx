@@ -25,11 +25,20 @@ const NODES = [
     updated_at: "2026-08-17T00:00:00Z", static: { name: "리나" } },
   { node_id: "nd_2", type: "scene", owner_uid: "u", version: 1, order: 1,
     updated_at: "2026-08-18T00:00:00Z", title: "" },
+  // 작품은 자식을 refs로 가리킨다 — nd_1만 이 작품 소속이고 nd_2는 어디에도 안 묶였다.
+  { node_id: "nd_w", type: "work", owner_uid: "u", version: 1, order: 2,
+    updated_at: "2026-08-19T00:00:00Z", title: "달빛 아래",
+    refs: [{ node_id: "nd_1" }] },
 ];
 
 function renderList(nodes: unknown[] = NODES) {
   vi.mocked(api).mockImplementation((path: string) => {
     if (path.endsWith("/import/candidates")) return Promise.resolve([]);
+    // 타입으로 거른 조회는 그 타입만 돌려준다 — 실제 서버와 같게.
+    if (path.includes("/studio/nodes?type=")) {
+      const ty = path.split("type=")[1];
+      return Promise.resolve((nodes as { type: string }[]).filter((n) => n.type === ty));
+    }
     if (path.includes("/studio/nodes")) return Promise.resolve(nodes);
     return Promise.resolve([]);
   });
@@ -60,9 +69,35 @@ describe("노드 표", () => {
     renderList();
     const table = await screen.findByRole("table");
     const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent);
-    for (const key of ["type", "name", "version", "updated"]) {
+    for (const key of ["type", "work", "name", "version", "updated"]) {
       expect(headers).toContain(i18n.t(`nodes.column.${key}`));
     }
+    // 작품명은 종류 바로 다음이다.
+    expect(headers.indexOf(i18n.t("nodes.column.work")))
+      .toBe(headers.indexOf(i18n.t("nodes.column.type")) + 1);
+  });
+
+  it("노드가 속한 작품 이름을 보여준다", async () => {
+    renderList();
+    const [first] = await rows();
+    expect(within(first).getByText("달빛 아래")).toBeInTheDocument();
+  });
+
+  it("어느 작품에도 안 묶인 노드는 작품명을 비워 둔다", async () => {
+    renderList();
+    const [, second] = await rows(); // nd_2 — refs에 없다
+    expect(within(second).queryByText("달빛 아래")).toBeNull();
+  });
+
+  it("타입으로 걸러도 작품명이 남는다", async () => {
+    // 거른 조회에는 work 노드가 없다 — 귀속은 전체 목록에서 와야 한다.
+    renderList();
+    await screen.findByRole("table");
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("editor.type.character") }));
+    await waitFor(async () => {
+      const [only] = await rows();
+      expect(within(only).getByText("달빛 아래")).toBeInTheDocument();
+    });
   });
 
   it("노드 하나를 한 행에 담는다", async () => {

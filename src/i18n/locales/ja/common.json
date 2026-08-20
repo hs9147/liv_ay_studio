@@ -458,5 +458,50 @@
     "noScenes": "シーンがないため本にできません。",
     "scenes": "シーン {{count}} 件",
     "loadFailed": "作品一覧を読み込めませんでした。"
+  },
+  "cuts": {
+    "title": "コマ構成",
+    "description": "シーン本文からコマの下書きを起こし、配置とセリフは自分で直します。下書きは完成ではありません。",
+    "draft": "本文から下書きを作る",
+    "draftConfirm": "すでにコマが {{count}} 件あります。下書きはすべて上書きします。続けますか？",
+    "needBody": "本文がないとコマに割れません。",
+    "add": "空のコマを追加",
+    "none": "まだコマがありません。",
+    "label": "{{index}} コマ目",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "remove": "コマを削除",
+    "background": "背景",
+    "noBackground": "背景なし",
+    "characters": "登場人物",
+    "noCharacters": "このコマに立てた人物がいません。",
+    "position": "横位置",
+    "removeCharacter": "外す",
+    "addCharacter": "人物を立てる",
+    "pickCharacter": "選んでください",
+    "bubbles": "吹き出し",
+    "speaker": "話者",
+    "narration": "ト書き",
+    "unknownSpeaker": "セリフ（話者未定）",
+    "bubbleText": "セリフ",
+    "removeBubble": "削除",
+    "addBubble": "吹き出しを追加"
+  },
+  "comics": {
+    "title": "ウェブトゥーン・コミックス",
+    "description": "シーンで作ったコマを、縦スクロールとページ割りの二通りで見ます。",
+    "none": "まだ作品がありません。",
+    "loadFailed": "作品一覧を読み込めませんでした。",
+    "cuts": "コマ {{count}} 件",
+    "noCutsYet": "コマがありません — シーン編集画面で下書きを作ってください。",
+    "noCuts": "表示するコマがありません。",
+    "preview": "プレビュー",
+    "page": "{{page}} ページ",
+    "workNotFound": "その作品が見つかりませんでした。",
+    "layoutPreviewOnly": "ここでの切り替えは表示だけです — 保存は一覧で行います。",
+    "layout": {
+      "webtoon": "縦スクロール",
+      "comics": "ページ割り"
+    }
   }
 }

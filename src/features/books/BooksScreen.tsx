@@ -10,14 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { ExportButton } from "../nodes/ExportButton";
-import { StudioNode, nodeLabel, useNodes } from "../nodes/useNodes";
-
-/** 씬이 없는 작품은 책이 되지 않는다 — 챕터가 씬에서 나온다. */
-export function sceneCount(work: StudioNode, all: StudioNode[]): number {
-  const refs = (work.refs as { node_id: string }[] | undefined) ?? [];
-  const byId = new Map(all.map((n) => [n.node_id, n]));
-  return refs.filter((r) => byId.get(r.node_id)?.type === "scene").length;
-}
+import { nodeLabel, useNodes, workScenes } from "../nodes/useNodes";
 
 export function BooksScreen() {
   const { t } = useTranslation();
@@ -36,7 +29,8 @@ export function BooksScreen() {
 
       <ul>
         {(works ?? []).map((work) => {
-          const scenes = sceneCount(work, all ?? []);
+          // 씬이 없는 작품은 책이 되지 않는다 — 챕터가 씬에서 나온다.
+          const scenes = workScenes(work, all ?? []).length;
           return (
             <li key={work.node_id}>
               <Link to={`/nodes/${work.node_id}`}>{nodeLabel(work) || work.node_id}</Link>

@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError } from "../../shared/api/client";
+import { CutEditor } from "../comics/CutEditor";
+import { Cut } from "../comics/cuts";
 import { AudioPanel } from "./AudioPanel";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { EvalPanel, PublishDiff } from "./EvalPanel";
@@ -406,11 +408,21 @@ export function NodeEditor() {
             />
           )}
           {node.type === "scene" && (
-            <SceneBodyEditor
-              key={node.node_id}
-              value={typeof draft.text === "string" ? draft.text : ""}
-              onChange={(text) => setDraft(setByPath(draft, "text", text))}
-            />
+            <>
+              <SceneBodyEditor
+                key={node.node_id}
+                value={typeof draft.text === "string" ? draft.text : ""}
+                onChange={(text) => setDraft(setByPath(draft, "text", text))}
+              />
+              {/* 컷은 본문에서 나온다 — 본문 바로 아래가 그 자리다. */}
+              <CutEditor
+                text={typeof draft.text === "string" ? draft.text : ""}
+                value={(draft.cuts as Cut[] | undefined) ?? []}
+                characters={allCharacters ?? []}
+                assets={allAssets ?? []}
+                onChange={(cuts) => setDraft(setByPath(draft, "cuts", cuts))}
+              />
+            </>
           )}
           {node.type === "world" && (
             <GlossaryEditor

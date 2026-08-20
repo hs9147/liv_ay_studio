@@ -458,5 +458,50 @@
     "noScenes": "씬이 없어 책으로 만들 수 없습니다.",
     "scenes": "씬 {{count}}개",
     "loadFailed": "작품 목록을 불러오지 못했습니다."
+  },
+  "cuts": {
+    "title": "컷 구성",
+    "description": "씬 본문에서 컷 초벌을 뽑고, 배치와 대사를 직접 고칩니다. 초벌은 초안이지 완성이 아닙니다.",
+    "draft": "본문에서 초벌 만들기",
+    "draftConfirm": "이미 컷이 {{count}}개 있습니다. 초벌이 전부 덮어씁니다. 계속할까요?",
+    "needBody": "본문이 있어야 컷을 끊습니다.",
+    "add": "빈 컷 추가",
+    "none": "아직 컷이 없습니다.",
+    "label": "{{index}}컷",
+    "moveUp": "위로",
+    "moveDown": "아래로",
+    "remove": "컷 삭제",
+    "background": "배경",
+    "noBackground": "배경 없음",
+    "characters": "등장 인물",
+    "noCharacters": "이 컷에 세운 인물이 없습니다.",
+    "position": "가로 위치",
+    "removeCharacter": "빼기",
+    "addCharacter": "인물 세우기",
+    "pickCharacter": "고르세요",
+    "bubbles": "말풍선",
+    "speaker": "화자",
+    "narration": "지문",
+    "unknownSpeaker": "대사 (화자 미정)",
+    "bubbleText": "대사",
+    "removeBubble": "삭제",
+    "addBubble": "말풍선 추가"
+  },
+  "comics": {
+    "title": "웹툰·코믹스",
+    "description": "씬에서 만든 컷을 세로 스크롤(웹툰)과 장별(코믹스) 두 가지로 봅니다.",
+    "none": "아직 작품이 없습니다.",
+    "loadFailed": "작품 목록을 불러오지 못했습니다.",
+    "cuts": "컷 {{count}}개",
+    "noCutsYet": "컷이 없습니다 — 씬 편집 화면에서 초벌을 만드세요.",
+    "noCuts": "볼 컷이 없습니다.",
+    "preview": "미리보기",
+    "page": "{{page}}장",
+    "workNotFound": "그 작품을 찾지 못했습니다.",
+    "layoutPreviewOnly": "여기서 바꾼 레이아웃은 보기용입니다 — 저장은 목록에서 합니다.",
+    "layout": {
+      "webtoon": "세로 스크롤",
+      "comics": "장별 컷"
+    }
   }
 }

@@ -16,6 +16,10 @@ const NodeEditor = lazy(() => import("../features/nodes/NodeEditor").then((m) =>
 const PreviewPlayer = lazy(() => import("../features/nodes/PreviewPlayer").then((m) => ({ default: m.PreviewPlayer })));
 const PrintPage = lazy(() => import("../features/nodes/PrintPage").then((m) => ({ default: m.PrintPage })));
 const BooksScreen = lazy(() => import("../features/books/BooksScreen").then((m) => ({ default: m.BooksScreen })));
+const ComicsScreen = lazy(() => import("../features/comics/ComicsScreen").then((m) => ({ default: m.ComicsScreen })));
+const ComicsWorkScreen = lazy(() =>
+  import("../features/comics/ComicsWorkScreen").then((m) => ({ default: m.ComicsWorkScreen })),
+);
 const RelationshipGraph = lazy(() =>
   import("../features/nodes/RelationshipGraph").then((m) => ({ default: m.RelationshipGraph })),
 );
@@ -57,6 +61,7 @@ export default function App() {
         <Link to="/">{t("app.title")}</Link>
         <nav>
           <Link to="/books">{t("books.title")}</Link>
+          <Link to="/comics">{t("comics.title")}</Link>
           <Link to="/relations">{t("graph.title")}</Link>
           <Link to="/boardgame">{t("boardgame.title")}</Link>
           <LanguageSwitcher />
@@ -70,6 +75,8 @@ export default function App() {
           <Route path="/" element={<StudioHome />} />
           <Route path="/nodes/:nodeId" element={<NodeEditor />} />
           <Route path="/books" element={<BooksScreen />} />
+          <Route path="/comics" element={<ComicsScreen />} />
+          <Route path="/comics/:workId" element={<ComicsWorkScreen />} />
           <Route path="/relations" element={<RelationshipGraph />} />
           <Route path="/boardgame" element={<BoardgameEditorScreen />} />
           <Route path="/print/:workId" element={<PrintPage />} />

@@ -44,6 +44,21 @@ export function nodeLabel(node: StudioNode): string {
   }
 }
 
+/** 이 Work가 참조하는 씬 노드 — 씬만, 순서대로.
+ *
+ *  책의 챕터도 웹툰의 컷도 여기서 나온다. 두 화면이 각자 참조를 훑으면 "이 작품의 씬"이
+ *  두 벌 생기고, 둘이 어긋나는 것은 조용히 일어난다.
+ *  (본문은 여기 없다 — 목록 응답에 씬 본문은 실리지 않는다. 본문이 필요한 쪽은
+ *  노드를 하나씩 읽는다.) */
+export function workScenes(work: StudioNode, all: StudioNode[]): StudioNode[] {
+  const refs = (work.refs as { node_id: string }[] | undefined) ?? [];
+  const byId = new Map(all.map((n) => [n.node_id, n]));
+  return refs
+    .map((r) => byId.get(r.node_id))
+    .filter((n): n is StudioNode => n?.type === "scene")
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 export function useNodes(type?: NodeType) {
   return useQuery({
     queryKey: type ? [NODES, type] : [NODES],

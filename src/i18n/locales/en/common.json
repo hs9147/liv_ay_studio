@@ -458,5 +458,50 @@
     "noScenes": "No scenes, so there is no book to make.",
     "scenes": "{{count}} scenes",
     "loadFailed": "Could not load your works."
+  },
+  "cuts": {
+    "title": "Cuts",
+    "description": "Draft cuts from the scene text, then fix the staging and lines yourself. The draft is a first pass, not a finished layout.",
+    "draft": "Draft cuts from the text",
+    "draftConfirm": "There are already {{count}} cuts. Drafting replaces all of them. Continue?",
+    "needBody": "There has to be scene text to cut up.",
+    "add": "Add an empty cut",
+    "none": "No cuts yet.",
+    "label": "Cut {{index}}",
+    "moveUp": "Up",
+    "moveDown": "Down",
+    "remove": "Delete cut",
+    "background": "Background",
+    "noBackground": "No background",
+    "characters": "Characters",
+    "noCharacters": "Nobody is staged in this cut.",
+    "position": "Horizontal position",
+    "removeCharacter": "Remove",
+    "addCharacter": "Stage a character",
+    "pickCharacter": "Pick one",
+    "bubbles": "Bubbles",
+    "speaker": "Speaker",
+    "narration": "Narration",
+    "unknownSpeaker": "Dialogue (speaker unset)",
+    "bubbleText": "Line",
+    "removeBubble": "Delete",
+    "addBubble": "Add a bubble"
+  },
+  "comics": {
+    "title": "Webtoon & comics",
+    "description": "View the cuts you made in scenes as a vertical scroll (webtoon) or as pages (comics).",
+    "none": "No works yet.",
+    "loadFailed": "Could not load your works.",
+    "cuts": "{{count}} cuts",
+    "noCutsYet": "No cuts — draft them in the scene editor.",
+    "noCuts": "Nothing to show yet.",
+    "preview": "Preview",
+    "page": "Page {{page}}",
+    "workNotFound": "That work was not found.",
+    "layoutPreviewOnly": "Switching here only changes what you see — the saved choice lives in the list.",
+    "layout": {
+      "webtoon": "Vertical scroll",
+      "comics": "Pages"
+    }
   }
 }

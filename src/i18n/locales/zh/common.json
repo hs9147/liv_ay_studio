@@ -458,5 +458,50 @@
     "noScenes": "没有场景，无法生成书籍。",
     "scenes": "{{count}} 个场景",
     "loadFailed": "无法加载作品列表。"
+  },
+  "cuts": {
+    "title": "分镜",
+    "description": "从场景正文生成分镜初稿，再自行调整站位与台词。初稿只是草稿，不是成品。",
+    "draft": "从正文生成初稿",
+    "draftConfirm": "已有 {{count}} 个分镜。生成初稿会全部覆盖，继续吗？",
+    "needBody": "需要有正文才能切分镜。",
+    "add": "添加空分镜",
+    "none": "还没有分镜。",
+    "label": "第 {{index}} 格",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "删除分镜",
+    "background": "背景",
+    "noBackground": "无背景",
+    "characters": "出场人物",
+    "noCharacters": "这一格还没有安排人物。",
+    "position": "横向位置",
+    "removeCharacter": "移除",
+    "addCharacter": "安排人物",
+    "pickCharacter": "请选择",
+    "bubbles": "对话框",
+    "speaker": "说话人",
+    "narration": "旁白",
+    "unknownSpeaker": "台词（说话人未定）",
+    "bubbleText": "台词",
+    "removeBubble": "删除",
+    "addBubble": "添加对话框"
+  },
+  "comics": {
+    "title": "条漫·美漫",
+    "description": "把场景里做好的分镜按竖向滚动（条漫）和分页（美漫）两种方式查看。",
+    "none": "还没有作品。",
+    "loadFailed": "无法加载作品列表。",
+    "cuts": "{{count}} 个分镜",
+    "noCutsYet": "还没有分镜 — 请在场景编辑页生成初稿。",
+    "noCuts": "没有可显示的分镜。",
+    "preview": "预览",
+    "page": "第 {{page}} 页",
+    "workNotFound": "未找到该作品。",
+    "layoutPreviewOnly": "这里的切换只影响查看 — 保存请在列表页操作。",
+    "layout": {
+      "webtoon": "竖向滚动",
+      "comics": "分页"
+    }
   }
 }

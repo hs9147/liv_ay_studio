@@ -414,13 +414,13 @@
   "import": {
     "title": "从应用迁入",
     "description": "将你在应用中创建的作品迁入 Studio。迁入后应用将无法编辑，Studio 成为编辑原本。",
-    "run": "迁入",
+    "run": "迁入所选作品 ({{count}})",
     "running": "迁入中…",
     "none": "没有可迁入的作品。",
     "alreadyManaged": "已由 Studio 管理",
     "loadFailed": "无法加载作品列表。",
-    "failed": "迁入失败。",
-    "confirm": "该作品将无法在应用中编辑，Studio 成为原本。如需撤销，可在作品页面解除。要迁入吗？"
+    "failed": "有 {{count}} 个作品迁入失败。",
+    "confirm": "所选 {{count}} 个作品将无法在应用中编辑，Studio 成为原本。如需撤销，可在各作品页面解除。要迁入吗？"
   },
   "diff": {
     "loading": "正在确认变更…",

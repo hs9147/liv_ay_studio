@@ -56,12 +56,33 @@ function ImportPanel() {
   const navigate = useNavigate();
   const { data: candidates, isError } = useImportCandidates();
   const importContent = useImportContent();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [failed, setFailed] = useState(0);
 
-  const run = (contentId: string) => {
-    if (!window.confirm(t("import.confirm"))) return;
-    importContent.mutate(contentId, {
-      onSuccess: (res) => navigate(`/nodes/${res.work_node_id}`),
+  const toggle = (contentId: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(contentId)) next.add(contentId);
+      return next;
     });
+
+  // 한 건씩 부른다 — 서버 이관은 작품 단위이고, 하나가 실패해도 나머지는 들어와야 한다.
+  const run = async () => {
+    const ids = [...selected];
+    if (!window.confirm(t("import.confirm", { count: ids.length }))) return;
+    setFailed(0);
+    const done: string[] = [];
+    for (const id of ids) {
+      try {
+        const res = await importContent.mutateAsync(id);
+        done.push(res.work_node_id);
+      } catch {
+        setFailed((n) => n + 1);
+      }
+    }
+    setSelected(new Set());
+    // 한 건만 들여왔으면 그 작품으로 데려간다. 여럿이면 목록에 남는 편이 낫다.
+    if (done.length === 1 && done.length === ids.length) navigate(`/nodes/${done[0]}`);
   };
 
   return (
@@ -73,18 +94,33 @@ function ImportPanel() {
       <ul>
         {(candidates ?? []).map((c) => (
           <li key={c.content_id}>
-            <span>{c.title || c.content_id}</span>
             {c.managed_by_studio ? (
-              <span className="import-managed">{t("import.alreadyManaged")}</span>
+              <>
+                <span>{c.title || c.content_id}</span>
+                <span className="import-managed">{t("import.alreadyManaged")}</span>
+              </>
             ) : (
-              <button type="button" disabled={importContent.isPending} onClick={() => run(c.content_id)}>
-                {importContent.isPending ? t("import.running") : t("import.run")}
-              </button>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selected.has(c.content_id)}
+                  disabled={importContent.isPending}
+                  onChange={() => toggle(c.content_id)}
+                />
+                <span>{c.title || c.content_id}</span>
+              </label>
             )}
           </li>
         ))}
       </ul>
-      {importContent.isError && <p role="alert">{t("import.failed")}</p>}
+      <button
+        type="button"
+        disabled={selected.size === 0 || importContent.isPending}
+        onClick={run}
+      >
+        {importContent.isPending ? t("import.running") : t("import.run", { count: selected.size })}
+      </button>
+      {failed > 0 && <p role="alert">{t("import.failed", { count: failed })}</p>}
     </section>
   );
 }

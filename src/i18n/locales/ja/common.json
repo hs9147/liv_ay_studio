@@ -503,5 +503,48 @@
       "webtoon": "縦スクロール",
       "comics": "ページ割り"
     }
+  },
+  "shots": {
+    "title": "ショットリスト",
+    "description": "コマからショットを起こし、カメラ・長さ・字幕を載せます。人物配置はコマ側で直します。",
+    "estimateNotice": "長さは文字数からの目安です。最終的な長さは TTS のタイムスタンプが決めます。",
+    "draft": "コマからショットを起こす",
+    "draftConfirm": "すでにショットが {{count}} 件あります。起こし直すとすべて上書きします。続けますか？",
+    "needCuts": "コマがないとショットを起こせません。",
+    "add": "空のショットを追加",
+    "none": "まだショットがありません。",
+    "label": "ショット {{index}}",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "remove": "ショットを削除",
+    "camera": "カメラ",
+    "seconds": "長さ（秒）",
+    "speaker": "声",
+    "narration": "ナレーション",
+    "text": "セリフ・字幕",
+    "background": "背景",
+    "total": "推定 合計 {{seconds}} 秒",
+    "cameraName": {
+      "still": "固定",
+      "zoom_in": "ズームイン",
+      "zoom_out": "ズームアウト",
+      "pan_left": "左パン",
+      "pan_right": "右パン"
+    }
+  },
+  "reels": {
+    "title": "動画（ショート）",
+    "description": "コマから起こしたショットを 9:16 のフレームとタイムラインで見ます。実際のエンコードはまだ繋がっていません。",
+    "none": "まだ作品がありません。",
+    "loadFailed": "作品一覧を読み込めませんでした。",
+    "shots": "ショット {{count}} 件",
+    "noShotsYet": "ショットがありません — シーン編集画面でコマから起こしてください。",
+    "noShots": "表示するショットがありません。",
+    "length": "推定 {{seconds}} 秒",
+    "seconds": "{{seconds}} 秒",
+    "at": "{{start}} 秒",
+    "overLimit": "{{limit}} 秒を超えています — ショートの慣例的な長さです。",
+    "preview": "プレビュー",
+    "workNotFound": "その作品が見つかりませんでした。"
   }
 }

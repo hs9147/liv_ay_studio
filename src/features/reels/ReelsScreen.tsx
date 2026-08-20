@@ -1,0 +1,59 @@
+// 쇼츠 — 무엇이 샷으로 짜여 있고, 대충 몇 초짜리인가.
+//
+// 컷과 마찬가지로 샷도 저절로 생기지 않는다. 그래서 세는 것은 씬 수가 아니라 샷 수이고,
+// 옆에 붙는 것은 **추정 길이**다. 쇼츠에서 길이는 형식 그 자체라서, 60초를 넘겼는지는
+// 목록에서 바로 보여야 한다 — 막지는 않는다. 60초는 관례지 규칙이 아니다.
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
+import { StudioNode, nodeLabel, useNodes, workScenes } from "../nodes/useNodes";
+import { SHORTS_LIMIT_SECONDS, Shot, timeline } from "./shots";
+
+/** 이 작품의 샷 — 씬 순서대로. */
+export function workShots(work: StudioNode, all: StudioNode[]): Shot[] {
+  return workScenes(work, all).flatMap((scene) => (scene.shots as Shot[] | undefined) ?? []);
+}
+
+export function ReelsScreen() {
+  const { t } = useTranslation();
+  const { data: works, isPending, isError } = useNodes("work");
+  const { data: all } = useNodes();
+
+  if (isPending) return <p>{t("common.loading")}</p>;
+  if (isError) return <p role="alert">{t("reels.loadFailed")}</p>;
+
+  return (
+    <main className="reels-screen">
+      <h2>{t("reels.title")}</h2>
+      <p>{t("reels.description")}</p>
+
+      {works && works.length === 0 && <p>{t("reels.none")}</p>}
+
+      <ul>
+        {(works ?? []).map((work) => {
+          const shots = workShots(work, all ?? []);
+          const { total } = timeline(shots);
+          return (
+            <li key={work.node_id}>
+              <Link to={`/nodes/${work.node_id}`}>{nodeLabel(work) || work.node_id}</Link>
+              <span className="reels-count">{t("reels.shots", { count: shots.length })}</span>
+              {shots.length === 0 ? (
+                <span className="reels-empty">{t("reels.noShotsYet")}</span>
+              ) : (
+                <>
+                  <span className="reels-length">{t("reels.length", { seconds: total })}</span>
+                  {total > SHORTS_LIMIT_SECONDS && (
+                    <span className="reels-over">
+                      {t("reels.overLimit", { limit: SHORTS_LIMIT_SECONDS })}
+                    </span>
+                  )}
+                  <Link to={`/reels/${work.node_id}`}>{t("reels.preview")}</Link>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  );
+}

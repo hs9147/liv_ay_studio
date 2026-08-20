@@ -503,5 +503,48 @@
       "webtoon": "竖向滚动",
       "comics": "分页"
     }
+  },
+  "shots": {
+    "title": "分镜表",
+    "description": "从分镜生成镜头，再设置运镜、时长与字幕。人物站位请在分镜里修改。",
+    "estimateNotice": "时长按字数估算，最终时长以 TTS 时间戳为准。",
+    "draft": "从分镜生成镜头",
+    "draftConfirm": "已有 {{count}} 个镜头。重新生成会全部覆盖，继续吗？",
+    "needCuts": "需要先有分镜才能生成镜头。",
+    "add": "添加空镜头",
+    "none": "还没有镜头。",
+    "label": "第 {{index}} 个镜头",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "删除镜头",
+    "camera": "运镜",
+    "seconds": "时长（秒）",
+    "speaker": "配音",
+    "narration": "旁白",
+    "text": "台词·字幕",
+    "background": "背景",
+    "total": "估计共 {{seconds}} 秒",
+    "cameraName": {
+      "still": "固定",
+      "zoom_in": "推近",
+      "zoom_out": "拉远",
+      "pan_left": "左移",
+      "pan_right": "右移"
+    }
+  },
+  "reels": {
+    "title": "视频（短视频）",
+    "description": "把从分镜生成的镜头按 9:16 画面和时间轴查看。实际编码尚未接入。",
+    "none": "还没有作品。",
+    "loadFailed": "无法加载作品列表。",
+    "shots": "{{count}} 个镜头",
+    "noShotsYet": "还没有镜头 — 请在场景编辑页从分镜生成。",
+    "noShots": "没有可显示的镜头。",
+    "length": "估计 {{seconds}} 秒",
+    "seconds": "{{seconds}} 秒",
+    "at": "第 {{start}} 秒",
+    "overLimit": "超过 {{limit}} 秒 — 这是短视频的惯例时长。",
+    "preview": "预览",
+    "workNotFound": "未找到该作品。"
   }
 }

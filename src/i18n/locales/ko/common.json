@@ -503,5 +503,48 @@
       "webtoon": "세로 스크롤",
       "comics": "장별 컷"
     }
+  },
+  "shots": {
+    "title": "샷 리스트",
+    "description": "컷에서 샷을 뽑고, 카메라·길이·자막을 얹습니다. 인물 배치는 컷에서 고칩니다.",
+    "estimateNotice": "길이는 글자 수로 어림한 값입니다. 최종 길이는 TTS 타임스탬프가 정합니다.",
+    "draft": "컷에서 샷 뽑기",
+    "draftConfirm": "이미 샷이 {{count}}개 있습니다. 다시 뽑으면 전부 덮어씁니다. 계속할까요?",
+    "needCuts": "컷이 있어야 샷을 뽑습니다.",
+    "add": "빈 샷 추가",
+    "none": "아직 샷이 없습니다.",
+    "label": "{{index}}번 샷",
+    "moveUp": "위로",
+    "moveDown": "아래로",
+    "remove": "샷 삭제",
+    "camera": "카메라",
+    "seconds": "길이(초)",
+    "speaker": "목소리",
+    "narration": "나레이션",
+    "text": "대사·자막",
+    "background": "배경",
+    "total": "추정 총 {{seconds}}초",
+    "cameraName": {
+      "still": "고정",
+      "zoom_in": "줌 인",
+      "zoom_out": "줌 아웃",
+      "pan_left": "왼쪽 팬",
+      "pan_right": "오른쪽 팬"
+    }
+  },
+  "reels": {
+    "title": "영상(쇼츠)",
+    "description": "컷에서 뽑은 샷을 9:16 프레임과 타임라인으로 봅니다. 실제 인코딩은 아직 붙지 않았습니다.",
+    "none": "아직 작품이 없습니다.",
+    "loadFailed": "작품 목록을 불러오지 못했습니다.",
+    "shots": "샷 {{count}}개",
+    "noShotsYet": "샷이 없습니다 — 씬 편집 화면에서 컷으로 샷을 뽑으세요.",
+    "noShots": "볼 샷이 없습니다.",
+    "length": "추정 {{seconds}}초",
+    "seconds": "{{seconds}}초",
+    "at": "{{start}}초",
+    "overLimit": "{{limit}}초를 넘었습니다 — 쇼츠 관례 길이입니다.",
+    "preview": "미리보기",
+    "workNotFound": "그 작품을 찾지 못했습니다."
   }
 }

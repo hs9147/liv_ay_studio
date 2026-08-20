@@ -7,6 +7,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../../shared/api/client";
 import { CutEditor } from "../comics/CutEditor";
 import { Cut } from "../comics/cuts";
+import { ShotEditor } from "../reels/ShotEditor";
+import { Shot } from "../reels/shots";
 import { AudioPanel } from "./AudioPanel";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { EvalPanel, PublishDiff } from "./EvalPanel";
@@ -421,6 +423,14 @@ export function NodeEditor() {
                 characters={allCharacters ?? []}
                 assets={allAssets ?? []}
                 onChange={(cuts) => setDraft(setByPath(draft, "cuts", cuts))}
+              />
+              {/* 샷은 컷에서 나온다 — 같은 이유로 컷 바로 아래. */}
+              <ShotEditor
+                cuts={(draft.cuts as Cut[] | undefined) ?? []}
+                value={(draft.shots as Shot[] | undefined) ?? []}
+                characters={allCharacters ?? []}
+                assets={allAssets ?? []}
+                onChange={(shots) => setDraft(setByPath(draft, "shots", shots))}
               />
             </>
           )}

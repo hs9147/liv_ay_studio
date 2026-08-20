@@ -503,5 +503,48 @@
       "webtoon": "Vertical scroll",
       "comics": "Pages"
     }
+  },
+  "shots": {
+    "title": "Shot list",
+    "description": "Draft shots from the cuts, then set camera, length and subtitle. Staging is edited on the cut.",
+    "estimateNotice": "Lengths are estimated from character count. The real timing comes from the TTS timestamps.",
+    "draft": "Draft shots from the cuts",
+    "draftConfirm": "There are already {{count}} shots. Drafting replaces all of them. Continue?",
+    "needCuts": "There have to be cuts to draft shots from.",
+    "add": "Add an empty shot",
+    "none": "No shots yet.",
+    "label": "Shot {{index}}",
+    "moveUp": "Up",
+    "moveDown": "Down",
+    "remove": "Delete shot",
+    "camera": "Camera",
+    "seconds": "Length (s)",
+    "speaker": "Voice",
+    "narration": "Narration",
+    "text": "Line / subtitle",
+    "background": "Background",
+    "total": "About {{seconds}}s in total",
+    "cameraName": {
+      "still": "Still",
+      "zoom_in": "Zoom in",
+      "zoom_out": "Zoom out",
+      "pan_left": "Pan left",
+      "pan_right": "Pan right"
+    }
+  },
+  "reels": {
+    "title": "Video (shorts)",
+    "description": "See the shots you drafted from cuts as 9:16 frames and a timeline. Encoding is not wired up yet.",
+    "none": "No works yet.",
+    "loadFailed": "Could not load your works.",
+    "shots": "{{count}} shots",
+    "noShotsYet": "No shots — draft them from the cuts in the scene editor.",
+    "noShots": "Nothing to show yet.",
+    "length": "About {{seconds}}s",
+    "seconds": "{{seconds}}s",
+    "at": "{{start}}s",
+    "overLimit": "Over {{limit}}s — that is the usual shorts length.",
+    "preview": "Preview",
+    "workNotFound": "That work was not found."
   }
 }

@@ -310,3 +310,48 @@ textarea {
   align-items: center;
   margin-bottom: 0.3rem;
 }
+
+/* ── 쇼츠 미리보기 (9:16) ────────────────────────────────────
+   프레임은 컷과 같은 renderer(.cut-frame)를 쓰고, 비율만 세로형으로 덮는다. */
+.reel-frame {
+  max-width: 16rem;
+}
+
+.reel-frame .cut-frame {
+  aspect-ratio: 9 / 16;
+}
+
+/* 길이 비율 막대 — 어느 샷이 화면을 오래 잡는지는 숫자보다 폭이 빠르다. */
+.reel-timeline {
+  display: flex;
+  gap: 2px;
+  height: 0.6rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.reel-timeline-slot {
+  background: rgba(128, 128, 128, 0.5);
+  border-radius: 2px;
+}
+
+.reel-shots {
+  list-style: none;
+  padding: 0;
+}
+
+.reel-shot-meta {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.shots-estimate,
+.reels-over {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.shot-list .shot {
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+  padding: 0.5rem 0;
+}

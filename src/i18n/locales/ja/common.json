@@ -574,5 +574,22 @@
       "tshirt": "Tシャツ",
       "mug": "マグカップ"
     }
+  },
+  "community": {
+    "title": "コミュニティ管理",
+    "description": "出した作品が今どうなっていて、どんな反応があったかを見ます。",
+    "none": "まだ発行した作品がありません。",
+    "loadFailed": "発行物の状況を読み込めませんでした。",
+    "publishNo": "第 {{no}} 版",
+    "published": "公開中",
+    "registered": "登録済み（公開前）",
+    "notRegistered": "未登録",
+    "copyrightHold": "著作権保留 — 公開がブロックされています",
+    "noNote": "（理由が記録されていません）",
+    "missing": "発行ドキュメントが見つかりません — 解除して再発行が必要です。",
+    "deleted": "アプリで削除された作品です。",
+    "ratings": "評価 {{count}} 人",
+    "avg": "平均 {{avg}}",
+    "plays": "プレイ {{count}} 回"
   }
 }

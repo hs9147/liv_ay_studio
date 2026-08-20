@@ -574,5 +574,22 @@
       "tshirt": "T-shirt",
       "mug": "Mug"
     }
+  },
+  "community": {
+    "title": "Community",
+    "description": "See where each published work stands and what it got back.",
+    "none": "Nothing published yet.",
+    "loadFailed": "Could not load your publications.",
+    "publishNo": "Edition {{no}}",
+    "published": "Public",
+    "registered": "Registered (not public yet)",
+    "notRegistered": "Not registered",
+    "copyrightHold": "Copyright hold — publishing is blocked",
+    "noNote": "(no reason recorded)",
+    "missing": "The published document is gone — release and publish again.",
+    "deleted": "Deleted from the app.",
+    "ratings": "{{count}} ratings",
+    "avg": "avg {{avg}}",
+    "plays": "{{count}} plays"
   }
 }

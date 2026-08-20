@@ -574,5 +574,22 @@
       "tshirt": "T恤",
       "mug": "马克杯"
     }
+  },
+  "community": {
+    "title": "社区管理",
+    "description": "查看已发布作品的当前状态与收到的反馈。",
+    "none": "还没有发布过作品。",
+    "loadFailed": "无法加载发布状况。",
+    "publishNo": "第 {{no}} 版",
+    "published": "已公开",
+    "registered": "已登记（尚未公开）",
+    "notRegistered": "未登记",
+    "copyrightHold": "版权暂缓 — 公开被拦截",
+    "noNote": "（未记录原因）",
+    "missing": "找不到发布文档 — 需要解除后重新发布。",
+    "deleted": "已在 App 中删除。",
+    "ratings": "{{count}} 人评价",
+    "avg": "平均 {{avg}}",
+    "plays": "游玩 {{count}} 次"
   }
 }

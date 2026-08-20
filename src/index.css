@@ -410,3 +410,30 @@ textarea {
   font-size: 0.85rem;
   opacity: 0.8;
 }
+
+/* ── 발행물 현황 ─────────────────────────────────────────────
+   손봐야 하는 것이 위로 오고, 그 줄은 눈에 띄어야 한다. */
+.community-screen .pub {
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+.community-screen .pub.attention {
+  border-left: 3px solid #c0392b;
+  padding-left: 0.5rem;
+}
+
+.pub-alert {
+  margin: 0.2rem 0;
+  font-size: 0.9rem;
+  color: #c0392b;
+}
+
+.pub-no,
+.pub-state,
+.pub-numbers {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

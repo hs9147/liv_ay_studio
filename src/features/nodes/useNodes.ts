@@ -328,3 +328,32 @@ export function useRestoreVersion() {
     },
   });
 }
+
+// 발행물 현황 — 낸 것이 지금 어떤 상태인가 (저작권 보류·앱 삭제·반응 수치).
+// 기준은 Work 노드의 발행 이력이다. 앱의 창작 허브 목록과 다른 질문이라 서버도
+// 다른 자리에서 답한다(결정 32).
+export interface Publication {
+  work_node_id: string;
+  work_title: string;
+  content_id: string;
+  publish_no: number | null;
+  missing: boolean;
+  is_deleted: boolean;
+  title: string;
+  is_registered: boolean;
+  is_published: boolean;
+  is_adult: boolean;
+  copyright_hold: boolean;
+  copyright_note: string;
+  avg_rating: number;
+  rating_count: number;
+  play_count: number;
+}
+
+export function usePublications() {
+  return useQuery({
+    queryKey: ["publications"],
+    queryFn: () => api<Publication[]>("/api/v1/studio/nodes/publications"),
+    retry: false,
+  });
+}

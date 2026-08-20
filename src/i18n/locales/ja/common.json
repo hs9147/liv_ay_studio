@@ -155,7 +155,14 @@
     "create": "ノード作成",
     "filterAll": "すべて",
     "untitled": "(無題)",
-    "version": "v{{version}}"
+    "version": "v{{version}}",
+    "column": {
+      "type": "種類",
+      "name": "名前",
+      "version": "版",
+      "updated": "更新日",
+      "actions": "操作"
+    }
   },
   "work": {
     "refTitle": "元ソース反映",

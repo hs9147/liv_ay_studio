@@ -155,7 +155,14 @@
     "create": "创建节点",
     "filterAll": "全部",
     "untitled": "(无标题)",
-    "version": "v{{version}}"
+    "version": "v{{version}}",
+    "column": {
+      "type": "类型",
+      "name": "名称",
+      "version": "版本",
+      "updated": "更新日期",
+      "actions": "操作"
+    }
   },
   "work": {
     "refTitle": "源更新",

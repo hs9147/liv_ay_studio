@@ -21,6 +21,13 @@ import {
 
 const TYPES: NodeType[] = ["work", "character", "event", "scene", "world", "asset"];
 
+/** 목록에서는 날짜만 본다 — 어느 것이 최근인지 가리는 데 시각까지는 필요 없다. */
+function formatUpdated(value: unknown, locale: string): string {
+  if (typeof value !== "string") return "";
+  const at = new Date(value);
+  return Number.isNaN(at.getTime()) ? "" : at.toLocaleDateString(locale);
+}
+
 function ExtractPanel() {
   const { t } = useTranslation();
   const extract = useExtract();
@@ -126,7 +133,7 @@ function ImportPanel() {
 }
 
 export function NodeListScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<NodeType | undefined>(undefined);
   const [newType, setNewType] = useState<NodeType>("work");
@@ -207,26 +214,44 @@ export function NodeListScreen() {
         )}
         {data && data.length === 0 && <p>{t("nodes.empty")}</p>}
         {data && data.length > 0 && (
-          <ul className="nodes">
-            {data.map((node) => (
-              <li
-                key={node.node_id}
-                draggable={reorderable}
-                onDragStart={reorderable ? () => setDraggedId(node.node_id) : undefined}
-                onDragOver={reorderable ? (e) => e.preventDefault() : undefined}
-                onDrop={reorderable ? () => dropOn(node) : undefined}
-              >
-                <button type="button" className="node-open" onClick={() => navigate(`/nodes/${node.node_id}`)}>
-                  <span className="node-type">{t(`editor.type.${node.type}`)}</span>
-                  <span className="node-label">{nodeLabel(node) || t("nodes.untitled")}</span>
-                  <span className="node-version">{t("nodes.version", { version: node.version })}</span>
-                </button>
-                <button type="button" className="node-delete" aria-label={t("editor.deleteNode")} onClick={() => remove(node)}>
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
+          <table className="nodes">
+            <thead>
+              <tr>
+                <th scope="col">{t("nodes.column.type")}</th>
+                <th scope="col">{t("nodes.column.name")}</th>
+                <th scope="col">{t("nodes.column.version")}</th>
+                <th scope="col">{t("nodes.column.updated")}</th>
+                <th scope="col">
+                  <span className="visually-hidden">{t("nodes.column.actions")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((node) => (
+                <tr
+                  key={node.node_id}
+                  draggable={reorderable}
+                  onDragStart={reorderable ? () => setDraggedId(node.node_id) : undefined}
+                  onDragOver={reorderable ? (e) => e.preventDefault() : undefined}
+                  onDrop={reorderable ? () => dropOn(node) : undefined}
+                >
+                  <td className="node-type">{t(`editor.type.${node.type}`)}</td>
+                  <th scope="row">
+                    <button type="button" className="node-open" onClick={() => navigate(`/nodes/${node.node_id}`)}>
+                      {nodeLabel(node) || t("nodes.untitled")}
+                    </button>
+                  </th>
+                  <td className="node-version">{t("nodes.version", { version: node.version })}</td>
+                  <td className="node-updated">{formatUpdated(node.updated_at, i18n.language)}</td>
+                  <td>
+                    <button type="button" className="node-delete" aria-label={t("editor.deleteNode")} onClick={() => remove(node)}>
+                      ×
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </section>
     </main>

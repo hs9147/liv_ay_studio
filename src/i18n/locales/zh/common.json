@@ -450,5 +450,13 @@
       "audio_settings": "音频",
       "multiplayer": "多人设置"
     }
+  },
+  "books": {
+    "title": "电子书",
+    "description": "将作品导出为 EPUB 或 PDF。四种语言均包含版次号。",
+    "none": "还没有作品。",
+    "noScenes": "没有场景，无法生成书籍。",
+    "scenes": "{{count}} 个场景",
+    "loadFailed": "无法加载作品列表。"
   }
 }

@@ -450,5 +450,13 @@
       "audio_settings": "オーディオ",
       "multiplayer": "マルチプレイ設定"
     }
+  },
+  "books": {
+    "title": "電子書籍",
+    "description": "作品を EPUB・PDF に書き出します。4言語すべてに版番号が入ります。",
+    "none": "まだ作品がありません。",
+    "noScenes": "シーンがないため本にできません。",
+    "scenes": "シーン {{count}} 件",
+    "loadFailed": "作品一覧を読み込めませんでした。"
   }
 }

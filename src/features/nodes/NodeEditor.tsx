@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { ApiError, api } from "../../shared/api/client";
+import { ApiError } from "../../shared/api/client";
 import { AudioPanel } from "./AudioPanel";
 import { CharacterVariablesEditor, Variable } from "./CharacterVariablesEditor";
 import { EvalPanel, PublishDiff } from "./EvalPanel";
+import { ExportButton } from "./ExportButton";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import { MultiplayerPanel } from "./MultiplayerPanel";
 import { SceneBodyEditor } from "./SceneBodyEditor";
@@ -126,78 +127,6 @@ function FormFields({
           </label>
         );
       })}
-    </div>
-  );
-}
-
-type TranslationLayer = Record<string, Record<string, { text?: string; summary?: string }>>;
-
-function ExportButton({ work }: { work: StudioNode }) {
-  const { t } = useTranslation();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  const translations = (work.translations as TranslationLayer | undefined) ?? {};
-  const locales = ["ko", ...Object.keys(translations)];
-
-  const exportLocale = async (locale: string) => {
-    setBusy(true);
-    setFailed(false);
-    try {
-      const refs = (work.refs as { node_id: string }[] | undefined) ?? [];
-      const nodes = await Promise.all(refs.map((r) => api<StudioNode>(`/api/v1/studio/nodes/${r.node_id}`)));
-      const chapters = nodes
-        .filter((n) => n.type === "scene")
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-        .map((n) => {
-          const tr = locale === "ko" ? undefined : translations[locale]?.[n.node_id];
-          return { title: (n.title as string) ?? "", text: tr?.text ?? (n.text as string) ?? "" };
-        });
-      const opts = {
-        title: (work.title as string) || t("nodes.untitled"),
-        synopsis: work.synopsis as string | undefined,
-        chapters,
-        locale,
-        version: work.version,
-      };
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        const worker = new Worker(new URL("./epub.worker.ts", import.meta.url), { type: "module" });
-        worker.onmessage = (ev: MessageEvent<{ ok: boolean; blob?: Blob }>) => {
-          worker.terminate();
-          if (ev.data.ok && ev.data.blob) resolve(ev.data.blob);
-          else reject(new Error("EPUB_BUILD_FAILED"));
-        };
-        worker.postMessage(opts);
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${(work.title as string) || "studio"}_${locale}_v${work.version}.epub`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch {
-      setFailed(true);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="export-locales">
-      {locales.map((loc) => (
-        <span key={loc} className="export-row">
-          <button type="button" disabled={busy} onClick={() => exportLocale(loc)}>
-            {t("export.epubLocale", { locale: loc })}
-          </button>
-          <button
-            type="button"
-            onClick={() => window.open(`/print/${work.node_id}?locale=${loc}`, "_blank")}
-          >
-            {t("export.pdf", { locale: loc })}
-          </button>
-        </span>
-      ))}
-      {failed && <p role="alert">{t("export.failed")}</p>}
     </div>
   );
 }

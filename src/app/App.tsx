@@ -15,6 +15,7 @@ import { LanguageSwitcher } from "../shared/ui/LanguageSwitcher";
 const NodeEditor = lazy(() => import("../features/nodes/NodeEditor").then((m) => ({ default: m.NodeEditor })));
 const PreviewPlayer = lazy(() => import("../features/nodes/PreviewPlayer").then((m) => ({ default: m.PreviewPlayer })));
 const PrintPage = lazy(() => import("../features/nodes/PrintPage").then((m) => ({ default: m.PrintPage })));
+const BooksScreen = lazy(() => import("../features/books/BooksScreen").then((m) => ({ default: m.BooksScreen })));
 const RelationshipGraph = lazy(() =>
   import("../features/nodes/RelationshipGraph").then((m) => ({ default: m.RelationshipGraph })),
 );
@@ -55,6 +56,7 @@ export default function App() {
       <header className="app-header">
         <Link to="/">{t("app.title")}</Link>
         <nav>
+          <Link to="/books">{t("books.title")}</Link>
           <Link to="/relations">{t("graph.title")}</Link>
           <Link to="/boardgame">{t("boardgame.title")}</Link>
           <LanguageSwitcher />
@@ -67,6 +69,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<StudioHome />} />
           <Route path="/nodes/:nodeId" element={<NodeEditor />} />
+          <Route path="/books" element={<BooksScreen />} />
           <Route path="/relations" element={<RelationshipGraph />} />
           <Route path="/boardgame" element={<BoardgameEditorScreen />} />
           <Route path="/print/:workId" element={<PrintPage />} />

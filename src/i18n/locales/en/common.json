@@ -450,5 +450,13 @@
       "audio_settings": "Audio",
       "multiplayer": "Multiplayer"
     }
+  },
+  "books": {
+    "title": "E-books",
+    "description": "Export a work as EPUB or PDF. Every locale carries the edition number.",
+    "none": "No works yet.",
+    "noScenes": "No scenes, so there is no book to make.",
+    "scenes": "{{count}} scenes",
+    "loadFailed": "Could not load your works."
   }
 }

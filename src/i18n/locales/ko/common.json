@@ -450,5 +450,13 @@
       "audio_settings": "오디오",
       "multiplayer": "멀티플레이 설정"
     }
+  },
+  "books": {
+    "title": "전자책",
+    "description": "작품을 EPUB·PDF로 내보냅니다. 4개 언어 모두 판번호가 들어갑니다.",
+    "none": "아직 작품이 없습니다.",
+    "noScenes": "씬이 없어 책으로 만들 수 없습니다.",
+    "scenes": "씬 {{count}}개",
+    "loadFailed": "작품 목록을 불러오지 못했습니다."
   }
 }

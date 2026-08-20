@@ -132,3 +132,62 @@ textarea {
 .tree-node[draggable="true"] {
   cursor: grab;
 }
+
+/* 노드 목록 — 종류·이름·판·수정일을 열로 세워 훑어보게 한다. */
+.nodes {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+.nodes th,
+.nodes td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.nodes thead th {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  font-weight: 500;
+}
+
+/* 이름 칸은 남는 폭을 다 갖고, 나머지는 내용만큼만. */
+.nodes th[scope="row"] {
+  width: 100%;
+  font-weight: 400;
+}
+
+.nodes .node-type,
+.nodes .node-version,
+.nodes .node-updated {
+  white-space: nowrap;
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+
+.nodes .node-open {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.nodes tr[draggable="true"] {
+  cursor: grab;
+}
+
+/* 화면에는 없지만 스크린리더는 읽어야 하는 열 이름. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

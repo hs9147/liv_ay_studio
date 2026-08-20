@@ -155,7 +155,14 @@
     "create": "Create node",
     "filterAll": "All",
     "untitled": "(untitled)",
-    "version": "v{{version}}"
+    "version": "v{{version}}",
+    "column": {
+      "type": "Type",
+      "name": "Name",
+      "version": "Version",
+      "updated": "Updated",
+      "actions": "Actions"
+    }
   },
   "work": {
     "refTitle": "Source updates",

@@ -155,7 +155,14 @@
     "create": "노드 만들기",
     "filterAll": "전체",
     "untitled": "(제목 없음)",
-    "version": "v{{version}}"
+    "version": "v{{version}}",
+    "column": {
+      "type": "종류",
+      "name": "이름",
+      "version": "판",
+      "updated": "수정일",
+      "actions": "동작"
+    }
   },
   "work": {
     "refTitle": "원본 소스 반영",

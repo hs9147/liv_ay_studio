@@ -11,7 +11,7 @@
 
 | # | 확정 | 원문 |
 |---|------|------|
-| 1 | Studio 접근 = **Pro 구독 단일 기준** (`subscription.plan == "pro"`). 서버 의존성 2종으로 강제: 조회·다운로드 = `require_studio_read`(만료 포함), 생성·편집·AI·발행 = `require_pro`(미만료만). 매 요청 Firestore 사용자 문서 조회. `creator_grade`는 접근 판정에 관여하지 않음 | A-1 |
+| 1 | Studio 접근 = **Pro 구독 또는 pro_creator 등급** (`subscription.plan == "pro"` \|\| `creator_grade.grade == "pro_creator"`, 2026-08 재개정). 서버 의존성 2종으로 강제: 조회·다운로드 = `require_studio_read`(만료 포함), 생성·편집·AI·발행 = `require_pro`(미만료만). 매 요청 Firestore 사용자 문서 조회. 등급에는 만료가 없어 구독 없는 pro_creator는 만료 검사를 지나감 | A-1 |
 | 2 | 과금 구조: **Pro 구독 = Studio 접근, 보석(크레딧) = AI 생성, 클라이언트 익스포트 = 무과금.** AI 생성은 `credit_engine` 선차감·실패 롤백 | C10 |
 | 3 | 앱 공개(publish) 게이트의 `creator_grade` 요건은 **현행 유지** — Pro 구독으로 대체하지 않음. 발행→평가→등록→공개의 기존 관문 승계 (`eval_score ≥ 60` 등) | 매핑 명세 §5 |
 

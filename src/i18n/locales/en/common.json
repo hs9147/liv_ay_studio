@@ -11,13 +11,18 @@
   "auth": {
     "loginTitle": "Sign in to Liv-ay Studio",
     "loginDescription": "Use the same account as the Liv-ay app.",
+    "email": "Email",
+    "password": "Password",
+    "loginWithEmail": "Sign in with email",
     "loginWithGoogle": "Sign in with Google",
     "loginError": "Sign-in failed. Please try again."
   },
   "gate": {
     "title": "Pro subscription required",
-    "description": "Liv-ay Studio is available to Pro subscribers only. Subscribe to Pro in the app to get started.",
-    "expiredNotice": "Your subscription has expired, so everything is read-only. Renew to edit, generate, and publish again."
+    "description": "Liv-ay Studio is for Pro subscribers and Pro creators. Subscribe to Pro in the app to get in.",
+    "expiredNotice": "Your subscription has expired, so everything is read-only. Renew to edit, generate, and publish again.",
+    "redirecting": "Taking you to the Liv-ay app…",
+    "goToApp": "Go to Liv-ay now"
   },
   "projects": {
     "title": "My Projects",
@@ -396,6 +401,15 @@
     "running": "Releasing…",
     "done": "Released. The app edits this work now, and the next publish creates a new one.",
     "confirm": "Editing rights go back to the app. Publishing this work again will create a new one instead of updating the existing one. Release?"
+  },
+  "extract": {
+    "title": "Start from your text",
+    "description": "Paste writing you already have and Studio drafts character, scene, and event nodes from it. An AI reads it, so this costs credits. Everything it makes stays editable.",
+    "placeholder": "Paste your text (at least 100 characters)",
+    "run": "Create nodes",
+    "running": "Reading…",
+    "done": "Nodes created. See the list below.",
+    "failed": "Could not create nodes."
   },
   "import": {
     "title": "Import from the app",

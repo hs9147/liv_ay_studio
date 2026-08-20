@@ -17,7 +17,8 @@ vi.mock("../shared/api/client", async (orig) => ({
 }));
 vi.mock("../features/auth/useAuth", () => ({
   useAuth,
-  logout: vi.fn(),
+  // 게이트가 로그아웃을 부르고 그 뒤에 이동한다 — Promise를 돌려줘야 한다.
+  logout: vi.fn().mockResolvedValue(undefined),
   loginWithGoogle: vi.fn(),
   loginWithEmail: vi.fn(),
 }));

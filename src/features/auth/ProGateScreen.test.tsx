@@ -1,5 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const { logout } = vi.hoisted(() => ({ logout: vi.fn() }));
+vi.mock("./useAuth", () => ({ logout, useAuth: vi.fn(), loginWithGoogle: vi.fn(), loginWithEmail: vi.fn() }));
 
 import i18n from "../../i18n";
 import { APP_URL, ProGateScreen } from "./ProGateScreen";
@@ -9,6 +12,8 @@ describe("ProGateScreen", () => {
   const realLocation = window.location;
 
   beforeEach(() => {
+    vi.clearAllMocks();
+    logout.mockResolvedValue(undefined);
     assign = vi.fn();
     // jsdom은 실제 이동을 못 하고 assign도 스파이를 거부한다 — location을 통째로 세운다.
     Object.defineProperty(window, "location", {
@@ -21,10 +26,20 @@ describe("ProGateScreen", () => {
     Object.defineProperty(window, "location", { configurable: true, value: realLocation });
   });
 
-  it("sends an author without access back to the app at once", async () => {
+  it("drops the session before sending the author to the app", async () => {
+    // 자격이 없는데 로그인만 남아 있으면 "들어와 있는" 상태가 된다 — 물리고 보낸다.
     await i18n.changeLanguage("ko");
     render(<ProGateScreen />);
-    expect(assign).toHaveBeenCalledWith(APP_URL);
+    expect(logout).toHaveBeenCalled();
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(APP_URL));
+  });
+
+  it("still leaves even if signing out fails", async () => {
+    // 못 나가는 것이 로그아웃 실패보다 나쁘다.
+    await i18n.changeLanguage("ko");
+    logout.mockRejectedValue(new Error("network"));
+    render(<ProGateScreen />);
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(APP_URL));
   });
 
   it("does not wait on a timer that a remount would restart", async () => {
@@ -34,7 +49,7 @@ describe("ProGateScreen", () => {
     const { unmount } = render(<ProGateScreen />);
     unmount();
     render(<ProGateScreen />);
-    expect(assign).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(2));
     expect(assign).toHaveBeenLastCalledWith(APP_URL);
   });
 

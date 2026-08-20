@@ -3,6 +3,18 @@
     "target": "studio",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [
+      {
+        "comment": "SPA라 어떤 경로든 index.html이 돌아온다. 헤더는 rewrite 전 경로로 매칭되므로 /index.html만 적으면 루트(/)와 /nodes/… 가 빠진다 — 전부 덮고 자산만 아래에서 되돌린다. 이 문패가 캐시되면 배포해도 옛 번들이 계속 뜬다.",
+        "source": "**",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "comment": "번들 이름에 내용 해시가 붙는다 — 내용이 바뀌면 이름이 바뀌므로 오래 캐시해도 안전하다.",
+        "source": "/assets/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      }
+    ]
   }
 }

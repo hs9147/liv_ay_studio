@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "liv-ay"
+  },
+  "targets": {
+    "liv-ay": {
+      "hosting": {
+        "studio": ["liv-ay-studio"]
+      }
+    }
+  }
+}

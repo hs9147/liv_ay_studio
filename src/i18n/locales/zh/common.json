@@ -11,13 +11,18 @@
   "auth": {
     "loginTitle": "登录 Liv-ay Studio",
     "loginDescription": "使用与 Liv-ay 应用相同的账号。",
+    "email": "邮箱",
+    "password": "密码",
+    "loginWithEmail": "使用邮箱登录",
     "loginWithGoogle": "使用 Google 登录",
     "loginError": "登录失败，请重试。"
   },
   "gate": {
     "title": "需要 Pro 订阅",
-    "description": "Liv-ay Studio 仅面向 Pro 订阅用户。在应用中订阅 Pro 即可立即使用。",
-    "expiredNotice": "订阅已过期，当前为只读模式。续订后即可继续编辑、生成和发布。"
+    "description": "Liv-ay Studio 仅供 Pro 订阅者或 Pro 创作者使用。在应用中订阅 Pro 即可使用。",
+    "expiredNotice": "订阅已过期，当前为只读模式。续订后即可继续编辑、生成和发布。",
+    "redirecting": "即将前往 Liv-ay 应用。",
+    "goToApp": "立即前往 Liv-ay"
   },
   "projects": {
     "title": "我的项目",
@@ -396,6 +401,15 @@
     "running": "解除中…",
     "done": "已解除。该发行内容此后在应用中编辑，下次发行会生成新作品。",
     "confirm": "发行内容的编辑权将回到应用。再次发行此 Work 会新建作品，而不是更新现有作品。要解除吗？"
+  },
+  "extract": {
+    "title": "从原文开始",
+    "description": "粘贴你已写好的原文，Studio 会据此生成人物、场景与事件节点。由 AI 读取，需消耗额度。生成的内容均可编辑。",
+    "placeholder": "请粘贴作品原文（100 字以上）",
+    "run": "生成节点",
+    "running": "读取中…",
+    "done": "已生成节点，请在下方列表查看。",
+    "failed": "无法生成节点。"
   },
   "import": {
     "title": "从应用迁入",

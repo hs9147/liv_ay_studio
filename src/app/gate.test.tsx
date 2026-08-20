@@ -6,6 +6,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { APP_URL } from "../features/auth/ProGateScreen";
 import { ApiError } from "../shared/api/client";
 import App from "./App";
 
@@ -58,7 +59,7 @@ describe("an author without Studio access", () => {
     // 게이트가 서고, 기다림 없이 앱으로 옮겨간다.
     // 문구 대신 역할로 본다 — 이 테스트가 검사하는 것은 번역이 아니라 경로다.
     expect(await screen.findByRole("status")).toBeInTheDocument();
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://liv-ay.web.app"));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(APP_URL));
   });
 
   it("is not sent away for an unrelated failure", async () => {

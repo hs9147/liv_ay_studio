@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { logout } from "./useAuth";
 
 /** 구독은 앱에서 한다 — 자격이 없는 작가가 갈 곳은 여기다. */
-export const APP_URL = "https://liv-ay.web.app";
+export const APP_URL = "https://liv-ay.cho-fam.com";
 
 export function ProGateScreen() {
   const { t } = useTranslation();

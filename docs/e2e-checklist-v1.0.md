@@ -171,8 +171,11 @@ mock된 API 클라이언트. 로직이 서로 맞물리는지는 그것으로 �
       하므로 한 자리에 나란히 둔다:
       `This is a work of fiction.` /
       `This is a work of fiction and includes AI-generated images.` /
-      목록 `Includes AI-generated images` / 이미지에 새기는 도장 `Fiction · AI-generated`
-      (한국어 `허구 · AI 생성`).
+      목록 `Includes AI-generated images`.
+      **이미지에 새기는 도장은 번역하지 않는다**(총괄 확정 2026-08 — 간결하게):
+      `AI generated image by LIV-AY` 한 줄 고정. 화면에 읽히는 문장이 아니라 파일에
+      남는 표식이라, 언어마다 달라지면 같은 그림이 기기마다 다른 도장을 달고 나간다.
+      **허구 표기는 도장에서 빠졌다** — 화면 고지에는 그대로 남는다.
       **일본어·중국어 문구는 아직 없다.** 법적 고지라 번역을 지어내지 않았다.
       frontend는 ko·en·ja·zh를 지원하므로 ja·zh 기기에 **한국어 고지가 뜬다**;
       universe는 문구가 있는 ko·en만 지원 언어로 올려서 그 언어 사용자는 한국어를
@@ -193,7 +196,7 @@ mock된 API 클라이언트. 로직이 서로 맞물리는지는 그것으로 �
 - [ ] **밖으로 나가는 이미지·영상 표시** (총괄 확정 2026-08 — 외부로 나가는 것에
       적용, 가능하면 클라이언트 자원으로).
       **이미지는 붙었다.** 갤러리 저장이 플랫폼 밖으로 나가는 지점이라, 그 순간
-      기기에서 `허구 · AI 생성`을 그림에 새긴다(`lib/services/ai_notice_stamp.dart`,
+      기기에서 `AI generated image by LIV-AY`를 그림에 새긴다(`lib/services/ai_notice_stamp.dart`,
       `dart:ui`만 씀 — 새 의존성 없음). 나가는 사본에만 붙으므로 **원본은 깨끗하게
       남고**, 그래서 굿즈 인쇄(300DPI)·홍보와 부딪히지 않는다 — 이전에 가시
       워터마크를 접었던 충돌이 이 방식으로 풀렸다. 서버가 넣는 IPTC

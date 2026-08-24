@@ -457,7 +457,12 @@
     "none": "まだ作品がありません。",
     "noScenes": "シーンがないため本にできません。",
     "scenes": "シーン {{count}} 件",
-    "loadFailed": "作品一覧を読み込めませんでした。"
+    "loadFailed": "作品一覧を読み込めませんでした。",
+    "publish": "universe へ送る",
+    "publishRunning": "送信中",
+    "publishDone": "送りました（第 {{publishNo}} 版）— 公開は universe アプリで切り替えてください。",
+    "publishValidationFailed": "タイトルが空か、シーンがありません。",
+    "publishFailed": "送れませんでした。"
   },
   "cuts": {
     "title": "コマ構成",

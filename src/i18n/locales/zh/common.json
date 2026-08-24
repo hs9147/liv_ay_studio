@@ -457,7 +457,12 @@
     "none": "还没有作品。",
     "noScenes": "没有场景，无法生成书籍。",
     "scenes": "{{count}} 个场景",
-    "loadFailed": "无法加载作品列表。"
+    "loadFailed": "无法加载作品列表。",
+    "publish": "发送到 universe",
+    "publishRunning": "发送中",
+    "publishDone": "已发送（第 {{publishNo}} 版）— 请在 universe App 中开启公开。",
+    "publishValidationFailed": "标题为空，或者没有场景。",
+    "publishFailed": "发送失败。"
   },
   "cuts": {
     "title": "分镜",

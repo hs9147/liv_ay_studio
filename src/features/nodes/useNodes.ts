@@ -263,6 +263,20 @@ export function usePublishVn() {
   });
 }
 
+// universe로 보내기 (총괄 확정 2026-08 — studio 산출물 → universe). VN 발행과 다르다:
+// 평가 관문이 없고(발행이 곧 등록), 공개 전환은 여기 없다 — universe에서 작가가 한다.
+export function usePublishEbook() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (workNodeId: string) =>
+      api<{ content_id: string; publish_no: number; source_version_no: number }>(
+        `/api/v1/studio/nodes/${workNodeId}/publish/ebook`,
+        { method: "POST" },
+      ),
+    onSuccess: (_res, workNodeId) => qc.invalidateQueries({ queryKey: nodeKey(workNodeId) }),
+  });
+}
+
 export function useTranslate() {
   return useMutation({
     mutationFn: ({ workNodeId, targets }: { workNodeId: string; targets: string[] }) =>

@@ -457,7 +457,12 @@
     "none": "No works yet.",
     "noScenes": "No scenes, so there is no book to make.",
     "scenes": "{{count}} scenes",
-    "loadFailed": "Could not load your works."
+    "loadFailed": "Could not load your works.",
+    "publish": "Send to universe",
+    "publishRunning": "Sending",
+    "publishDone": "Sent (edition {{publishNo}}) — turn it public from the universe app.",
+    "publishValidationFailed": "The title is empty, or there are no scenes.",
+    "publishFailed": "Could not send it."
   },
   "cuts": {
     "title": "Cuts",

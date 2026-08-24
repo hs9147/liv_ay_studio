@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 
 import { ExportButton } from "../nodes/ExportButton";
 import { nodeLabel, useNodes, workScenes } from "../nodes/useNodes";
+import { PublishToUniverseButton } from "./PublishToUniverseButton";
 
 export function BooksScreen() {
   const { t } = useTranslation();
@@ -39,7 +40,10 @@ export function BooksScreen() {
               {scenes === 0 ? (
                 <span className="books-empty">{t("books.noScenes")}</span>
               ) : (
-                <ExportButton work={work} />
+                <>
+                  <ExportButton work={work} />
+                  <PublishToUniverseButton work={work} />
+                </>
               )}
             </li>
           );

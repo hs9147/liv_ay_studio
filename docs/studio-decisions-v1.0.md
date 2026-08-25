@@ -61,7 +61,7 @@
 
 | 구분 | 내용 |
 |------|------|
-| ✅ 완료 | M0~M3(Phase 0) · **M4**(노드 CRUD+자동저장 409+구조 추출+Asset Library 선차감/환불+에디터 UI) · **M5**(VN 퍼블리시: 직렬화 모듈·publish 버전·에셋 복제 0건 검증·A-4 마커+앱 편집 가드) · **M6**(EPUB 워커 4-locale+판번호 · PDF Paged.js 인쇄 뷰 · 번역 초벌 · 수명주기 아카이브/복원 · 버전 목록/복원 API+export dedup) — backend 216 tests / frontend 14 tests 그린 |
+| ✅ 완료 | M0~M3(Phase 0) · **M4**(노드 CRUD+자동저장 409+구조 추출+Asset Library 선차감/환불+에디터 UI) · **M5**(VN 퍼블리시: 직렬화 모듈·publish 버전·에셋 복제 0건 검증·A-4 마커+앱 편집 가드) · **M6**(EPUB 워커 4-locale+판번호 · PDF Paged.js 인쇄 뷰 · 번역 초벌 · 수명주기 아카이브/복원 · 버전 목록/복원 API+export dedup) — backend 216 tests / studio 웹 322 tests 그린 |
 | 잔여 | **실환경 e2e** — 점검표 발행됨([e2e-checklist-v1.0](./e2e-checklist-v1.0.md)). 배포·실기기가 있는 쪽에서 실행한다(원격 컨테이너는 gcloud 미설치·`*.run.app` 차단으로 한 항목도 불가) · 아카이브 코호트 스캔 admin 라우트(ops — G8 전) |
 | A-5 해소 | **오디오(메인 테마 + 인물별 정서 BGM)** · **멀티플레이 설정 13종** · **평가→등록 관문** 전부 스튜디오에서 됨. 버전 목록/복원 UI·DnD 정렬도 구현됨. 판정 기준(60점·범위·enum)은 전부 서버에만 두고 화면은 답을 옮긴다 |
 | 인물별 BGM 키 (실측 결함 수정) | 런타임은 `character_id`로 조회하는데 작성 화면은 새 작품일 때 이름을 키로 보냈다(앱 UGC = `characterId ?? name`). 저장이 그대로여서 **인물별 BGM이 오류 없이 안 울렸다.** 이제 content 쓰기가 관계·트리거와 같은 `build_name_to_id`로 이름→id를 해소한다(동명이인은 해소하지 않음 — 엉뚱한 인물에 붙이느니 무음). 층마다 키가 다르다: **스튜디오 node_id → 발행 이름 → content char_id** |
@@ -76,8 +76,12 @@
 | ✅ 런타임 | `liv_ay_runtime` — C# 포팅(엔진·Loader·정합성 하니스) + 연출 3·4 레이어 + **레이어 1(Game Package 수신)**. 에디터 45 / 하니스 43 green |
 | ✅ 발행 사슬 | Studio 작성 → **발행**(불변 버전) → **공개 전환** → universe 게임 섹션 노출 → Unity 런타임 수신 |
 | ✅ 평가 | 작가 전용 자동 평가(스튜디오, 플레이아웃) + 공개 사람 평가(재미·기능·난이도) |
-| ⏳ 미검증 | **실 HTTP fetch 0회**(Unity↔백엔드) · universe 앱 Flutter 툴체인 미보유 · 배포 e2e |
-| ⏳ 미착수 | Game Package의 `assets/` 절반(U6 — Unity 빌드 파이프라인 필요) · Unity as a Library 임베드(결정 26) · **universe 앱 플랫폼 프로젝트** — `android/`·`ios/`가 없는 Dart 스캐폴드다. 로그인 화면은 frontend 패턴으로 구현했지만(Google·Apple·이메일, 동일 버전), `flutter create` + `flutterfire configure` + SHA-1·URL 스킴·Apple entitlement 전까지는 실제로 로그인되지 않는다. **가입 흐름(닉네임·약관·`/auth/register`)은 옮기지 않았다** — universe는 그 프로필을 쓰지 않고, 반쪽만 옮기면 약관 동의 기준이 앱마다 달라진다(총괄 확인 사항) |
+| ✅ 가입 흐름 | **총괄 확정 2026-08: universe도 frontend와 동일 구성**(닉네임·생년월일·약관 동의·`/auth/register`). 약관 동의 기준을 앱마다 다르게 두지 않는다 |
+| ✅ 실 HTTP | **돌았다**(2026-08). universe 앱에 임베드된 Unity가 `liv-ay-universe-api`를 실제로 불렀다 — 없는 gameId로 `[NetworkBoot] fetch failed (422)`, 앱 시작 2초 뒤. 30초 타임아웃이 아니라 **사유가 그대로** 온다(F2가 고친 자리가 임베드에서도 성립) |
+| ⏳ 미검증 | **게임이 실제로 서는 것(ready)** — `/api/v1/boardgames`가 `[]`라 띄울 게임이 없다. 위는 실패 경로이고 성공 경로는 미측정이다 · Unity→Flutter 이벤트 통로(EventChannel까지) · 배포 e2e |
+| ✅ UaaL 임베드 | **Android 경로 섰다**(결정 26, 2026-08). universe 앱 프로세스 안에서 Unity가 부팅한다 — `ApplicationInfo 'com.chofam.livay.universe'`, il2cpp/arm64-v8a. export 진입점은 `LivayBuild.AndroidLibrary()`, 인텐트 `livay.launch`로 게임을 싣는다. **iOS는 미착수** |
+| ✅ 플랫폼 프로젝트 | `android/`·`ios/` 있고 Firebase 설정(`google-services.json`·`GoogleService-Info.plist`·`firebase_options.dart`)도 붙었다 |
+| ⏳ 미착수 | Game Package의 `assets/` 절반(U6 — Unity 빌드 파이프라인 필요) · **iOS UaaL**(`UnityFramework.framework`) · **Studio Unity WebGL**(결정 27 — U7 해소로 착수 가능) |
 
 ### 1.5c 확정 — 발행·공개·평가 (총괄 확정 2026-08)
 

@@ -90,7 +90,7 @@
 | Turn Flow Controller / Action Validator | ✅ 채택 (스펙 종속) | §3.3 — 의미론은 스펙 저장소 소유 |
 | Universal Raycaster (마우스/터치) | ✅ 채택 | 입력 → 커맨드 변환 전용 (§2) |
 | VR 컨트롤러 입력 | ⏸ 보류 | v1 범위 외 — 수요 근거 없음 (U7) |
-| WebGL 타겟 | ⏸ 보류 | 웹 실행은 TS 참조 엔진 기반 React Runtime의 영역과 중복 — 역할 정리 후 결정 (U7) |
+| WebGL 타겟 | ✅ 채택 (Studio 전용) | 역할 정리됨(총괄 2026-08): **Studio 저작 테스트 = Unity WebGL**(결정 26·27), universe 출하 = UaaL. React `PlayPanel`(TS 참조 엔진)은 그대로 두고 병행한다 (U7) |
 | JSON 파서 | ✅ 확정: **Newtonsoft.Json** | JsonUtility 기각 — 다형성·딕셔너리 미지원 (상위 문서 D10과 일치) (U8) |
 
 ---
@@ -120,7 +120,7 @@
 | U4 | **변경** | Unity 단독 12주 선행 일정 | 프레젠테이션 레이어는 3a 병행, Rules Engine은 3b. 절대 주차 폐기 | TS 엔진 선행(B3)과 충돌. 상태/연출 분리로 병행 가능성은 확보 |
 | U5 | **채택+상위 반영** | Linear/Circular Track 레이아웃 | Board Engine v1에 추가 (상위 문서 B8 수정). Hex는 이연 | Track은 저비용·고검증가치. Hex는 v1 레퍼런스 게임에 불필요 |
 | U6 | **채택+명세** | Addressables + 공용 프리팹 + 동적 주입 | 채택. 에셋 출처를 Game Package(GCS CDN)로 명시, 논리 에셋 ID 매핑 테이블 도입 | 빌드 크기 최소화·UGC 확장의 기반. D10(UPM SDK)과 정합 |
-| U7 | **보류** | VR 입력, WebGL 타겟 | v1 범위 외. WebGL은 React Runtime과 역할 정리 후 | 수요 근거 없음 / 웹 실행 경로 중복 |
+| U7 | **VR 보류 / WebGL 해소** | VR 입력, WebGL 타겟 | VR은 v1 범위 외(유지). **WebGL은 채택** — 총괄 2026-08이 결정 26·27을 그대로 세웠다: Studio 저작 테스트는 Unity WebGL, universe 출하는 UaaL 네이티브 | 보류 사유였던 "React Runtime과 중복"은 **중복인 채로 두기로 한 것**이다. `PlayPanel`(TS 참조 엔진)은 규칙 검증용으로 남고, WebGL은 실제 연출까지 보는 자리다. 둘을 합치려면 어느 한쪽이 다른 쪽 역할을 못 한다 |
 | U8 | **확정** | JsonUtility 또는 Newtonsoft.Json | Newtonsoft.Json 단일화 | JsonUtility는 다형성 미지원 — Definition 구조 표현 불가. D10과 일치 |
 
 ---

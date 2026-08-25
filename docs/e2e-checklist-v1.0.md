@@ -297,6 +297,34 @@ mock된 API 클라이언트. 로직이 서로 맞물리는지는 그것으로 �
 
 ---
 
+## 12. media-api 분리 배포 — **순서를 지켜야 한다** (2026-08)
+
+미디어 표면(생성·보관함·BGM·표식·TTS)이 app-api에서 media-api로 옮겨 갔다.
+app-api 이미지는 이제 `requirements/media.txt`를 지지 않는다. 서로 물려 있어서
+**순서를 틀리면 그 사이 창에 기능이 죽는다.**
+
+- [ ] **1. 버킷 CORS** — `liv_ay_backend/apply-cors.sh <버킷>`.
+      웹에서 그림 바이트를 읽어야 AI 표식을 새길 수 있고, 그 읽기가 CORS에 걸린다.
+      **웹을 먼저 배포하면 그 사이 이미지 다운로드가 실패한다.**
+- [ ] **2. media-api 배포** — `deploy-media.sh`. `/health` 확인.
+- [ ] **3. app-api 배포** — `deploy.sh`. 2번보다 먼저 하면 그 사이 미디어가 통째로
+      404다. 배포 후 로그에 `Internal call failed`가 없는지 본다(있으면
+      `INTERNAL_CALLER_SA_NAME`과 실제 SA가 갈렸거나 OIDC 발급이 안 되는 것이다).
+- [ ] **4. 앱·웹 빌드** — `--dart-define=MEDIA_API_BASE_URL=<media-api URL>/api/v1`.
+      **선택값이 아니라 필수값이다.** 비면 baseUrl로 떨어지고 app-api는 404로 답한다.
+- [ ] **5. 강제 업데이트** — 구버전 앱은 미디어가 404다. 새 빌드(`1.1.0`)를 스토어에
+      올린 뒤 `min_version`을 그 버전으로 올린다:
+      `PATCH /api/v1/admin/android-version {"min_version": "1.1.0",
+      "latest_version": "1.1.0", "store_url": "..."}` (관리자 토큰).
+      **스토어 심사 통과 전에 올리면 안 된다** — 올릴 곳이 없는 상태에서 모든
+      사용자가 닫을 수 없는 창에 갇힌다. 웹은 항상 최신이라 해당 없고, iOS는
+      번들 ID가 아직 기본값(`com.example.*`)이라 배포 대상이 아니다.
+- [ ] **6. 확인은 새로 생성한 이미지로** — 이미 올라간 객체는 잘못된
+      `Content-Type: webp`를 그대로 갖고 있다. 수정은 새로 올라가는 것부터 적용된다.
+      새 이미지도 미리보기가 깨지면 남은 용의자는 CORS이고 1번이 그걸 덮는다.
+
+---
+
 ## 실패했을 때
 
 고치지 말고 **무엇이 나왔는지 그대로** 적는다: 단계 번호, 화면에 뜬 문구, 응답 코드와

@@ -507,6 +507,20 @@
     "layout": {
       "webtoon": "竖向滚动",
       "comics": "分页"
+    },
+    "publish": "发送到 universe",
+    "publishFailed": "发送失败。",
+    "publishDone": "已发送（第 {{publishNo}} 次 · {{pageCount}} 页）— 请在 universe 应用中公开。",
+    "publishPhase": {
+      "rendering": "正在生成页面…",
+      "uploading": "上传中…",
+      "publishing": "发布中…"
+    },
+    "publishError": {
+      "UNIVERSE_UPLOAD_MISSING": "未找到已上传的页面，请重试。",
+      "UNIVERSE_UPLOAD_TOO_LARGE": "页面过大。",
+      "UNIVERSE_UPLOAD_DIMENSION": "页面尺寸不符合规格。",
+      "STUDIO_PUBLISH_VALIDATION": "标题为空。"
     }
   },
   "shots": {

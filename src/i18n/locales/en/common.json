@@ -507,6 +507,20 @@
     "layout": {
       "webtoon": "Vertical scroll",
       "comics": "Pages"
+    },
+    "publish": "Send to universe",
+    "publishFailed": "Could not send it.",
+    "publishDone": "Sent (publish {{publishNo}}, {{pageCount}} pages) — open it in the universe app.",
+    "publishPhase": {
+      "rendering": "Baking pages…",
+      "uploading": "Uploading…",
+      "publishing": "Publishing…"
+    },
+    "publishError": {
+      "UNIVERSE_UPLOAD_MISSING": "The uploaded pages were not found. Try again.",
+      "UNIVERSE_UPLOAD_TOO_LARGE": "A page is too large.",
+      "UNIVERSE_UPLOAD_DIMENSION": "A page is not a supported size.",
+      "STUDIO_PUBLISH_VALIDATION": "The title is empty."
     }
   },
   "shots": {

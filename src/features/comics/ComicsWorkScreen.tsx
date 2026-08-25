@@ -10,6 +10,7 @@ import { Link, useParams } from "react-router-dom";
 import { nodeLabel, useNodes } from "../nodes/useNodes";
 import { ComicsPreview } from "./ComicsPreview";
 import { workCuts } from "./ComicsScreen";
+import { PublishComicButton } from "./PublishComicButton";
 import { ComicLayout, LAYOUTS, layoutOf } from "./cuts";
 
 export function ComicsWorkScreen() {
@@ -43,6 +44,10 @@ export function ComicsWorkScreen() {
       {/* 여기서 바꾼 것은 보기용이다 — 저장은 목록에서 한다. 그 말을 안 하면
           작가는 바뀐 줄 알고 나간다. */}
       {override && override !== layoutOf(work) && <p>{t("comics.layoutPreviewOnly")}</p>}
+
+      {/* 보내는 것은 **저장된** 레이아웃이다 — 미리보기로 바꿔 본 것이 아니라.
+          여기서 override로 보내면 작가가 저장하지 않은 모양이 나가 버린다. */}
+      <PublishComicButton work={work} cuts={cuts} layout={layoutOf(work)} byId={byId} />
 
       <ComicsPreview cuts={cuts} layout={layout} byId={byId} />
     </main>

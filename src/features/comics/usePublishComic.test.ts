@@ -66,8 +66,16 @@ describe("웹툰 발행", () => {
     }));
   });
 
+  /** 자리 요청에는 grant를, 발행에는 발행 결과를 돌려준다. */
+  function server(count: number) {
+    vi.mocked(api).mockImplementation(async (path: string) =>
+      path.includes("/uploads/comic-pages")
+        ? grantFor(count)
+        : { content_id: "comic_1", publish_no: 1, page_count: count });
+  }
+
   it("장수만큼 자리를 청하고 그만큼 올린다", async () => {
-    vi.mocked(api).mockResolvedValue(grantFor(2));
+    server(2);
     const { result } = renderHook(() => usePublishComic(deps()), { wrapper });
 
     result.current.mutate({ workNodeId: "nd_w", cuts: CUTS, layout: "webtoon", byId: new Map() });
@@ -76,7 +84,29 @@ describe("웹툰 발행", () => {
     const [, init] = vi.mocked(api).mock.calls[0];
     expect(JSON.parse(String(init?.body)).sizes).toEqual([10, 10]);
     expect(puts).toHaveLength(2);
-    expect(result.current.data).toEqual({ session: "sess1", page_count: 2 });
+  });
+
+  it("올린 자리를 발행에 그대로 넘긴다", async () => {
+    // 세션이 어긋나면 서버는 올라온 페이지를 못 찾는다.
+    server(2);
+    const { result } = renderHook(() => usePublishComic(deps()), { wrapper });
+    result.current.mutate({ workNodeId: "nd_w", cuts: CUTS, layout: "webtoon", byId: new Map() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const publishCall = vi.mocked(api).mock.calls.find(([p]) => p.includes("/publish/comic"));
+    expect(JSON.parse(String(publishCall?.[1]?.body)))
+      .toEqual({ session: "sess1", page_count: 2 });
+    expect(result.current.data).toEqual({ content_id: "comic_1", publish_no: 1, page_count: 2 });
+  });
+
+  it("올리다 실패하면 발행까지 가지 않는다", async () => {
+    server(1);
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 403 }) as Response));
+    const { result } = renderHook(() => usePublishComic(deps()), { wrapper });
+    result.current.mutate({ workNodeId: "nd_w", cuts: [CUTS[0]], layout: "webtoon", byId: new Map() });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(vi.mocked(api).mock.calls.some(([p]) => p.includes("/publish/comic"))).toBe(false);
   });
 
   it("서명이 요구하는 헤더를 그대로 실어 보낸다", async () => {

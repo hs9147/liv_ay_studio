@@ -13,6 +13,7 @@ import type { GameDefinition } from "../../contract/engine/index";
 import { api, ApiError } from "../../shared/api/client";
 import { jsonLineIndex, lineOfPath, lineRange } from "./jsonLines";
 import { AnalysisPanel } from "./AnalysisPanel";
+import { ImportPanel } from "./ImportPanel";
 import { PlayPanel } from "./PlayPanel";
 import { RulebookPanel } from "./RulebookPanel";
 import { StructurePanel } from "./StructurePanel";
@@ -256,7 +257,7 @@ export function BoardgameEditorScreen() {
     return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(defaultDraft(), null, 2);
   });
   const [attached, setAttached] = useState<Attached | null>(null);
-  const [tab, setTab] = useState<"json" | "structure" | "rulebook">("json");
+  const [tab, setTab] = useState<"json" | "structure" | "rulebook" | "import">("json");
   const editorRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     localStorage.setItem(DRAFT_KEY, text);
@@ -324,7 +325,7 @@ export function BoardgameEditorScreen() {
           </label>
         </p>
         <p style={{ display: "flex", gap: "0.4em" }}>
-          {(["json", "structure", "rulebook"] as const).map((k) => (
+          {(["json", "structure", "rulebook", "import"] as const).map((k) => (
             <button
               key={k}
               type="button"
@@ -339,7 +340,16 @@ export function BoardgameEditorScreen() {
         {/* One document, three ways in: the structure panel edits the same text, so a
             line jump from the lint list still lands where the author expects; the
             rulebook only reads it — 고치는 자리가 아니라 읽는 자리다. */}
-        {tab === "rulebook" ? (
+        {tab === "import" ? (
+          // 받은 초안을 편집기에 쓰고 JSON 탭으로 옮긴다 — 무엇이 들어왔는지
+          // 바로 보이지 않으면 대조할 생각을 하지 않는다.
+          <ImportPanel
+            onDraft={(definition) => {
+              setText(JSON.stringify(definition, null, 2));
+              setTab("json");
+            }}
+          />
+        ) : tab === "rulebook" ? (
           <RulebookPanel text={text} />
         ) : tab === "structure" ? (
           <StructurePanel text={text} setText={setText} />

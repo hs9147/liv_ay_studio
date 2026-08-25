@@ -256,7 +256,8 @@
     "tab": {
       "json": "JSON",
       "structure": "Structure",
-      "rulebook": "Rulebook"
+      "rulebook": "Rulebook",
+      "import": "Import"
     },
     "structure": {
       "needsJson": "Fix the JSON first — structure editing needs a document.",
@@ -329,6 +330,18 @@
       "unreadable": "Cannot build a rulebook — the JSON does not parse.",
       "empty": "No rules yet.",
       "players": "{{count}} players"
+    },
+    "import": {
+      "description": "Paste a rulebook to get a draft definition. It is a draft, not an answer — check it against the original in the Rulebook tab.",
+      "label": "Rulebook",
+      "placeholder": "Paste the rules as prose.",
+      "run": "Make a draft",
+      "running": "Working…",
+      "failed": "Could not make a draft.",
+      "unsupported": "Rules this vocabulary could not express — they are missing:",
+      "faults": "{{count}} fault(s) left — fix them in the editor:",
+      "checkYourself": "The shape is valid. Whether the content is your game is for you to check in the Rulebook tab.",
+      "useDraft": "Put it in the editor"
     }
   },
   "versions": {

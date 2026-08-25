@@ -256,7 +256,8 @@
     "tab": {
       "json": "JSON",
       "structure": "구조",
-      "rulebook": "룰북"
+      "rulebook": "룰북",
+      "import": "가져오기"
     },
     "structure": {
       "needsJson": "JSON을 먼저 고쳐야 구조로 편집할 수 있습니다.",
@@ -329,6 +330,18 @@
       "unreadable": "JSON을 읽을 수 없어 룰북을 만들 수 없습니다.",
       "empty": "아직 규칙이 없습니다.",
       "players": "{{count}}인"
+    },
+    "import": {
+      "description": "룰북을 붙여넣으면 정의 초안을 만듭니다. **초안이지 정답이 아닙니다** — 만든 뒤 룰북 탭에서 원문과 대조하세요.",
+      "label": "룰북",
+      "placeholder": "게임 규칙을 산문 그대로 붙여넣으세요.",
+      "run": "초안 만들기",
+      "running": "만드는 중…",
+      "failed": "초안을 만들지 못했습니다.",
+      "unsupported": "이 어휘로 옮기지 못한 규칙 — 빠져 있습니다:",
+      "faults": "남은 결함 {{count}}건 — 편집기에서 고쳐야 합니다:",
+      "checkYourself": "형식은 통과했습니다. 내용이 맞는지는 룰북 탭에서 원문과 대조하세요.",
+      "useDraft": "편집기에 쓰기"
     }
   },
   "versions": {

@@ -54,6 +54,32 @@ export function useCreateBoardgame() {
   });
 }
 
+/** 룰북 산문 → 정의 초안. **저장하지 않는다** — 서버가 만들어 준 것을 편집기에
+ * 띄울 뿐이고, 저장은 작가가 기존 경로로 한다. 그래야 "모델이 만든 것"과 "작가가
+ * 받아들인 것"이 갈린다.
+ *
+ * `faults`가 비어도 맞다는 뜻이 아니다. 스키마를 통과한 정의가 작가의 게임인지는
+ * 사람만 안다 — 룰북 탭으로 원문과 대조하는 것이 수용 검사다. */
+export interface ImportedDraft {
+  definition: unknown;
+  faults: { path: string; message: string }[];
+  attempts: number;
+  parse_error: string;
+  /** 모델이 "이 어휘로는 못 옮긴다"고 말한 문장들. **비어 있는 것이 좋은 신호는
+   * 아니다** — 못 옮긴 규칙을 조용히 빠뜨렸을 수도 있다. */
+  unsupported: string[];
+}
+
+export function useImportRulebook() {
+  return useMutation({
+    mutationFn: (body: { rulebook: string; locale: string }) =>
+      api<ImportedDraft>("/api/v1/studio/boardgames/import", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+  });
+}
+
 export function useUpdateBoardgame() {
   const qc = useQueryClient();
   return useMutation({

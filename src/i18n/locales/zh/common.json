@@ -256,7 +256,8 @@
     "tab": {
       "json": "JSON",
       "structure": "结构",
-      "rulebook": "规则书"
+      "rulebook": "规则书",
+      "import": "导入"
     },
     "structure": {
       "needsJson": "请先修复 JSON — 结构编辑需要一个文档。",
@@ -329,6 +330,18 @@
       "unreadable": "无法解析 JSON，因此无法生成规则书。",
       "empty": "尚无规则。",
       "players": "{{count}} 人"
+    },
+    "import": {
+      "description": "粘贴规则书即可生成定义草稿。这是草稿而非答案 — 请在规则书标签页与原文核对。",
+      "label": "规则书",
+      "placeholder": "请直接粘贴规则原文。",
+      "run": "生成草稿",
+      "running": "生成中…",
+      "failed": "无法生成草稿。",
+      "unsupported": "此词汇无法表达的规则 — 已省略:",
+      "faults": "剩余问题 {{count}} 处 — 请在编辑器中修正:",
+      "checkYourself": "格式已通过。内容是否为你的游戏，请在规则书标签页核对。",
+      "useDraft": "放入编辑器"
     }
   },
   "versions": {

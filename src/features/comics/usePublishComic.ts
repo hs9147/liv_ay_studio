@@ -117,7 +117,13 @@ export function usePublishComic(
       }));
 
       onPhase?.("publishing");
-      return { session: grant.session, page_count: grant.items.length };
+      return api<{ content_id: string; publish_no: number; page_count: number }>(
+        `/api/v1/studio/nodes/${workNodeId}/publish/comic`,
+        {
+          method: "POST",
+          body: JSON.stringify({ session: grant.session, page_count: grant.items.length }),
+        },
+      );
     },
   });
 }

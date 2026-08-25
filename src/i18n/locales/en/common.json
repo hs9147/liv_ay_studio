@@ -312,6 +312,14 @@
         "unusedRules": "Rules that were never playable: {{detail}}",
         "inconclusive": "Only {{detail}} playout(s) fit the budget — too small a sample to say whether it ends."
       }
+    },
+    "category": {
+      "solo": "Solo",
+      "hidden": "Hidden information",
+      "cards": "Cards & decks",
+      "economy": "Resources & economy",
+      "board": "Board & pieces",
+      "other": "Other"
     }
   },
   "versions": {

@@ -13,7 +13,7 @@ import i18n from "../../i18n";
 import { applyCommand, createInitialState, legalMovesFor, type GameDefinition, type GameState } from "../../contract/engine/index";
 import chess from "../../contract/examples/chess.json";
 import ticTacToe from "../../contract/examples/tic-tac-toe.json";
-import { BoardgameEditorScreen } from "./BoardgameEditorScreen";
+import { BoardgameEditorScreen, CATEGORIES, categoryOf, examplesFor } from "./BoardgameEditorScreen";
 import { commandFor } from "./playControls";
 import { lintDefinition } from "./useDefinitionLint";
 
@@ -21,6 +21,50 @@ import { lintDefinition } from "./useDefinitionLint";
  * 하나라도 lint를 통과하지 못하면 사용자가 **깨진 초안으로 시작하게 된다.** */
 const VENDORED = import.meta.glob<{ default: unknown }>("../../contract/examples/*.json", {
   eager: true,
+});
+
+describe("예시 카테고리 — 정의에서 파생한다", () => {
+  it("모든 예시가 카테고리 하나에 들어간다", () => {
+    const examples = examplesFor("ko");
+    expect(examples.length).toBe(51);
+    for (const x of examples) {
+      expect(CATEGORIES, x.id).toContain(x.category);
+    }
+  });
+
+  it("특징이 겹치는 게임은 찾는 사람 쪽 축으로 간다", () => {
+    // 하나비는 카드를 쓰지만, 그 게임을 떠올리는 축은 "내 손패만 못 본다"는 쪽이다.
+    const byId = Object.fromEntries(examplesFor("ko").map((x) => [x.id, x]));
+    expect(byId["hanabi-mini"].category).toBe("hidden");
+    // 테라포밍 마스 솔로는 자원 게임이지만, 혼자 하는 게임을 찾는 사람에게는
+    // 그것이 먼저다.
+    expect(byId["terraforming-mars-solo-mini"].category).toBe("solo");
+    // 보드도 카드도 자원도 없는 주사위 게임은 남는 자리로 간다.
+    expect(byId["pig"].category).toBe("other");
+  });
+
+  it("보드만 있는 추상 전략은 board로 간다", () => {
+    const byId = Object.fromEntries(examplesFor("ko").map((x) => [x.id, x]));
+    for (const id of ["chess", "janggi", "checkers", "tic-tac-toe", "gomoku", "well-gonu"]) {
+      expect(byId[id].category, id).toBe("board");
+    }
+  });
+
+  it("이름은 화면 언어를 따른다", () => {
+    const ko = examplesFor("ko").find((x) => x.id === "azul-mini");
+    const en = examplesFor("en").find((x) => x.id === "azul-mini");
+    expect(ko!.name).toContain("아줄");
+    expect(en!.name).toContain("Azul");
+    // 상표에는 st.가 붙는다 — 축소형이지 그 게임이 아니다.
+    expect(ko!.name).toContain("st.");
+    expect(en!.name).toContain("st.");
+  });
+
+  it("categoryOf는 정의만 보고 답한다", () => {
+    expect(categoryOf({ players: ["A"], moves: [] } as never)).toBe("solo");
+    expect(categoryOf({ players: ["A", "B"], cards: [] } as never)).toBe("cards");
+    expect(categoryOf({ players: ["A", "B"] } as never)).toBe("other");
+  });
 });
 
 describe("lintDefinition — the Loader's three stages as editor lint", () => {

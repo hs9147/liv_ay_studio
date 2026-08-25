@@ -312,6 +312,14 @@
         "unusedRules": "一度も使えなかったルール: {{detail}}",
         "inconclusive": "{{detail}}局しか打てませんでした — 終局するか判断するには標本が足りません。"
       }
+    },
+    "category": {
+      "solo": "ソロ",
+      "hidden": "隠匿情報",
+      "cards": "カード・デッキ",
+      "economy": "資源・経済",
+      "board": "ボード・駒",
+      "other": "その他"
     }
   },
   "versions": {

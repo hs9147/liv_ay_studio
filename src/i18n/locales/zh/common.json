@@ -312,6 +312,14 @@
         "unusedRules": "从未能使用的规则: {{detail}}",
         "inconclusive": "只走了{{detail}}局 — 样本不足以判断是否会结束。"
       }
+    },
+    "category": {
+      "solo": "单人",
+      "hidden": "隐藏信息",
+      "cards": "卡牌·牌库",
+      "economy": "资源·经济",
+      "board": "棋盘·棋子",
+      "other": "其他"
     }
   },
   "versions": {

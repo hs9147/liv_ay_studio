@@ -43,7 +43,30 @@ const EXAMPLE_MODULES = import.meta.glob<{ default: GameDefinition }>(
 interface Example {
   id: string;
   name: string;
+  category: ExampleCategory;
   def: GameDefinition;
+}
+
+export const CATEGORIES = ["solo", "hidden", "cards", "economy", "board", "other"] as const;
+type ExampleCategory = (typeof CATEGORIES)[number];
+
+/** 카테고리는 **정의에서 나온다.** 손으로 적은 분류는 픽스처가 늘면 어긋나고,
+ * 어긋나도 아무 데서도 실패하지 않는다.
+ *
+ * 한 게임이 여러 축에 걸치므로(카드를 쓰는 협력 게임처럼) 하나를 골라야 한다.
+ * 순서는 **무엇을 찾을 때 그 게임을 떠올리는가**로 정했다: 혼자 하는 게임을 찾는
+ * 사람에게는 그것이 카드 게임인지가 부차적이고, 은닉 정보를 찾는 사람에게는 그
+ * 게임이 자원을 쓰는지가 부차적이다. */
+export function categoryOf(def: GameDefinition): ExampleCategory {
+  const d = def as unknown as Record<string, unknown>;
+  const has = (...keys: string[]) => keys.some((k) => d[k] !== undefined);
+
+  if (Array.isArray(d.players) && d.players.length === 1) return "solo";
+  if (has("playerRoles", "kindVisibility", "handVisibility", "roleTeams")) return "hidden";
+  if (has("cards", "playerDecks", "initialHandSize")) return "cards";
+  if (has("resourceTypes", "supply", "market", "production")) return "economy";
+  if (has("board")) return "board";
+  return "other";
 }
 
 /** 파일 이름이 아니라 **정의가 스스로 말하는 이름**으로 고른다. 51개쯤 되면
@@ -58,13 +81,18 @@ function defaultDraft(): GameDefinition {
   return entry[1].default;
 }
 
-function examplesFor(lang: string): Example[] {
+export function examplesFor(lang: string): Example[] {
   const short = lang.split("-")[0];
   return Object.entries(EXAMPLE_MODULES)
     .map(([path, mod]) => {
       const id = path.slice(path.lastIndexOf("/") + 1, -".json".length);
       const names = (mod.default as { metadata?: { name?: Record<string, string> } }).metadata?.name;
-      return { id, name: names?.[short] ?? names?.en ?? id, def: mod.default };
+      return {
+        id,
+        name: names?.[short] ?? names?.en ?? id,
+        category: categoryOf(mod.default),
+        def: mod.default,
+      };
     })
     .sort((a, b) => a.name.localeCompare(b.name, short));
 }
@@ -276,11 +304,21 @@ export function BoardgameEditorScreen() {
               }}
             >
               <option value="">{t("boardgame.examplePick")}</option>
-              {examples.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
+              {/* 51개를 한 줄로 늘어놓으면 찾는 것이 스크롤이 된다. 카테고리로 묶어
+                  훑을 범위를 줄인다 — 비어 있는 카테고리는 그리지 않는다. */}
+              {CATEGORIES.map((cat) => {
+                const group = examples.filter((x) => x.category === cat);
+                if (group.length === 0) return null;
+                return (
+                  <optgroup key={cat} label={t(`boardgame.category.${cat}`)}>
+                    {group.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
           </label>
         </p>

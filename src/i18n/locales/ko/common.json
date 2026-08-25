@@ -312,6 +312,14 @@
         "unusedRules": "한 번도 쓸 수 없었던 규칙: {{detail}}",
         "inconclusive": "{{detail}}판밖에 못 뒀습니다 — 끝나는지 판단하기엔 표본이 모자랍니다."
       }
+    },
+    "category": {
+      "solo": "혼자",
+      "hidden": "은닉 정보",
+      "cards": "카드·덱",
+      "economy": "자원·경제",
+      "board": "보드·말",
+      "other": "그 밖"
     }
   },
   "versions": {

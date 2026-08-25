@@ -17,10 +17,20 @@ import { BoardgameEditorScreen } from "./BoardgameEditorScreen";
 import { commandFor } from "./playControls";
 import { lintDefinition } from "./useDefinitionLint";
 
+/** 벤더링된 예시 전부. 편집기가 고르라고 내놓는 것이 곧 이 목록이므로, 여기서
+ * 하나라도 lint를 통과하지 못하면 사용자가 **깨진 초안으로 시작하게 된다.** */
+const VENDORED = import.meta.glob<{ default: unknown }>("../../contract/examples/*.json", {
+  eager: true,
+});
+
 describe("lintDefinition — the Loader's three stages as editor lint", () => {
   it("accepts every vendored example", () => {
-    for (const def of [ticTacToe, chess]) {
-      expect(lintDefinition(JSON.stringify(def)).kind).toBe("valid");
+    const entries = Object.entries(VENDORED);
+    // 넷만 있던 시절의 이 검사는 이름과 달리 둘만 봤다. 전부인지도 함께 지킨다 —
+    // 벤더링이 조용히 줄어드는 것을 여기서 잡는다.
+    expect(entries.length).toBe(51);
+    for (const [path, mod] of entries) {
+      expect(lintDefinition(JSON.stringify(mod.default)).kind, path).toBe("valid");
     }
   });
 

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "sushi-go-mini",
+  "metadata": {
+    "name": { "ko": "스시고 st. (미니)", "en": "Sushi Go! st. (mini)" },
+    "note": "Real card game (Sushi Go!, 2013), reduced to the ending structure this increment adds: play proceeds for a FIXED number of rounds (D.round — a round completes when the turn order wraps), then the game stops and totals are compared (J.roundLimit as the end trigger, outcome mostPointsWins as the resolution). Reduced away: drafting (real Sushi Go passes hands each turn) and set-collection scoring (real sashimi/dumpling values depend on how many you collect); here each card scores a flat value. That skeleton — fixed length, then final comparison — is shared with 7 Wonders (3 ages) and Qwixx, and is the dominant ending of modern euro games, which is why the coverage audit ranked it first."
+  },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [],
+  "rounds": 3,
+  "initialHandSize": 3,
+  "cards": {
+    "nigiri": { "points": 2 },
+    "sashimi": { "points": 3 },
+    "dumpling": { "points": 1 },
+    "wasabi": { "points": 0 }
+  },
+  "playerDecks": {
+    "A": ["nigiri", "sashimi", "dumpling"],
+    "B": ["nigiri", "dumpling", "wasabi"]
+  },
+  "moves": [{ "id": "playCard", "rule": "play" }],
+  "winConditions": [
+    { "primitive": "roundLimit", "subject": "active", "outcome": "mostPointsWins", "params": { "n": 3 } }
+  ]
+}

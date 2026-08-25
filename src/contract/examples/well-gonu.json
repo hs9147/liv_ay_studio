@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "well-gonu",
+  "metadata": {
+    "name": { "ko": "우물고누", "en": "Well Gonu" },
+    "note": "Tier 1 reference. A traditional Korean trapping game, modelled with simplified v1 rules: slide a piece to an adjacent empty point; the player who cannot move loses. Exercises the nodeGraph board and the noLegalMoves primitive. Capture-based gonu variants await capture primitives (later increment)."
+  },
+  "board": {
+    "type": "nodeGraph",
+    "nodes": ["TL", "TR", "BR", "BL", "W"],
+    "edges": [
+      ["TL", "TR"],
+      ["TR", "BR"],
+      ["BR", "BL"],
+      ["BL", "TL"],
+      ["TL", "W"],
+      ["W", "BR"]
+    ]
+  },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "a1", "owner": "A", "node": "TL" },
+    { "id": "a2", "owner": "A", "node": "TR" },
+    { "id": "b1", "owner": "B", "node": "BL" },
+    { "id": "b2", "owner": "B", "node": "BR" }
+  ],
+  "moves": [{ "id": "slide", "rule": "slide-adjacent-empty" }],
+  "winConditions": [{ "primitive": "noLegalMoves", "subject": "active", "outcome": "activeLoses" }]
+}

@@ -213,6 +213,7 @@
     "description": "编辑 Game Definition（JSON）后，加载器校验（模式、引用完整性、能力门）会以实时 lint 显示；一旦有效即可在参考引擎上试玩。",
     "contractVersion": "契约 v{{version}}",
     "examples": "示例:",
+    "examplePick": "选择…",
     "lint": {
       "ok": "定义有效 — 可在下方直接试玩。",
       "parseError": "JSON 解析错误",

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "chess-castling-mini",
+  "metadata": {
+    "name": {
+      "ko": "체스 — 캐슬링 (미니)",
+      "en": "Chess — castling (mini)"
+    },
+    "note": "Real classic game (chess), reduced to the increment this cell adds: CASTLING as data. The castle rule is a king step with a skipping vector ([2,0]) plus three declarations that were already or now are vocabulary: `unmovedOnly` (king AND the rook the effect names must both be virgin), `throughSafety` (the skipped square must be empty and out of the enemy's capturing reach, and the king may not start attacked — the through-check rule), and a `movePiece` effect (the rook travels by the king's rule, not its own — one command, two pieces). The replay stages the rule's two classic refusals and its whole point: the enemy rook's cover of the transit square forces the king to wait exactly one tempo, and when the cover leaves to start its own race, castling both tucks the king away and deploys the rook onto the freed file — where it wins the race by exactly the tempo the compound move saved. Reduced away: the full board and armies, the royal/check filter (landing safety composes through the existing royal filter, demonstrated in checkmate-mini), and queenside's extra rook-path square."
+  },
+  "board": { "type": "squareGrid", "width": 5, "height": 4 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "king", "owner": "A", "node": "r0c1", "kind": "king" },
+    { "id": "rookA", "owner": "A", "node": "r0c4", "kind": "rook" },
+    { "id": "pawn", "owner": "A", "node": "r1c0", "kind": "pawn" },
+    { "id": "rookB", "owner": "B", "node": "r3c2", "kind": "rook" }
+  ],
+  "moves": [
+    {
+      "id": "kingStep",
+      "rule": "step",
+      "kind": "king",
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 1
+      }
+    },
+    {
+      "id": "castle",
+      "rule": "step",
+      "kind": "king",
+      "unmovedOnly": true,
+      "throughSafety": true,
+      "effects": [{ "op": "movePiece", "piece": "rookA", "to": "r0c2" }],
+      "params": {
+        "vectors": [[2, 0]],
+        "target": "empty",
+        "range": 1
+      }
+    },
+    {
+      "id": "rookSlide",
+      "rule": "step",
+      "kind": "rook",
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 3
+      }
+    },
+    {
+      "id": "pawnStep",
+      "rule": "step",
+      "kind": "pawn",
+      "params": {
+        "vectors": [[0, 1]],
+        "forward": true,
+        "target": "empty",
+        "range": 1
+      }
+    }
+  ],
+  "winConditions": [
+    { "primitive": "raceToGoal", "subject": "lastMoved", "outcome": "subjectWins" },
+    { "primitive": "elimination", "subject": "lastMoved", "outcome": "subjectWins" }
+  ]
+}

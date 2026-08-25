@@ -213,6 +213,7 @@
     "description": "Edit a Game Definition (JSON); the Loader's validation (schema, referential integrity, capability gate) appears as live lint, and the moment it is valid you can play it on the reference engine.",
     "contractVersion": "contract v{{version}}",
     "examples": "Examples:",
+    "examplePick": "Pick one…",
     "lint": {
       "ok": "Definition is valid — play it below.",
       "parseError": "JSON parse error",

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "chess-en-passant-mini",
+  "metadata": {
+    "name": {
+      "ko": "체스 — 앙파상 (미니)",
+      "en": "Chess — en passant (mini)"
+    },
+    "note": "Real game (chess), reduced to the cell this increment adds: the LAST-MOVE GUARD. En passant is the double step seen from the other side, and this fixture composes it from the previous two increments plus one guard: the black pawn's dash is `unmovedOnly` (double step), and white's reply is a diagonal step to an EMPTY square that is only on offer when that square is one the last-moved piece flew over (`lastMoveThrough`), firing a `removePiece: lastMoved` effect — the captured pawn is not on the destination. The window closes by itself, because the next move of anyone overwrites lastMove. The stakes are real: black's double step is a dash for the far rank one square away, so white captures in passing now or loses the race next move. Reduced away: the army, ordinary diagonal captures, promotion, and the friend-or-foe check on the last mover (two-player alternation makes the last mover always the enemy)."
+  },
+  "board": { "type": "squareGrid", "width": 2, "height": 4 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "pawnA", "owner": "A", "node": "r0c0", "kind": "pawn" },
+    { "id": "pawnB", "owner": "B", "node": "r3c1", "kind": "pawn" }
+  ],
+  "moves": [
+    {
+      "id": "push",
+      "rule": "step",
+      "params": { "vectors": [[0, 1]], "forward": true, "target": "empty", "range": 1 }
+    },
+    {
+      "id": "doubleStep",
+      "rule": "step",
+      "unmovedOnly": true,
+      "params": { "vectors": [[0, 1]], "forward": true, "target": "empty", "range": 2 }
+    },
+    {
+      "id": "enPassant",
+      "rule": "step",
+      "lastMoveThrough": true,
+      "params": { "vectors": [[1, 1], [-1, 1]], "forward": true, "target": "empty", "range": 1 },
+      "effects": [{ "op": "removePiece", "target": "lastMoved" }]
+    }
+  ],
+  "winConditions": [
+    { "primitive": "elimination", "subject": "lastMoved", "outcome": "subjectWins" },
+    { "primitive": "raceToGoal", "subject": "lastMoved", "outcome": "subjectWins" }
+  ]
+}

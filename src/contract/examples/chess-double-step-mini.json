@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "chess-double-step-mini",
+  "metadata": {
+    "name": {
+      "ko": "체스 — 폰 더블스텝 (미니)",
+      "en": "Chess — pawn double step (mini)"
+    },
+    "note": "Real game (chess), reduced to the cell this increment adds: UNMOVED-ONLY rules. The pawn's two-square advance is a separate rule flagged `unmovedOnly: true`; the engine keeps a moved ledger (the way dicePool ships with actionDice), and the first time a piece moves, that rule closes for it forever. Two pawns race to opposite far ranks — a race each side finishes in three moves with the double step and four without, so declining it on the first move loses outright: the tempo the rule grants is the whole demonstration. The same flag is half of castling, which additionally needs the movePiece effect and the throughSafety guard. Reduced away: the army, captures, en passant (which is the double step seen from the other side, arriving with lastMoveGuard), and promotion."
+  },
+  "board": { "type": "squareGrid", "width": 2, "height": 5 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "pawnA", "owner": "A", "node": "r0c0", "kind": "pawn" },
+    { "id": "pawnB", "owner": "B", "node": "r4c1", "kind": "pawn" }
+  ],
+  "moves": [
+    {
+      "id": "push",
+      "rule": "step",
+      "params": { "vectors": [[0, 1]], "forward": true, "target": "empty", "range": 1 }
+    },
+    {
+      "id": "doubleStep",
+      "rule": "step",
+      "unmovedOnly": true,
+      "params": { "vectors": [[0, 1]], "forward": true, "target": "empty", "range": 2 }
+    }
+  ],
+  "winConditions": [{ "primitive": "raceToGoal", "subject": "lastMoved", "outcome": "subjectWins" }]
+}

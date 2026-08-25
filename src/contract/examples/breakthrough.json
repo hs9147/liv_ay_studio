@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "breakthrough",
+  "metadata": {
+    "name": { "ko": "브레이크스루", "en": "Breakthrough" },
+    "note": "Real abstract game (Dan Troyka, 2001), reduced to a 3x3 instance. Defines: E.step (owner-relative forward movement) and capture-by-replacement (diagonal-forward onto an enemy, chess/janggi capture model), J.raceToGoal (reach the opponent's back rank) and J.elimination. Uniform pieces move one square forward: straight/diagonal to an empty cell, or diagonal onto an enemy to capture it."
+  },
+  "board": { "type": "squareGrid", "width": 3, "height": 3 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "a1", "owner": "A", "node": "r0c0" },
+    { "id": "b1", "owner": "B", "node": "r1c1" },
+    { "id": "b2", "owner": "B", "node": "r2c2" }
+  ],
+  "moves": [
+    { "id": "advance", "rule": "step", "params": { "vectors": [[0, 1], [-1, 1], [1, 1]], "forward": true, "target": "empty" } },
+    { "id": "take", "rule": "step", "params": { "vectors": [[-1, 1], [1, 1]], "forward": true, "target": "enemy", "capture": "replace" } }
+  ],
+  "winConditions": [
+    { "primitive": "raceToGoal", "subject": "lastMoved", "outcome": "subjectWins" },
+    { "primitive": "elimination", "subject": "lastMoved", "outcome": "subjectWins" },
+    { "primitive": "noLegalMoves", "subject": "active", "outcome": "activeLoses" }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "dune-imperium-deck-mini",
+  "metadata": {
+    "name": {
+      "ko": "듄: 임페리움 st. — 덱 (미니)",
+      "en": "Dune: Imperium st. — deck (mini)"
+    },
+    "note": "Companion to dune-imperium-mini, reducing the other half of the same game: the deck you build. No new verb again — deck building is `buy` with a destination (`into: \"discard\"`). The bought card lands in your discard, the existing empty-deck reshuffle carries it into your deck, and it comes back to hand stronger than the starter it displaced. Everything else here already existed: draw, play, card effects, a market over an ordered deck, and the seeded shuffle. Reduced away: agents and the Arrakis map (dune-imperium-mini's half), intrigue cards, the reveal turn, factions and combat."
+  },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "rngSeed": 3,
+  "resourceTypes": ["solari"],
+  "supply": { "solari": 0 },
+  "cards": {
+    "convoy": { "points": 0, "effects": [{ "op": "gain", "resource": "solari", "amount": 1 }] },
+    "harvester": { "cost": { "solari": 2 }, "points": 1, "effects": [{ "op": "gain", "resource": "solari", "amount": 2 }] },
+    "carryall": { "cost": { "solari": 2 }, "points": 1, "effects": [{ "op": "gain", "resource": "solari", "amount": 2 }] },
+    "ornithopter": { "cost": { "solari": 2 }, "points": 1, "effects": [{ "op": "gain", "resource": "solari", "amount": 2 }] },
+    "crawler": { "cost": { "solari": 2 }, "points": 1, "effects": [{ "op": "gain", "resource": "solari", "amount": 2 }] }
+  },
+  "playerDecks": {
+    "A": ["convoy", "convoy"],
+    "B": ["convoy", "convoy"]
+  },
+  "initialHandSize": 2,
+  "market": { "size": 2, "deck": ["harvester", "carryall", "ornithopter", "crawler"] },
+  "pieces": [],
+  "moves": [
+    { "id": "playCard", "rule": "play" },
+    { "id": "drawCard", "rule": "draw" },
+    { "id": "acquire", "rule": "buy", "into": "discard" }
+  ],
+  "winConditions": [{ "primitive": "threshold", "subject": "lastMoved", "outcome": "subjectWins", "params": { "n": 2 } }]
+}

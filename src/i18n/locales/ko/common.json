@@ -213,6 +213,7 @@
     "description": "Game Definition(JSON)을 편집하면 로더 검증(스키마·참조 무결성·능력 게이트)이 실시간 린트로 표시되고, 유효해지는 즉시 참조 엔진으로 플레이할 수 있습니다.",
     "contractVersion": "계약 v{{version}}",
     "examples": "예시:",
+    "examplePick": "고르기…",
     "lint": {
       "ok": "정의가 유효합니다 — 아래에서 바로 플레이해 보세요.",
       "parseError": "JSON 파싱 오류",

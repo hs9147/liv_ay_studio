@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "janggi-palace-mini",
+  "metadata": {
+    "name": {
+      "ko": "장기 — 궁성 (미니)",
+      "en": "Janggi — palace (mini)"
+    },
+    "note": "Real traditional game (janggi / 장기), reduced to the cell this increment adds: the PALACE (zone-restricted movement). The general's step rule carries `withinNodes` — six nodes it may land on, ever. The board does not shrink: the chariot roams all fifteen squares, and the general could physically reach the open rows, but its one movement rule is walled in. That asymmetry is the whole cell, and it decides the game: a lone chariot can never run down a general on an open board (the general always has a flank to slip around), but inside a six-node box the chariot's row-plus-column net eventually covers every square the general is allowed to want. Reduced away: the full 9x10 board and armies, the palace's diagonal lines, the advisors, and the general's own capturing (as in janggi-cannon-mini, the hunted general only steps to empty nodes)."
+  },
+  "board": { "type": "squareGrid", "width": 3, "height": 5 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "chariot", "owner": "A", "node": "r0c0", "kind": "chariot" },
+    { "id": "general", "owner": "B", "node": "r4c1", "kind": "general" }
+  ],
+  "moves": [
+    {
+      "id": "chariotSlide",
+      "rule": "step",
+      "kind": "chariot",
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 4
+      }
+    },
+    {
+      "id": "generalStep",
+      "rule": "step",
+      "kind": "general",
+      "withinNodes": ["r3c0", "r3c1", "r3c2", "r4c0", "r4c1", "r4c2"],
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]],
+        "target": "empty",
+        "range": 1
+      }
+    }
+  ],
+  "winConditions": [{ "primitive": "elimination", "subject": "A", "outcome": "subjectWins" }]
+}

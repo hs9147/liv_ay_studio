@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "ark-nova-mini",
+  "metadata": {
+    "name": {
+      "ko": "아크 노바 st. (미니)",
+      "en": "Ark Nova st. (mini)"
+    },
+    "note": "Real card-driven game (Ark Nova), reduced to the cell this increment adds: CARD-DRIVEN EFFECTS. One `play` rule, three cards that do three different things — raise income, take money, take money and score — because what a card does is written in the card, not in the engine. The engine dispatches on the effect's `op` and never reads a card id (B2). One effect feeds a cell the card knows nothing about: `sponsor` raises the income track, and `production` pays it out at every round boundary without either side referring to the other. Both players hold the same cards so the fixture shows what the cards do rather than who wins; A takes it on tempo. Reduced away: the zoo map and enclosure placement, conservation projects, the appeal/conservation track race, the sliding action card row, and the full card pool."
+  },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "resourceTypes": ["coin", "income"],
+  "production": [{ "resource": "coin", "from": "income" }],
+  "cards": {
+    "sponsor": { "points": 0, "effects": [{ "op": "gain", "resource": "income", "amount": 1 }] },
+    "keeper": { "points": 0, "effects": [{ "op": "gain", "resource": "coin", "amount": 2 }] },
+    "exhibit": {
+      "points": 0,
+      "effects": [
+        { "op": "gain", "resource": "coin", "amount": 1 },
+        { "op": "score", "amount": 1 }
+      ]
+    },
+    "aviary": { "cost": { "coin": 3 }, "points": 2 },
+    "pavilion": { "cost": { "coin": 3 }, "points": 2 }
+  },
+  "playerDecks": {
+    "A": ["sponsor", "exhibit", "keeper"],
+    "B": ["sponsor", "exhibit", "keeper"]
+  },
+  "initialHandSize": 2,
+  "market": { "size": 1, "deck": ["aviary", "pavilion"] },
+  "supply": { "coin": 0 },
+  "pieces": [],
+  "moves": [
+    { "id": "playCard", "rule": "play" },
+    { "id": "drawCard", "rule": "draw" },
+    { "id": "build", "rule": "buy" }
+  ],
+  "winConditions": [{ "primitive": "threshold", "subject": "lastMoved", "outcome": "subjectWins", "params": { "n": 3 } }]
+}

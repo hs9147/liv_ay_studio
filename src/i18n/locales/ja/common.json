@@ -213,6 +213,7 @@
     "description": "Game Definition（JSON）を編集すると、ローダー検証（スキーマ・参照整合性・能力ゲート）がリアルタイムのリントとして表示され、有効になった瞬間にリファレンスエンジンでプレイできます。",
     "contractVersion": "コントラクト v{{version}}",
     "examples": "サンプル:",
+    "examplePick": "選ぶ…",
     "lint": {
       "ok": "定義は有効です — 下でそのままプレイできます。",
       "parseError": "JSONパースエラー",

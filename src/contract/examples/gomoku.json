@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "gomoku",
+  "metadata": {
+    "name": { "ko": "오목", "en": "Gomoku" },
+    "note": "Same element cells as tic-tac-toe (squareGrid + place + lineOfN) with only data changed: 5x5 board and n=5. Demonstrates the sandbox thesis — a different real game from an identical cell set, no engine change. Token supply is bounded to this fixture's needs (X:5, O:4); true gomoku uses a larger board and supply, both pure parameters."
+  },
+  "board": { "type": "squareGrid", "width": 5, "height": 5 },
+  "players": ["X", "O"],
+  "turn": { "order": ["X", "O"], "mode": "sequential" },
+  "pieces": [
+    { "id": "x1", "owner": "X" },
+    { "id": "x2", "owner": "X" },
+    { "id": "x3", "owner": "X" },
+    { "id": "x4", "owner": "X" },
+    { "id": "x5", "owner": "X" },
+    { "id": "o1", "owner": "O" },
+    { "id": "o2", "owner": "O" },
+    { "id": "o3", "owner": "O" },
+    { "id": "o4", "owner": "O" }
+  ],
+  "moves": [{ "id": "place", "rule": "place" }],
+  "winConditions": [
+    { "primitive": "lineOfN", "subject": "lastMoved", "outcome": "subjectWins", "params": { "n": 5 } },
+    { "primitive": "noLegalMoves", "subject": "active", "outcome": "draw" }
+  ]
+}

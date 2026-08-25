@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "chess-promotion-mini",
+  "metadata": {
+    "name": {
+      "ko": "체스 — 프로모션 (미니)",
+      "en": "Chess — promotion (mini)"
+    },
+    "note": "Real game (chess), reduced to the cell this increment adds: MOVE EFFECTS. A pawn's push carries an effect gated by `when.farRank`: on reaching the last rank the piece's kind transforms to queen. The transform is state (`state.kinds` overrides the printed kind), and every kind-filtered rule follows it — the same piece id that could only creep forward one square and never capture is, one move later, sliding every direction and taking the king. That feedback from an effect into rule filtering is the cell; promotion is its cheapest real demonstration, and the same machinery (new ops, new `when` conditions) is what castling and en passant will compose from. Reduced away: the full chess army and board, underpromotion (the target kind is fixed in the effect), the pawn's double step and diagonal capture, and check rules — no `royal` is declared here."
+  },
+  "board": { "type": "squareGrid", "width": 2, "height": 4 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "pawn", "owner": "A", "node": "r0c0", "kind": "pawn" },
+    { "id": "king", "owner": "B", "node": "r3c1", "kind": "king" }
+  ],
+  "moves": [
+    {
+      "id": "pawnPush",
+      "rule": "step",
+      "kind": "pawn",
+      "params": { "vectors": [[0, 1]], "target": "empty", "range": 1 },
+      "effects": [{ "op": "transformKind", "kind": "queen" }],
+      "when": { "farRank": true }
+    },
+    {
+      "id": "queenMove",
+      "rule": "step",
+      "kind": "queen",
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 3
+      }
+    },
+    {
+      "id": "kingStep",
+      "rule": "step",
+      "kind": "king",
+      "params": { "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]], "target": "empty", "range": 1 }
+    }
+  ],
+  "winConditions": [{ "primitive": "elimination", "subject": "A", "outcome": "subjectWins" }]
+}

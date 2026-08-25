@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "checkers-mini",
+  "metadata": {
+    "name": { "ko": "체커 (미니)", "en": "Checkers (mini)" },
+    "note": "Real game (draughts), reduced to a small instance. Defines E.jump-capture: a man leaps an adjacent enemy along a diagonal-forward vector to the empty square beyond, removing it. Men also step diagonally forward to an empty square (E.step). Win by eliminating the opponent, or when a side cannot move. Mandatory capture, multi-jump chains, and kinging are refinements deferred to later cells."
+  },
+  "board": { "type": "squareGrid", "width": 5, "height": 5 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "a1", "owner": "A", "node": "r0c0", "kind": "man" },
+    { "id": "b1", "owner": "B", "node": "r1c1", "kind": "man" }
+  ],
+  "moves": [
+    { "id": "manStep", "rule": "step", "kind": "man", "params": { "vectors": [[-1, 1], [1, 1]], "forward": true, "target": "empty", "range": 1 } },
+    { "id": "manJump", "rule": "jump-capture", "kind": "man", "params": { "vectors": [[-1, 1], [1, 1]], "forward": true, "capture": "replace" } }
+  ],
+  "winConditions": [
+    { "primitive": "elimination", "subject": "lastMoved", "outcome": "subjectWins" },
+    { "primitive": "noLegalMoves", "subject": "active", "outcome": "activeLoses" }
+  ]
+}

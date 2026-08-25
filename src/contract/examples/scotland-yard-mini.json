@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "scotland-yard-mini",
+  "metadata": {
+    "name": { "ko": "스코틀랜드 야드 st. (미니)", "en": "Scotland Yard st. (mini)" },
+    "note": "Real asymmetric chase game (Scotland Yard, 1983), reduced to the one cell this increment adds: the two sides have DIFFERENT AVAILABLE ACTIONS, not merely different pieces or goals. Mr. X may move up to two spaces (standing in for his extra transport tickets, which detectives do not hold); the Detective may move only one. Both are declared as ordinary step rules — the asymmetry is a `players` filter on the rule, the same idea as the `kind` filter one level up. The Detective wins by catching Mr. X (capture); Mr. X wins by surviving 3 rounds, reusing the roundLimit trigger. Reduced away: the real transport network, hidden movement with periodic surfacing, and five detectives."
+  },
+  "board": { "type": "squareGrid", "width": 6, "height": 1 },
+  "players": ["D", "X"],
+  "turn": { "order": ["D", "X"], "mode": "sequential" },
+  "rounds": 3,
+  "pieces": [
+    { "id": "det", "owner": "D", "node": "r0c0", "kind": "runner" },
+    { "id": "mrx", "owner": "X", "node": "r0c3", "kind": "runner" }
+  ],
+  "moves": [
+    {
+      "id": "detectiveStep",
+      "rule": "step",
+      "players": ["D"],
+      "params": { "vectors": [[1, 0], [-1, 0]], "target": "move-or-capture", "capture": "replace", "range": 1 }
+    },
+    {
+      "id": "mrXDoubleStep",
+      "rule": "step",
+      "players": ["X"],
+      "params": { "vectors": [[1, 0], [-1, 0]], "target": "empty", "range": 2 }
+    }
+  ],
+  "winConditions": [
+    { "primitive": "elimination", "subject": "D", "outcome": "subjectWins" },
+    { "primitive": "roundLimit", "subject": "X", "outcome": "subjectWins", "params": { "n": 3 } }
+  ]
+}

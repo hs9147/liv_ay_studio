@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "azul-mini",
+  "metadata": {
+    "name": { "ko": "아줄 st. (미니)", "en": "Azul st. (mini)" },
+    "note": "Real tile-placement game (Azul, 2017 Spiel des Jahres), reduced to the cell this increment adds: END-GAME BONUS SCORING. In real Azul the closing score adds bonuses for each completed row (+2), column (+7), and colour set (+10) — points that exist only at the end, on top of what was scored during play. Here players place tiles on a shared 3x3 grid for 4 rounds; at the end, completing a line of 3 is worth 5. The condition reuses the ordinary lineOfN primitive, which is the point: end-game scoring asks the same questions as winning, but pays points instead of ending the game. Reduced away: per-player boards (this grid is shared, so players block each other), the factory-draft, and the floor-line penalty."
+  },
+  "board": { "type": "squareGrid", "width": 3, "height": 3 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "rounds": 4,
+  "pieces": [
+    { "id": "a1", "owner": "A" },
+    { "id": "a2", "owner": "A" },
+    { "id": "a3", "owner": "A" },
+    { "id": "a4", "owner": "A" },
+    { "id": "b1", "owner": "B" },
+    { "id": "b2", "owner": "B" },
+    { "id": "b3", "owner": "B" },
+    { "id": "b4", "owner": "B" }
+  ],
+  "moves": [{ "id": "placeTile", "rule": "place" }],
+  "objectives": [{ "id": "completeLine", "primitive": "lineOfN", "params": { "n": 3 }, "points": 5 }],
+  "winConditions": [
+    { "primitive": "roundLimit", "subject": "active", "outcome": "mostPointsWins", "params": { "n": 4 } }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "terraforming-mars-mini",
+  "metadata": {
+    "name": {
+      "ko": "테라포밍 마스 st. (미니)",
+      "en": "Terraforming Mars st. (mini)"
+    },
+    "note": "Real engine-building game (Terraforming Mars), reduced to the cell this increment adds: PRODUCTION. A turn buys you either one plant now or one step of plant production forever; at every generation boundary each player's production pays out again. Production is created, not taken from supply — that is exactly why investing beats taking, and why the game is about how early you stop taking. Reduced away: the Mars map and tile placement, cards and their effects, global parameters, terraform rating, and every resource but one."
+  },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "rounds": 6,
+  "resourceTypes": ["plant", "prod"],
+  "supply": { "plant": 12, "prod": 6 },
+  "production": [{ "resource": "plant", "from": "prod" }],
+  "cards": {
+    "c1": { "cost": { "plant": 3 }, "points": 1 },
+    "c2": { "cost": { "plant": 3 }, "points": 1 },
+    "c3": { "cost": { "plant": 4 }, "points": 1 },
+    "c4": { "cost": { "plant": 4 }, "points": 1 }
+  },
+  "market": { "size": 2, "deck": ["c1", "c2", "c3", "c4"] },
+  "pieces": [],
+  "moves": [{ "id": "take", "rule": "gain" }, { "id": "build", "rule": "buy" }],
+  "winConditions": [
+    { "primitive": "threshold", "subject": "lastMoved", "outcome": "subjectWins", "params": { "n": 3 } },
+    { "primitive": "roundLimit", "subject": "active", "outcome": "mostPointsWins", "params": { "n": 6 } }
+  ]
+}

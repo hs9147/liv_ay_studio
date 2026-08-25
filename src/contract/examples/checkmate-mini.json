@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "checkmate-mini",
+  "metadata": {
+    "name": { "ko": "미니 체크메이트 (킹+룩 대 킹)", "en": "Mini checkmate (K+R vs K)" },
+    "note": "Real chess endgame (king and rook mate a lone king), reduced to a 4x4 instance with White to mate in one. Defines: E.step with range (sliding rook), target move-or-capture, a `royal` king whose safety filters out self-check moves (F.check), the isThreatened primitive, and the `all` combinator so checkmate = all(isThreatened, noLegalMoves). Piece kinds move differently (king 1 step any direction; rook slides orthogonally)."
+  },
+  "board": { "type": "squareGrid", "width": 4, "height": 4 },
+  "players": ["W", "B"],
+  "turn": { "order": ["W", "B"], "mode": "sequential" },
+  "royal": { "kind": "king" },
+  "pieces": [
+    { "id": "wk", "owner": "W", "node": "r1c0", "kind": "king" },
+    { "id": "wr", "owner": "W", "node": "r0c3", "kind": "rook" },
+    { "id": "bk", "owner": "B", "node": "r3c0", "kind": "king" }
+  ],
+  "moves": [
+    { "id": "king", "rule": "step", "kind": "king", "params": { "vectors": [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], "target": "move-or-capture", "capture": "replace", "range": 1 } },
+    { "id": "rook", "rule": "step", "kind": "rook", "params": { "vectors": [[1, 0], [-1, 0], [0, 1], [0, -1]], "target": "move-or-capture", "capture": "replace", "range": 3 } }
+  ],
+  "winConditions": [
+    { "primitive": "all", "subject": "active", "outcome": "activeLoses", "of": [{ "primitive": "isThreatened" }, { "primitive": "noLegalMoves" }] },
+    { "primitive": "all", "subject": "active", "outcome": "draw", "of": [{ "primitive": "isThreatened", "not": true }, { "primitive": "noLegalMoves" }] }
+  ]
+}

@@ -9,10 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CONTRACT_VERSION } from "../../contract/VERSION";
-import checkers from "../../contract/examples/checkers.json";
-import chess from "../../contract/examples/chess.json";
-import janggi from "../../contract/examples/janggi.json";
-import ticTacToe from "../../contract/examples/tic-tac-toe.json";
+import type { GameDefinition } from "../../contract/engine/index";
 import { api, ApiError } from "../../shared/api/client";
 import { jsonLineIndex, lineOfPath, lineRange } from "./jsonLines";
 import { AnalysisPanel } from "./AnalysisPanel";
@@ -31,12 +28,46 @@ import {
 import { lintDefinition } from "./useDefinitionLint";
 
 const DRAFT_KEY = "livay.boardgame.draft";
-const EXAMPLES: Record<string, unknown> = {
-  "tic-tac-toe": ticTacToe,
-  chess,
-  janggi,
-  checkers,
-};
+
+/** 벤더링된 예시 전부 — 손으로 적은 목록이 아니다.
+ *
+ * 넷만 골라 두었을 때는 나머지 47개가 저장소에 있는 채로 화면에 없었다. 그리고
+ * 계약이 픽스처를 늘려도 여기가 따라가지 않으면 아무 데서도 실패하지 않는다.
+ * `sync-contract.mjs`가 매니페스트에서 벤더링하고, 여기서는 그 결과를 통째로 읽는다.
+ */
+const EXAMPLE_MODULES = import.meta.glob<{ default: GameDefinition }>(
+  "../../contract/examples/*.json",
+  { eager: true },
+);
+
+interface Example {
+  id: string;
+  name: string;
+  def: GameDefinition;
+}
+
+/** 파일 이름이 아니라 **정의가 스스로 말하는 이름**으로 고른다. 51개쯤 되면
+ * `terraforming-mars-research-mini`보다 "테라포밍 마스 st. — 연구 (미니)"가 빠르다.
+ * 이름이 없으면 id로 떨어진다. */
+/** 첫 초안. 빈 편집기는 무엇을 써야 하는지 말해 주지 않으므로 가장 작은 게임으로 연다.
+ * 벤더링 목록에서 찾는다 — 여기에 파일을 다시 import하면 목록이 두 곳이 된다. */
+function defaultDraft(): GameDefinition {
+  const entry =
+    Object.entries(EXAMPLE_MODULES).find(([path]) => path.endsWith("/tic-tac-toe.json")) ??
+    Object.entries(EXAMPLE_MODULES)[0];
+  return entry[1].default;
+}
+
+function examplesFor(lang: string): Example[] {
+  const short = lang.split("-")[0];
+  return Object.entries(EXAMPLE_MODULES)
+    .map(([path, mod]) => {
+      const id = path.slice(path.lastIndexOf("/") + 1, -".json".length);
+      const names = (mod.default as { metadata?: { name?: Record<string, string> } }).metadata?.name;
+      return { id, name: names?.[short] ?? names?.en ?? id, def: mod.default };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, short));
+}
 
 /** 서버에 붙어 있는 편집 대상: 어느 프로젝트의, 어느 저장본 위에서 편집 중인가. */
 interface Attached {
@@ -189,9 +220,11 @@ function ProjectBar({
 }
 
 export function BoardgameEditorScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // 언어가 바뀌면 이름도 바뀐다 — 목록을 다시 만든다.
+  const examples = useMemo(() => examplesFor(i18n.language), [i18n.language]);
   const [text, setText] = useState<string>(() => {
-    return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(ticTacToe, null, 2);
+    return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(defaultDraft(), null, 2);
   });
   const [attached, setAttached] = useState<Attached | null>(null);
   const [tab, setTab] = useState<"json" | "structure">("json");
@@ -232,12 +265,24 @@ export function BoardgameEditorScreen() {
         </p>
         <ProjectBar attached={attached} setAttached={setAttached} text={text} setText={setText} />
         <p>
-          {t("boardgame.examples")}
-          {Object.entries(EXAMPLES).map(([id, def]) => (
-            <button key={id} type="button" style={{ marginLeft: "0.4em" }} onClick={() => setText(JSON.stringify(def, null, 2))}>
-              {id}
-            </button>
-          ))}
+          <label>
+            {t("boardgame.examples")}{" "}
+            {/* 버튼 51개를 늘어놓으면 줄바꿈으로 화면을 먹는다. 고르는 자리는 하나면 된다. */}
+            <select
+              value=""
+              onChange={(e) => {
+                const picked = examples.find((x) => x.id === e.target.value);
+                if (picked) setText(JSON.stringify(picked.def, null, 2));
+              }}
+            >
+              <option value="">{t("boardgame.examplePick")}</option>
+              {examples.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
         </p>
         <p style={{ display: "flex", gap: "0.4em" }}>
           {(["json", "structure"] as const).map((k) => (

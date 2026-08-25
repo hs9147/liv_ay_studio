@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "deck-mini",
+  "metadata": {
+    "name": { "ko": "덱 게임 (미니)", "en": "Deck game (mini)" },
+    "note": "Reduced deck game in the Dominion family — the smallest slice that exercises the deck-game cells: per-player deck/hand/discard zones (axis B), draw (top of deck to hand; reshuffle the discard into the deck with the seeded PRNG when the deck is empty), play (a hand card to the discard, scoring its points), hidden hand information (axis G, via view()), and a points threshold. Cards are types with duplicates allowed; full Dominion's action/buy phases and deck-building are later cells."
+  },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [],
+  "rngSeed": 1,
+  "cards": {
+    "gold": { "points": 2 },
+    "estate": { "points": 1 }
+  },
+  "playerDecks": {
+    "A": ["gold", "estate"],
+    "B": ["gold", "estate"]
+  },
+  "moves": [
+    { "id": "draw", "rule": "draw" },
+    { "id": "play", "rule": "play" }
+  ],
+  "winConditions": [
+    { "primitive": "threshold", "subject": "lastMoved", "outcome": "subjectWins", "params": { "n": 2 } }
+  ]
+}

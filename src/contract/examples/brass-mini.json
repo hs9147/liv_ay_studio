@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "brass-mini",
+  "metadata": {
+    "name": {
+      "ko": "브래스: 버밍엄 st. (미니)",
+      "en": "Brass: Birmingham st. (mini)"
+    },
+    "note": "Real industrial network game (Brass: Birmingham), reduced to the cell this increment adds: ACTION COST. Building is not a verb the engine knows — it is `place` with a price on it. A rule you cannot pay for is not offered at all, and paying returns the money to the general supply. Both players take loans at the same rate and build the same number of industries; only where they build differs, and the end-game network objective pays the one whose industries connect. Reduced away: the Midlands map with canal and rail eras, the card hand that dictates where you may build, coal and iron markets, income and loan interest, and industry tile levels."
+  },
+  "board": { "type": "squareGrid", "width": 3, "height": 2 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "rounds": 6,
+  "resourceTypes": ["coin"],
+  "supply": { "coin": 8 },
+  "pieces": [
+    { "id": "a1", "owner": "A" },
+    { "id": "a2", "owner": "A" },
+    { "id": "b1", "owner": "B" },
+    { "id": "b2", "owner": "B" }
+  ],
+  "moves": [
+    { "id": "loan", "rule": "gain" },
+    { "id": "build", "rule": "place", "cost": { "coin": 2 } }
+  ],
+  "objectives": [{ "id": "network", "primitive": "lineOfN", "points": 3, "params": { "n": 2 } }],
+  "winConditions": [
+    { "primitive": "roundLimit", "subject": "active", "outcome": "mostPointsWins", "params": { "n": 6 } }
+  ]
+}

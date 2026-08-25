@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "ark-nova-map-mini",
+  "metadata": {
+    "name": {
+      "ko": "아크 노바 st. — 부지 (미니)",
+      "en": "Ark Nova st. — map (mini)"
+    },
+    "note": "Companion to ark-nova-mini, reducing the other half of the same game: the zoo map, and the cell this increment adds — ADJACENCY SCORING. A tile is not worth a fixed amount; it is worth what it touches. The objective pays 2 per adjacent pair of your own enclosures, so three in a row pay twice while three scattered pay nothing, and touching an opponent's enclosure pays nothing at all. This is the first objective primitive that counts rather than holds: every other one pays its points once when true. Reduced away: the real map's terrain and building costs, enclosure sizes, kiosks and pavilions, and the animal cards that fill the enclosures (those are ark-nova-mini's half)."
+  },
+  "board": { "type": "squareGrid", "width": 4, "height": 2 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "rounds": 6,
+  "resourceTypes": ["coin"],
+  "supply": { "coin": 12 },
+  "pieces": [
+    { "id": "a1", "owner": "A", "kind": "enclosure" },
+    { "id": "a2", "owner": "A", "kind": "enclosure" },
+    { "id": "a3", "owner": "A", "kind": "enclosure" },
+    { "id": "b1", "owner": "B", "kind": "enclosure" },
+    { "id": "b2", "owner": "B", "kind": "enclosure" },
+    { "id": "b3", "owner": "B", "kind": "enclosure" }
+  ],
+  "moves": [
+    { "id": "fund", "rule": "gain" },
+    { "id": "build", "rule": "place", "cost": { "coin": 1 } }
+  ],
+  "objectives": [{ "id": "adjacency", "primitive": "adjacencyScoring", "points": 2 }],
+  "winConditions": [
+    { "primitive": "roundLimit", "subject": "active", "outcome": "mostPointsWins", "params": { "n": 6 } }
+  ]
+}

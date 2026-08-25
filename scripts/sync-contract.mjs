@@ -15,7 +15,13 @@ import { join } from "node:path";
 
 const CONTRACT = join(process.cwd(), "..", "liv_ay_contract");
 const DEST = join(process.cwd(), "src", "contract");
-const EXAMPLES = ["tic-tac-toe", "chess", "janggi", "checkers", "avalon-mini"];
+// Every verified fixture, read from the contract's own index — not a list kept here.
+// A hand-kept list drifts: the contract adds a fixture and the editor never offers it,
+// and nothing fails. The manifest is what `npm run conformance` sweeps, so vendoring
+// from it means the editor offers exactly what is Golden-Replay verified.
+const EXAMPLES = JSON.parse(
+  readFileSync(join(CONTRACT, "fixtures", "manifest.json"), "utf8"),
+).fixtures.map((f) => f.id);
 
 const pkg = JSON.parse(readFileSync(join(CONTRACT, "package.json"), "utf8"));
 

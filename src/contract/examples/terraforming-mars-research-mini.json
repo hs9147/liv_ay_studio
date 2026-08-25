@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "terraforming-mars-research-mini",
+  "metadata": {
+    "name": {
+      "ko": "테라포밍 마스 st. — 연구 (미니)",
+      "en": "Terraforming Mars st. — research (mini)"
+    },
+    "note": "Third reduction of Terraforming Mars, for the cell this increment adds: TURN PHASES. A generation is not one turn each — it is a research step, then an action step, and what you may do depends on which step you are in. Buying is impossible during the action phase and playing is impossible during research, not by a check written for this game but because a phase lists the moves that exist while it runs. The round completes only when the last phase wraps, which is what keeps production and the like once-per-round. Reduced away: the Mars map, production (terraforming-mars-mini's half), card costs, global parameters, and the real research step's buy-or-discard choice."
+  },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "resourceTypes": ["coin"],
+  "supply": { "coin": 0 },
+  "cards": {
+    "r1": { "points": 0, "effects": [{ "op": "score", "amount": 1 }] },
+    "r2": { "points": 0, "effects": [{ "op": "score", "amount": 1 }] },
+    "r3": { "points": 0, "effects": [{ "op": "score", "amount": 1 }] },
+    "r4": { "points": 0, "effects": [{ "op": "score", "amount": 1 }] },
+    "r5": { "points": 0, "effects": [{ "op": "score", "amount": 1 }] },
+    "r6": { "points": 0, "effects": [{ "op": "score", "amount": 1 }] }
+  },
+  "market": { "size": 2, "deck": ["r1", "r2", "r3", "r4", "r5", "r6"] },
+  "playerDecks": { "A": [], "B": [] },
+  "pieces": [],
+  "moves": [
+    { "id": "research", "rule": "buy", "into": "hand" },
+    { "id": "act", "rule": "play" }
+  ],
+  "phases": [
+    { "id": "research", "moves": ["research"] },
+    { "id": "action", "moves": ["act"] }
+  ],
+  "winConditions": [{ "primitive": "threshold", "subject": "lastMoved", "outcome": "subjectWins", "params": { "n": 2 } }]
+}

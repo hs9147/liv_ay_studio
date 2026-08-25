@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "pandemic-campaign-mini",
+  "metadata": {
+    "name": {
+      "ko": "팬데믹 st. — 캠페인 2화 (미니)",
+      "en": "Pandemic st. — campaign, session 2 (mini)"
+    },
+    "note": "Second session of the same campaign as pandemic-mini, for the cell this increment adds: CAMPAIGN. A campaign is not a new mechanism in the engine — it is a definition that seeds from what the last session left behind. `initialState` is merged over the setup this definition would otherwise produce, so session 2 opens with the cubes session 1 ended on (c1 already holds two) and with the research already banked (A 2 points, B 2). The board is one cube from an outbreak before anyone has moved, which is exactly what carrying a campaign forward is supposed to feel like. Everything else is identical to pandemic-mini — the diff between two sessions is data."
+  },
+  "board": {
+    "type": "nodeGraph",
+    "nodes": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ],
+    "edges": [
+      [
+        "c1",
+        "c2"
+      ],
+      [
+        "c2",
+        "c3"
+      ],
+      [
+        "c3",
+        "c4"
+      ]
+    ]
+  },
+  "players": [
+    "A",
+    "B"
+  ],
+  "turn": {
+    "order": [
+      "A",
+      "B"
+    ],
+    "mode": "sequential"
+  },
+  "rngSeed": 5,
+  "actionPoints": 2,
+  "phases": [
+    {
+      "id": "infect",
+      "moves": [
+        "infect"
+      ]
+    },
+    {
+      "id": "research",
+      "moves": [
+        "research",
+        "refill"
+      ]
+    }
+  ],
+  "pieces": [
+    {
+      "id": "a1",
+      "owner": "A",
+      "kind": "cube"
+    },
+    {
+      "id": "a2",
+      "owner": "A",
+      "kind": "cube"
+    },
+    {
+      "id": "a3",
+      "owner": "A",
+      "kind": "cube"
+    },
+    {
+      "id": "a4",
+      "owner": "A",
+      "kind": "cube"
+    },
+    {
+      "id": "b1",
+      "owner": "B",
+      "kind": "cube"
+    },
+    {
+      "id": "b2",
+      "owner": "B",
+      "kind": "cube"
+    },
+    {
+      "id": "b3",
+      "owner": "B",
+      "kind": "cube"
+    },
+    {
+      "id": "b4",
+      "owner": "B",
+      "kind": "cube"
+    }
+  ],
+  "cards": {
+    "cure": {
+      "points": 0,
+      "effects": [
+        {
+          "op": "score",
+          "amount": 1
+        }
+      ]
+    },
+    "epidemic": {
+      "points": 0,
+      "effects": [
+        {
+          "op": "deckInsert"
+        }
+      ]
+    }
+  },
+  "playerDecks": {
+    "A": [
+      "cure",
+      "cure",
+      "epidemic",
+      "cure"
+    ],
+    "B": [
+      "cure",
+      "cure",
+      "epidemic",
+      "cure"
+    ]
+  },
+  "initialHandSize": 2,
+  "moves": [
+    {
+      "id": "infect",
+      "rule": "place",
+      "stack": true
+    },
+    {
+      "id": "research",
+      "rule": "play"
+    },
+    {
+      "id": "refill",
+      "rule": "draw"
+    }
+  ],
+  "winConditions": [
+    {
+      "primitive": "pileLimit",
+      "subject": "active",
+      "outcome": "draw",
+      "params": {
+        "n": 3
+      }
+    },
+    {
+      "primitive": "threshold",
+      "subject": "lastMoved",
+      "outcome": "subjectWins",
+      "params": {
+        "n": 4
+      }
+    }
+  ],
+  "initialState": {
+    "pieces": {
+      "a1": "c1",
+      "a2": "c1",
+      "a3": null,
+      "a4": null,
+      "b1": null,
+      "b2": null,
+      "b3": null,
+      "b4": null
+    },
+    "points": {
+      "A": 2,
+      "B": 2
+    }
+  }
+}

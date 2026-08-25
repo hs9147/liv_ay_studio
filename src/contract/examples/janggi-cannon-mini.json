@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "janggi-cannon-mini",
+  "metadata": {
+    "name": {
+      "ko": "장기 — 포 (미니)",
+      "en": "Janggi — cannon (mini)"
+    },
+    "note": "Real traditional game (janggi / 장기), reduced to the cell this increment adds: the SCREEN SLIDE. The cannon may move or capture only by flying over exactly one intervening piece — its own soldier serves as the screen — so an enemy standing in its line with nothing between is perfectly safe, and standing behind a screen is fatal. That inversion of every other slider's logic is the whole cell, and it is one StepParams field (`screens: 1`); the axis-L review found this was never a special rule at all, but a movement parameter of the same rank as `range`. Xiangqi's cannon (moves like a rook, captures over a screen) composes as two rules: a plain slide with target empty plus a screened slide with target enemy. Reduced away: the full janggi board and army, the palace, and the real cannon's extra restriction that it may not jump or capture another cannon."
+  },
+  "board": { "type": "squareGrid", "width": 2, "height": 6 },
+  "players": ["A", "B"],
+  "turn": { "order": ["A", "B"], "mode": "sequential" },
+  "pieces": [
+    { "id": "cannon", "owner": "A", "node": "r0c0", "kind": "cannon" },
+    { "id": "screen", "owner": "A", "node": "r2c0", "kind": "soldier" },
+    { "id": "general", "owner": "B", "node": "r5c1", "kind": "general" }
+  ],
+  "moves": [
+    {
+      "id": "cannonJump",
+      "rule": "step",
+      "kind": "cannon",
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]],
+        "target": "move-or-capture",
+        "capture": "replace",
+        "range": 5,
+        "screens": 1
+      }
+    },
+    {
+      "id": "generalStep",
+      "rule": "step",
+      "kind": "general",
+      "params": {
+        "vectors": [[0, 1], [0, -1], [1, 0], [-1, 0]],
+        "target": "empty",
+        "range": 1
+      }
+    }
+  ],
+  "winConditions": [{ "primitive": "elimination", "subject": "A", "outcome": "subjectWins" }]
+}

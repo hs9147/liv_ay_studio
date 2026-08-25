@@ -119,7 +119,7 @@
 | D4 | **Feasibility re-baseline** — Phase 1 실적 기준 일정·공수 재산정 | Phase 1 게이트 통과 시 |
 | ~~D-e~~ | ~~universe 앱 스택~~ → **해소(결정 25):** 네이티브 앱(Flutter) | — |
 | ~~D-e2~~ | ~~Studio 게임 테스트 호스트~~ → **해소(결정 26/27):** Studio 웹에서 **Unity WebGL** — 네이티브 셸 불요, Studio 웹 유지 | — |
-| D-f | **books/reels universe 발행 경로** — 서버 렌더 vs 클라 산출물 업로드+서버 검증 | Phase 2 착수 전 |
+| ~~D-f~~ | ~~books/reels universe 발행 경로~~ → **해소(총괄 2026-08): 컴퓨팅은 클라이언트에서 한다.** 웹툰 이미지·영상 인코딩을 브라우저가 만들고, 서버는 받은 산출물을 검증한다(C7 신뢰 경계). ④ export-workers는 계속 짓지 않는다(C9 유지) | — |
 | D-g | **팬 2차 창작 "플레이 이력" 접근 범위·권리** (원작자 동의 여부) — 사업·법무 | 2차 창작(Phase 2) 착수 전 |
 | D-h | **예치금(deposit) 계정 구조** — 기존 credit/cash와 별도 지갑 여부 | 굿즈 정산 설계 시 |
 | D-i | **경매(shop) 상세** — 대상·정산·수수료 | Phase 2 shop 착수 시 |

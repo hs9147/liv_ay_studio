@@ -402,7 +402,9 @@
       "STUDIO_WORK_NOT_PUBLISHED": "Publish it first.",
       "EVAL_SCORE_INSUFFICIENT": "The score is below the bar for registering.",
       "CONTENT_SUITABILITY_CHECK_FAILED": "It did not pass the suitability check."
-    }
+    },
+    "basis": "Scoring reads characters, relationships and events — not scene prose. This work has {{characters}} characters, {{relations}} relationships, {{events}} events.",
+    "nothingToScore": "There are no events and no relationships — scoring will come back at zero. Add event nodes and set relationships between characters first."
   },
   "release": {
     "run": "Release from Studio",

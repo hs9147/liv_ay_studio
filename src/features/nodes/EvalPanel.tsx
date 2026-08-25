@@ -13,6 +13,7 @@ import {
   PublishChange,
   StudioNode,
   useEvaluatePublished,
+  useNodes,
   usePublishDiff,
   useRegisterPublished,
   useReleasePublication,
@@ -63,8 +64,37 @@ function describe(c: PublishChange, t: TFunction): string {
 }
 
 
+/** 평가기가 실제로 읽는 것 — 씬 본문은 여기 없다.
+ *
+ * 서버는 `characters`·`initial_relations`·`events` 셋만 평가기에 넘긴다
+ * (`content_service.evaluate_content`). 그래서 씬만 잘 쓴 작품은 0점이 나오는데,
+ * 화면이 그 사실을 말하지 않으면 작가는 본문을 계속 다듬으며 왜 안 오르는지 모른다.
+ */
+function evaluated(work: StudioNode, all: StudioNode[] | undefined) {
+  const refs = new Set(
+    ((work.refs as { node_id?: string }[] | undefined) ?? [])
+      .map((r) => r?.node_id).filter(Boolean) as string[]);
+  // 목록이 아직 없거나 예상 밖 모양이면 세지 않는다 — 안내 한 줄 때문에
+  // 평가 패널 전체가 죽으면 그것이 더 나쁘다.
+  const mine = (Array.isArray(all) ? all : []).filter((n) => refs.has(n.node_id));
+  const characters = mine.filter((n) => n.type === "character");
+  const relations = characters.reduce((sum, c) => {
+    const first = ((c.variables as { order?: number; delta?: { relationships?: object } }[]
+      | undefined) ?? []).find((v) => (v.order ?? 0) === 0);
+    return sum + Object.keys(first?.delta?.relationships ?? {}).length;
+  }, 0);
+  return {
+    characters: characters.length,
+    events: mine.filter((n) => n.type === "event").length,
+    relations,
+  };
+}
+
 export function EvalPanel({ node }: { node: StudioNode }) {
   const { t } = useTranslation();
+  const { data: all } = useNodes();
+  const counts = evaluated(node, all);
+  const nothingToScore = counts.events === 0 && counts.relations === 0;
   const evaluate = useEvaluatePublished();
   const register = useRegisterPublished();
   const release = useReleasePublication();
@@ -82,6 +112,14 @@ export function EvalPanel({ node }: { node: StudioNode }) {
       <h4>{t("eval.title")}</h4>
 
       {!published && <p>{t("eval.notPublished")}</p>}
+
+      {/* 무엇을 보고 매기는지 먼저 말한다 — 점수만 보여 주면 어디를 고칠지 알 수 없다. */}
+      <p className="eval-basis">
+        {t("eval.basis", { ...counts })}
+      </p>
+      {nothingToScore && (
+        <p role="alert" className="eval-basis-warning">{t("eval.nothingToScore")}</p>
+      )}
 
       <button
         type="button"

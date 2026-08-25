@@ -243,3 +243,74 @@ describe("평가·등록", () => {
     expect(screen.queryByText(i18n.t("eval.title"))).not.toBeInTheDocument();
   });
 });
+
+// ── 평가가 무엇을 보는지 화면이 말하는가 ─────────────────────
+//
+// 서버는 씬 본문을 평가기에 넘기지 않는다(characters·initial_relations·events만).
+// 그래서 씬만 잘 쓴 작품은 0점이 나오는데, 화면이 그 사실을 말하지 않으면 작가는
+// 본문을 계속 다듬으며 왜 점수가 안 오르는지 모른다.
+
+const CHAR_WITH_RELATION = {
+  node_id: "nd_c1", type: "character", owner_uid: "u", version: 1, order: 0,
+  updated_at: "", static: { name: "리나" },
+  variables: [{ order: 0, delta: { relationships: { nd_c2: { affection: 10 } } } }],
+};
+const EVENT = {
+  node_id: "nd_e1", type: "event", owner_uid: "u", version: 1, order: 0,
+  updated_at: "", name: "재회",
+};
+
+/** work가 refs로 가리키는 것들을 전체 목록으로 함께 돌려주는 서버. */
+function serverWithGraph(work: Record<string, unknown>, others: unknown[]) {
+  vi.mocked(api).mockImplementation((path: string) => {
+    if (path.endsWith("/publish/diff")) return Promise.resolve({ first_publish: false, changes: [] });
+    if (path.startsWith("/api/v1/audio/catalog")) return Promise.resolve({ items: [] });
+    if (path.endsWith("/versions")) return Promise.resolve([]);
+    if (path.endsWith("/ref-updates")) return Promise.resolve([]);
+    if (path === "/api/v1/studio/nodes") return Promise.resolve([work, ...others]);
+    if (path.includes("type=")) return Promise.resolve([]);
+    return Promise.resolve(work);
+  });
+}
+
+describe("평가 기준 안내", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("ko");
+    vi.restoreAllMocks();
+  });
+
+  it("무엇을 보고 매기는지, 지금 얼마나 있는지 말한다", async () => {
+    serverWithGraph(
+      { ...WORK, refs: [{ node_id: "nd_c1" }, { node_id: "nd_e1" }] },
+      [CHAR_WITH_RELATION, EVENT],
+    );
+    renderEditor();
+    // 인물 1 · 관계 1 · 사건 1
+    expect(await screen.findByText(/인물 1/)).toBeInTheDocument();
+    expect(screen.getByText(/사건 1/)).toBeInTheDocument();
+    expect(screen.getByText(/관계 1/)).toBeInTheDocument();
+  });
+
+  it("잴 것이 없으면 평가를 누르기 전에 말해 준다", async () => {
+    // 사건도 관계도 없으면 0점이 나온다 — 그걸 쓰고 나서 알게 하면 늦다.
+    serverWithGraph({ ...WORK, refs: [] }, []);
+    renderEditor();
+    expect(await screen.findByText(i18n.t("eval.nothingToScore"))).toBeInTheDocument();
+  });
+
+  it("사건이 있으면 경고하지 않는다", async () => {
+    serverWithGraph({ ...WORK, refs: [{ node_id: "nd_e1" }] }, [EVENT]);
+    renderEditor();
+    await screen.findByText(/사건 1/);
+    expect(screen.queryByText(i18n.t("eval.nothingToScore"))).toBeNull();
+  });
+
+  it("씬만 있는 작품도 경고한다", async () => {
+    // 본문을 아무리 잘 써도 평가기는 그것을 보지 않는다.
+    const scene = { node_id: "nd_s1", type: "scene", owner_uid: "u", version: 1,
+                    order: 0, updated_at: "", title: "1장" };
+    serverWithGraph({ ...WORK, refs: [{ node_id: "nd_s1" }] }, [scene]);
+    renderEditor();
+    expect(await screen.findByText(i18n.t("eval.nothingToScore"))).toBeInTheDocument();
+  });
+});

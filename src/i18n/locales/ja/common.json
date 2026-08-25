@@ -402,7 +402,9 @@
       "STUDIO_WORK_NOT_PUBLISHED": "先に発行してください。",
       "EVAL_SCORE_INSUFFICIENT": "登録基準に達していません。",
       "CONTENT_SUITABILITY_CHECK_FAILED": "適合性チェックを通過できませんでした。"
-    }
+    },
+    "basis": "評価はシーン本文ではなく、人物・関係・出来事を見ます。この作品：人物 {{characters}}・関係 {{relations}}・出来事 {{events}}",
+    "nothingToScore": "出来事も関係もありません — 今評価しても点数は出ません。出来事ノードを作り、人物間の関係を入れてから実行してください。"
   },
   "release": {
     "run": "Studio 連携を解除",

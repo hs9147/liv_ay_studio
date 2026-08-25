@@ -564,7 +564,23 @@
     "at": "{{start}} 秒",
     "overLimit": "{{limit}} 秒を超えています — ショートの慣例的な長さです。",
     "preview": "プレビュー",
-    "workNotFound": "その作品が見つかりませんでした。"
+    "workNotFound": "その作品が見つかりませんでした。",
+    "publish": "universe へ送る",
+    "publishFailed": "送れませんでした。",
+    "publishUnsupported": "このブラウザでは動画を作れません。別のブラウザでお試しください。",
+    "publishDone": "送りました（{{publishNo}}回目）— 公開は universe アプリで。",
+    "encodingTakes": "録画は実時間です — 約 {{seconds}} 秒かかります。タブを閉じないでください。",
+    "publishPhase": {
+      "encoding": "録画中…",
+      "uploading": "アップロード中…",
+      "publishing": "発行中…"
+    },
+    "publishError": {
+      "UNIVERSE_UPLOAD_MISSING": "アップロードした動画が見つかりません。もう一度お試しください。",
+      "UNIVERSE_UPLOAD_TOO_LARGE": "動画が大きすぎます。",
+      "UNIVERSE_UPLOAD_TYPE": "動画の形式を判別できませんでした。",
+      "STUDIO_PUBLISH_VALIDATION": "タイトルが空です。"
+    }
   },
   "goods": {
     "title": "グッズ",

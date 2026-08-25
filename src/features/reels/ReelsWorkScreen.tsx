@@ -10,6 +10,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { CutFrame } from "../comics/ComicsPreview";
 import { nodeLabel, useNodes } from "../nodes/useNodes";
+import { PublishReelButton } from "./PublishReelButton";
 import { workShots } from "./ReelsScreen";
 import { SHORTS_LIMIT_SECONDS, Shot, timeline } from "./shots";
 
@@ -54,6 +55,8 @@ export function ReelsWorkScreen() {
             <p role="status">{t("reels.overLimit", { limit: SHORTS_LIMIT_SECONDS })}</p>
           )}
           <p className="shots-estimate">{t("shots.estimateNotice")}</p>
+
+          <PublishReelButton work={work} shots={shots} byId={byId} />
 
           {/* 길이 비율을 막대로 — 어느 샷이 화면을 오래 잡는지는 숫자보다 폭이 빠르다. */}
           <div className="reel-timeline">

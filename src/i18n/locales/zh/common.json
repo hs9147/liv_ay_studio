@@ -564,7 +564,23 @@
     "at": "第 {{start}} 秒",
     "overLimit": "超过 {{limit}} 秒 — 这是短视频的惯例时长。",
     "preview": "预览",
-    "workNotFound": "未找到该作品。"
+    "workNotFound": "未找到该作品。",
+    "publish": "发送到 universe",
+    "publishFailed": "发送失败。",
+    "publishUnsupported": "当前浏览器无法生成视频，请换一个浏览器。",
+    "publishDone": "已发送（第 {{publishNo}} 次）— 请在 universe 应用中公开。",
+    "encodingTakes": "录制为实时进行 — 约需 {{seconds}} 秒，请勿关闭标签页。",
+    "publishPhase": {
+      "encoding": "录制中…",
+      "uploading": "上传中…",
+      "publishing": "发布中…"
+    },
+    "publishError": {
+      "UNIVERSE_UPLOAD_MISSING": "未找到已上传的视频，请重试。",
+      "UNIVERSE_UPLOAD_TOO_LARGE": "视频过大。",
+      "UNIVERSE_UPLOAD_TYPE": "无法识别视频格式。",
+      "STUDIO_PUBLISH_VALIDATION": "标题为空。"
+    }
   },
   "goods": {
     "title": "周边",

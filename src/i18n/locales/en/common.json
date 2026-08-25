@@ -564,7 +564,23 @@
     "at": "{{start}}s",
     "overLimit": "Over {{limit}}s — that is the usual shorts length.",
     "preview": "Preview",
-    "workNotFound": "That work was not found."
+    "workNotFound": "That work was not found.",
+    "publish": "Send to universe",
+    "publishFailed": "Could not send it.",
+    "publishUnsupported": "This browser cannot produce a video. Try another one.",
+    "publishDone": "Sent (publish {{publishNo}}) — open it in the universe app.",
+    "encodingTakes": "Recording runs in real time — about {{seconds}}s. Keep this tab open.",
+    "publishPhase": {
+      "encoding": "Recording…",
+      "uploading": "Uploading…",
+      "publishing": "Publishing…"
+    },
+    "publishError": {
+      "UNIVERSE_UPLOAD_MISSING": "The uploaded video was not found. Try again.",
+      "UNIVERSE_UPLOAD_TOO_LARGE": "The video is too large.",
+      "UNIVERSE_UPLOAD_TYPE": "The video format was not recognised.",
+      "STUDIO_PUBLISH_VALIDATION": "The title is empty."
+    }
   },
   "goods": {
     "title": "Merch",

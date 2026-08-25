@@ -81,13 +81,18 @@ AI로 생성해 `studio_assets/`에 넣었고, 유일한 업로드는 관리자 
 |---|---|---|
 | 저작 중 소재 (기존) | `studio_assets/{uid}/{node_id}.{ext}` | AI 생성물, 편집 대상 |
 | VN 발행물 (기존) | `contents/{uid}/{content_id}/assets/{aid}.{ext}` | 복제본 |
-| **웹툰 발행물** (신규) | `comics/{uid}/{content_id}/p{n}.webp` | 렌더 결과 |
+| **웹툰 발행물** (구현됨) | `comics/{uid}/{work_node_id}/{session}/p{n}.webp` | 렌더 결과 |
 | **영상 발행물** (신규) | `reels/{uid}/{content_id}/v.mp4` | 렌더 결과 |
 
 - **`studio_assets/` URL은 발행 문서에 0건**이어야 한다 — VN 발행이 이미 자동 검사하는
   규칙이고(매핑 명세 §6), 여기서도 같다. 웹툰 페이지는 소재를 **구워 넣은** 것이라
   애초에 소재 URL을 참조하지 않는다.
 - `content_id`는 서버가 만든다: `comic_{12hex}` · `reel_{12hex}` (전자책 `book_`과 같은 꼴).
+- **경로가 `content_id`가 아니라 `work_node_id`/`session`인 이유**(구현하며 고침): 자리를
+  내주는 시점에는 `content_id`가 아직 없다 — 그건 발행이 성공해야 생긴다. 발행 전에
+  미리 만들어 두면 올리다 그만둔 작가마다 빈 id가 남는다. 그리고 재발행이 같은 경로를
+  덮으면, 발행이 중간에 실패했을 때 **이미 나가 있던 웹툰이 두 판으로 갈린 채** 남는다.
+  회차마다 새 `session`을 파면 둘 다 없다.
 
 ---
 
@@ -111,10 +116,16 @@ AI로 생성해 `studio_assets/`에 넣었고, 유일한 업로드는 관리자 
 
 | 검사 | 기준 | 실패 코드 |
 |---|---|---|
-| Content-Type | `video/mp4` | `UNIVERSE_UPLOAD_TYPE` |
+| Content-Type | `video/mp4` **또는** `video/webm` | `UNIVERSE_UPLOAD_TYPE` |
 | 크기 | ≤ 200 MiB | `UNIVERSE_UPLOAD_TOO_LARGE` |
-| 컨테이너 | `ftyp` 박스가 mp4인가 (앞 32바이트) | `UNIVERSE_UPLOAD_TYPE` |
+| 컨테이너 | 머리 바이트가 그 타입과 맞는가 (mp4는 `ftyp`, webm은 EBML) | `UNIVERSE_UPLOAD_TYPE` |
 | 길이·해상도 | **검증하지 않는다** — 아래 참조 | — |
+
+**webm을 함께 받는 이유**(구현하며 개정): 초안은 mp4만 적었는데, 브라우저가 실제로 구울
+수 있는 것이 그것이 아니다. `MediaRecorder`가 내는 것은 대개 webm이고 mp4 지원은 브라우저마다
+갈린다. 컴퓨팅을 클라이언트에 둔 이상 **클라이언트가 만들 수 있는 것을 받아야 한다** —
+mp4만 고집하면 서버에서 변환해야 하고, 그건 이 결정이 피한 바로 그 비용이다. 어느 쪽이
+왔는지는 발행 문서에 남겨 universe가 재생할 때 알 수 있게 한다.
 
 **검증하지 못하는 것을 적어 둔다.** 길이·해상도·코덱을 확실히 알려면 파일을 디코딩해야
 하고, 그건 서버가 바이트를 읽는다는 뜻이라 이 설계가 피한 바로 그 비용이다. 그래서

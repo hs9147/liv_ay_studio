@@ -402,7 +402,9 @@
       "STUDIO_WORK_NOT_PUBLISHED": "请先发行。",
       "EVAL_SCORE_INSUFFICIENT": "分数未达到登记标准。",
       "CONTENT_SUITABILITY_CHECK_FAILED": "未通过适合性检查。"
-    }
+    },
+    "basis": "评分依据人物、关系与事件，而非场景正文。当前作品：人物 {{characters}} · 关系 {{relations}} · 事件 {{events}}",
+    "nothingToScore": "没有任何事件与关系 — 现在评分将得到零分。请先创建事件节点并设置人物之间的关系。"
   },
   "release": {
     "run": "解除 Studio 关联",

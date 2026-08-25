@@ -402,7 +402,9 @@
       "STUDIO_WORK_NOT_PUBLISHED": "먼저 발행해야 합니다.",
       "EVAL_SCORE_INSUFFICIENT": "점수가 등록 기준에 미치지 못합니다.",
       "CONTENT_SUITABILITY_CHECK_FAILED": "적합성 검사를 통과하지 못했습니다."
-    }
+    },
+    "basis": "평가는 씬 본문이 아니라 인물·관계·사건을 봅니다. 지금 이 작품: 인물 {{characters}} · 관계 {{relations}} · 사건 {{events}}",
+    "nothingToScore": "사건과 관계가 하나도 없습니다 — 지금 평가하면 점수가 나오지 않습니다. 사건 노드를 만들고 인물 사이 관계를 채운 뒤 실행하세요."
   },
   "release": {
     "run": "Studio 연결 해제",

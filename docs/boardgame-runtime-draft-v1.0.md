@@ -48,7 +48,7 @@
 
 Unity 프로젝트를 매번 수정하지 않는다. Studio에서 생성된 JSON만 변경하면 아래 게임들을 실행할 수 있어야 한다.
 
-체스, 장기, 바둑, 고누, 카탄, 카르카손, 스플렌더, 도미니언, 글룸헤이븐, 아발론, 마피아, Dune Imperium
+체스, 장기, 바둑, 고누, 카탄 st., 카르카손 st., 스플렌더 st., 도미니언 st., 글룸헤이븐 st., 아발론 st., 마피아, Dune Imperium st.
 
 ---
 
@@ -66,7 +66,7 @@ Runtime은 **Game Definition을 실행하는 VM(Virtual Machine)** 이다.
 
 담당: JSON 읽기, Asset 로드, 보드 생성, UI 생성, 룰 실행, 턴 관리, 저장, 네트워크
 
-Runtime은 절대로 `ChessManager`, `CatanManager`, `SplendorManager` 같은 게임별 코드를 가지지 않는다.
+Runtime은 절대로 `ChessManager`, `Catan st.Manager`, `Splendor st.Manager` 같은 게임별 코드를 가지지 않는다.
 
 ---
 

@@ -255,7 +255,8 @@
     },
     "tab": {
       "json": "JSON",
-      "structure": "構造"
+      "structure": "構造",
+      "rulebook": "ルールブック"
     },
     "structure": {
       "needsJson": "先にJSONを直してください — 構造編集には文書が必要です。",
@@ -320,6 +321,14 @@
       "economy": "資源・経済",
       "board": "ボード・駒",
       "other": "その他"
+    },
+    "rulebook": {
+      "actions": "アクション",
+      "ending": "ゲームの終了条件",
+      "scoring": "得点",
+      "unreadable": "JSONを読めずルールブックを作れません。",
+      "empty": "まだルールがありません。",
+      "players": "{{count}}人"
     }
   },
   "versions": {

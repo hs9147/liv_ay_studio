@@ -255,7 +255,8 @@
     },
     "tab": {
       "json": "JSON",
-      "structure": "结构"
+      "structure": "结构",
+      "rulebook": "规则书"
     },
     "structure": {
       "needsJson": "请先修复 JSON — 结构编辑需要一个文档。",
@@ -320,6 +321,14 @@
       "economy": "资源·经济",
       "board": "棋盘·棋子",
       "other": "其他"
+    },
+    "rulebook": {
+      "actions": "行动",
+      "ending": "游戏结束条件",
+      "scoring": "计分",
+      "unreadable": "无法解析 JSON，因此无法生成规则书。",
+      "empty": "尚无规则。",
+      "players": "{{count}} 人"
     }
   },
   "versions": {

@@ -255,7 +255,8 @@
     },
     "tab": {
       "json": "JSON",
-      "structure": "구조"
+      "structure": "구조",
+      "rulebook": "룰북"
     },
     "structure": {
       "needsJson": "JSON을 먼저 고쳐야 구조로 편집할 수 있습니다.",
@@ -320,6 +321,14 @@
       "economy": "자원·경제",
       "board": "보드·말",
       "other": "그 밖"
+    },
+    "rulebook": {
+      "actions": "행동",
+      "ending": "게임이 끝나는 조건",
+      "scoring": "점수",
+      "unreadable": "JSON을 읽을 수 없어 룰북을 만들 수 없습니다.",
+      "empty": "아직 규칙이 없습니다.",
+      "players": "{{count}}인"
     }
   },
   "versions": {

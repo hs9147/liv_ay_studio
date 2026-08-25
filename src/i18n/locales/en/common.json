@@ -255,7 +255,8 @@
     },
     "tab": {
       "json": "JSON",
-      "structure": "Structure"
+      "structure": "Structure",
+      "rulebook": "Rulebook"
     },
     "structure": {
       "needsJson": "Fix the JSON first — structure editing needs a document.",
@@ -320,6 +321,14 @@
       "economy": "Resources & economy",
       "board": "Board & pieces",
       "other": "Other"
+    },
+    "rulebook": {
+      "actions": "Actions",
+      "ending": "How the game ends",
+      "scoring": "Scoring",
+      "unreadable": "Cannot build a rulebook — the JSON does not parse.",
+      "empty": "No rules yet.",
+      "players": "{{count}} players"
     }
   },
   "versions": {

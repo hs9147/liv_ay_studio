@@ -1,4 +1,4 @@
-# Vendored contract — @liv-ay/contract v1.3.0
+# Vendored contract — @liv-ay/contract v1.3.1
 
 Copied from the sibling `liv_ay_contract` repo by `scripts/sync-contract.mjs`.
 **Do not edit anything here by hand** — fix it in the contract repo and re-run the

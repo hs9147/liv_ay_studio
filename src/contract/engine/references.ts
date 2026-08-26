@@ -144,6 +144,19 @@ export function checkReferences(def: GameDefinition): ReferenceIssue[] {
   });
   for (const name of Object.keys(def.supply ?? {})) check(`supply.${name}`, name, resources, "a declared resourceType");
 
+  // A rule that walks a track, in a definition that declares none. Symptomless at run
+  // time and exactly the shape the importer produced once trackMove entered the
+  // vocabulary: the roll is offered, the distance lands in pending, and then there is
+  // no walk to spend it on — legal moves go empty and the game deadlocks on turn one.
+  // Same standing as requiresDie needing a face of actionDice.faces.
+  if (!def.track) {
+    def.moves.forEach((m, i) => {
+      if (m.rule === "trackMove") {
+        bad(`moves[${i}].rule`, "trackMove", "a walkable rule — the definition declares no track");
+      }
+    });
+  }
+
   // A track made of nodes the board does not have is a walk off the edge: trackAdvance
   // would return the id anyway and the pawn would sit nowhere.
   def.track?.order.forEach((n, i) => node(`track.order[${i}]`, n));

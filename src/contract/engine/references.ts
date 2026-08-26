@@ -144,6 +144,15 @@ export function checkReferences(def: GameDefinition): ReferenceIssue[] {
   });
   for (const name of Object.keys(def.supply ?? {})) check(`supply.${name}`, name, resources, "a declared resourceType");
 
+  // A track made of nodes the board does not have is a walk off the edge: trackAdvance
+  // would return the id anyway and the pawn would sit nowhere.
+  def.track?.order.forEach((n, i) => node(`track.order[${i}]`, n));
+  // A goal node that does not exist can never be reached, so the race silently has no
+  // winner — the same symptomless failure a transform to a ruleless kind makes.
+  def.winConditions.forEach((wc, i) =>
+    wc.params?.nodes?.forEach((n, j) => node(`winConditions[${i}].params.nodes[${j}]`, n)),
+  );
+
   for (const [where, effects] of Object.entries(def.nodeEffects ?? {})) {
     node(`nodeEffects.${where}`, where);
     effects.forEach((e, j) => {

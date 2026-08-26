@@ -92,8 +92,9 @@ describe("lintDefinition — the Loader's three stages as editor lint", () => {
   it("accepts every vendored example", () => {
     const entries = Object.entries(VENDORED);
     // 넷만 있던 시절의 이 검사는 이름과 달리 둘만 봤다. 전부인지도 함께 지킨다 —
-    // 벤더링이 조용히 줄어드는 것을 여기서 잡는다.
-    expect(entries.length).toBe(51);
+    // 벤더링이 조용히 줄어드는 것을 여기서 잡는다. 계약이 픽스처를 늘리면 이 수도
+    // 함께 올린다: 소비처는 내용이 아니라 **좌표**를 고정한다(계약 1.3.0 = 53개).
+    expect(entries.length).toBe(53);
     for (const [path, mod] of entries) {
       expect(lintDefinition(JSON.stringify(mod.default)).kind, path).toBe("valid");
     }

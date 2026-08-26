@@ -45,6 +45,7 @@ export type MoveRule =
   | "gain"
   | "buy"
   | "roll"
+  | "trackMove"
   | "hold"
   | "draw"
   | "play"
@@ -60,6 +61,20 @@ export type MoveRule =
 export interface MoveWhen {
   /** The destination is the mover's far rank (the same geometry raceToGoal reads). squareGrid only. */
   farRank?: boolean;
+}
+
+/**
+ * Axis A/E — the track a `trackMove` walks. A nodeGraph's edges are UNDIRECTED and
+ * its nodes carry no coordinates, so "advance n spaces" has nothing to read a
+ * direction from; the order is declared here instead. This is data belonging to the
+ * trackMove cell rather than a board topology of its own — the same standing
+ * `dicePool` has next to `actionDice`.
+ */
+export interface TrackDef {
+  /** Board nodes in walking order; index 0 is the start. */
+  order: string[];
+  /** The last space leads back to the first (Monopoly). Default false. */
+  loop?: boolean;
 }
 
 /** Config for the `step` rule: move along owner-relative direction vectors. */
@@ -101,6 +116,14 @@ export interface StepParams {
 export interface MoveDef {
   id: string;
   rule: MoveRule;
+  /**
+   * `roll` only. Default true — pig's press-your-luck: a 1 busts the turn's pending
+   * and passes, anything else adds to pending and keeps the turn. False rolls a plain
+   * value into `pending` with no bust: in a race the die says how FAR you go, not
+   * whether you survived, and a `trackMove` then spends that value. Widening of an
+   * existing rule, not a new cell.
+   */
+  pressLuck?: boolean;
   /**
    * Require (and consume) a die of this face from the rolled action pool.
    * Dice-allocation games roll a pool each round and spend dice to take actions —
@@ -250,8 +273,19 @@ export type WinPrimitive =
 export interface SubCondition {
   primitive: WinPrimitive;
   not?: boolean;
-  params?: { n?: number };
+  params?: WinParams;
 }
+/**
+ * `n` — the count primitives read. `nodes` — `raceToGoal` only: the goal as a node set.
+ * Without it that primitive reads a squareGrid far rank, which a coordinate-less
+ * nodeGraph cannot express; with it the same meaning (reaching the goal) is read off a
+ * different topology (matrix §6.13).
+ */
+export interface WinParams {
+  n?: number;
+  nodes?: string[];
+}
+
 export interface WinConditionDef {
   primitive: WinPrimitive;
   /** Whom the primitive is evaluated for: "active" (player to move), "lastMoved", or a literal player id. */
@@ -263,7 +297,7 @@ export interface WinConditionDef {
    * modern euro games, where the game stops and totals are only then compared.
    */
   outcome: "activeLoses" | "subjectWins" | "draw" | "mostPointsWins";
-  params?: { n?: number };
+  params?: WinParams;
   /** Sub-conditions for the `all` combinator (AND). checkmate = all(isThreatened, noLegalMoves). */
   of?: SubCondition[];
 }
@@ -282,7 +316,7 @@ export interface ObjectiveDef {
    * primitive only: it has no truth value, so it cannot appear in `winConditions`.
    */
   primitive: WinPrimitive | "adjacencyScoring";
-  params?: { n?: number };
+  params?: WinParams;
   points: number;
   /**
    * Scored for this player alone (axis J). A shared goal every player is measured
@@ -372,6 +406,8 @@ export interface GameDefinition {
   rounds?: number;
   /** End-game scoring awarded before final comparison (see ObjectiveDef). */
   objectives?: ObjectiveDef[];
+  /** Axis A/E — the ordered track `trackMove` walks (see TrackDef). */
+  track?: TrackDef;
   /** Axis H — action dice: roll `count` dice from `faces` each round; moves consume matching faces via requiresDie. */
   actionDice?: { count: number; faces: string[] };
   /** Axis I — production: at each round boundary every player gains `resource` equal to their `from` stock. */
@@ -532,6 +568,11 @@ export interface BuyCommand {
 export interface RollCommand {
   type: "roll";
 }
+export interface TrackMoveCommand {
+  type: "trackMove";
+  /** Which of the player's pawns walks. The choice a race game actually offers. */
+  piece: string;
+}
 export interface HoldCommand {
   type: "hold";
 }
@@ -592,6 +633,7 @@ export type Command =
   | GainCommand
   | BuyCommand
   | RollCommand
+  | TrackMoveCommand
   | HoldCommand
   | DrawCommand
   | PlayCommand

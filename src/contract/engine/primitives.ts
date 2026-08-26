@@ -113,7 +113,24 @@ export function isThreatened(def: GameDefinition, state: GameState, player: stri
  * edge relative to the player's facing). Powers reach-the-goal victory
  * (breakthrough, and race games generally). Requires a squareGrid.
  */
-export function raceToGoal(def: GameDefinition, state: GameState, player: string): boolean {
+export function raceToGoal(
+  def: GameDefinition,
+  state: GameState,
+  player: string,
+  goalNodes?: string[],
+): boolean {
+  // Widening (matrix §6.13): the goal named as a node set. A nodeGraph has no
+  // coordinates, so a track's finish cannot be expressed as a far rank — but the
+  // question is the same one, asked of a different topology.
+  if (goalNodes && goalNodes.length > 0) {
+    const goal = new Set(goalNodes);
+    const ownerByPiece = ownerMap(def);
+    for (const [pieceId, node] of Object.entries(state.pieces)) {
+      if (node == null || ownerByPiece[pieceId] !== player) continue;
+      if (goal.has(node)) return true;
+    }
+    return false;
+  }
   if (!def.board || def.board.type !== "squareGrid") return false;
   const goalY = facing(def, player) > 0 ? def.board.height - 1 : 0;
   const board = buildBoard(def, state);

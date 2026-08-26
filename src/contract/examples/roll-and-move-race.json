@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "roll-and-move-race",
+  "metadata": {
+    "name": {
+      "ko": "주사위 경주",
+      "en": "Roll-and-Move Race"
+    },
+    "note": "Axis E — move:trackMove (matrix §6.13). The plainest roll-and-move: roll a die, walk a pawn that many spaces, first to the end wins. Two moves, not one — the roll puts a DISTANCE in pending and keeps the turn, then trackMove spends it. That split is what makes the choice enumerable (B4): with several pawns the legal moves after a roll are exactly 'which pawn walks these spaces'. roll declares pressLuck:false, so there is no bust and no banking: the die says how far, not whether you survived. The goal is named as a node set — a nodeGraph has no coordinates, so raceToGoal cannot read a far rank here."
+  },
+  "board": {
+    "type": "nodeGraph",
+    "nodes": [
+      "n0",
+      "n1",
+      "n2",
+      "n3",
+      "n4",
+      "n5",
+      "n6",
+      "n7",
+      "n8",
+      "n9",
+      "n10"
+    ],
+    "edges": [
+      [
+        "n0",
+        "n1"
+      ],
+      [
+        "n1",
+        "n2"
+      ],
+      [
+        "n2",
+        "n3"
+      ],
+      [
+        "n3",
+        "n4"
+      ],
+      [
+        "n4",
+        "n5"
+      ],
+      [
+        "n5",
+        "n6"
+      ],
+      [
+        "n6",
+        "n7"
+      ],
+      [
+        "n7",
+        "n8"
+      ],
+      [
+        "n8",
+        "n9"
+      ],
+      [
+        "n9",
+        "n10"
+      ]
+    ]
+  },
+  "players": [
+    "A",
+    "B"
+  ],
+  "turn": {
+    "order": [
+      "A",
+      "B"
+    ],
+    "mode": "sequential"
+  },
+  "pieces": [
+    {
+      "id": "a1",
+      "owner": "A",
+      "node": "n0"
+    },
+    {
+      "id": "b1",
+      "owner": "B",
+      "node": "n0"
+    }
+  ],
+  "track": {
+    "order": [
+      "n0",
+      "n1",
+      "n2",
+      "n3",
+      "n4",
+      "n5",
+      "n6",
+      "n7",
+      "n8",
+      "n9",
+      "n10"
+    ]
+  },
+  "rngSeed": 42,
+  "moves": [
+    {
+      "id": "roll",
+      "rule": "roll",
+      "pressLuck": false
+    },
+    {
+      "id": "walk",
+      "rule": "trackMove"
+    }
+  ],
+  "winConditions": [
+    {
+      "primitive": "raceToGoal",
+      "subject": "lastMoved",
+      "outcome": "subjectWins",
+      "params": {
+        "nodes": [
+          "n10"
+        ]
+      }
+    }
+  ]
+}

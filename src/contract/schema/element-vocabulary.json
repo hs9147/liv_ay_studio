@@ -122,6 +122,10 @@
           "coverage": "supported"
         },
         {
+          "id": "trackMove",
+          "coverage": "supported"
+        },
+        {
           "id": "hold",
           "coverage": "supported"
         },

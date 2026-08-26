@@ -6,7 +6,9 @@
 // (axis E) generate/apply commands; win primitives (axis J) are evaluated as
 // combinations over general primitives (axis F). Games are pure data.
 
-import type { Command, EffectDef, GameDefinition, GameState, LegalMove, WinConditionDef } from "./types";
+import type {
+  TrackDef,
+  WinParams, Command, EffectDef, GameDefinition, GameState, LegalMove, WinConditionDef } from "./types";
 import { buildBoard, facing, ownerMap, type Board } from "./board";
 import {
   adjacentPairs,
@@ -56,6 +58,20 @@ function seededShuffle<T>(arr: T[], seed: number): [T[], number] {
 }
 
 /** Roll the action-die pool from the seeded PRNG. Returns the pool and the advanced state (B4). */
+/**
+ * Walk `steps` spaces from `from`. A looping track wraps; otherwise a walk that would
+ * pass the end stops ON the end — the alternative (refusing the move) deadlocks a race
+ * the moment a pawn is closer to the finish than the die can land on it.
+ */
+function trackAdvance(track: TrackDef, from: string, steps: number): string | null {
+  const at = track.order.indexOf(from);
+  if (at < 0) return null;
+  const raw = at + steps;
+  return track.loop
+    ? track.order[((raw % track.order.length) + track.order.length) % track.order.length]
+    : track.order[Math.min(raw, track.order.length - 1)];
+}
+
 function rollDicePool(def: GameDefinition, seed: number): [string[], number] {
   const { count, faces } = def.actionDice!;
   const pool: string[] = [];
@@ -172,7 +188,8 @@ export function createInitialState(def: GameDefinition): GameState {
   }
   if (def.rngSeed !== undefined) {
     if (state.rng === undefined) state.rng = def.rngSeed;
-    if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold")) state.pending = 0;
+    if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold" || m.rule === "trackMove"))
+      state.pending = 0;
   }
   if (def.actionDice) {
     const [pool, rngAfter] = rollDicePool(def, state.rng ?? 0);
@@ -340,7 +357,26 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     } else if (mv.rule === "pass") {
       out.push({ rule: "pass" });
     } else if (mv.rule === "roll") {
-      out.push({ rule: "roll" });
+      // Press-your-luck rolls again on top of a standing pending — that IS the game.
+      // A race roll does not: the value is a distance waiting to be spent, so rolling
+      // twice would silently discard the first roll.
+      if (mv.pressLuck !== false || !(state.pending ?? 0)) out.push({ rule: "roll" });
+    } else if (mv.rule === "trackMove") {
+      const steps = state.pending ?? 0;
+      if (steps > 0 && def.track) {
+        for (const p of pieces) {
+          if (p.owner !== player) continue;
+          const from = state.pieces[p.id];
+          if (from == null) continue;
+          const to = trackAdvance(def.track, from, steps);
+          // Landing where you started means two different things. On a looping track it
+          // is a full lap — a real walk, and refusing it deadlocks the game whenever the
+          // die matches the lap length (the self-play replay found exactly that). On a
+          // finite track it can only mean the pawn is already on the finish with nowhere
+          // left to go, and offering that no-op would burn a turn for nothing.
+          if (to != null && (def.track.loop || to !== from)) out.push({ rule: "trackMove", piece: p.id, to });
+        }
+      }
     } else if (mv.rule === "hold") {
       out.push({ rule: "hold" });
     } else if (mv.rule === "draw") {
@@ -927,12 +963,12 @@ function leafHolds(
   state: GameState,
   primitive: string,
   player: string,
-  params?: { n?: number },
+  params?: WinParams,
 ): boolean {
   if (primitive === "noLegalMoves") return noLegalMoves(def, state, player);
   if (primitive === "lineOfN") return lineOfN(def, state, player, params?.n ?? 0);
   if (primitive === "elimination") return elimination(def, state, player);
-  if (primitive === "raceToGoal") return raceToGoal(def, state, player);
+  if (primitive === "raceToGoal") return raceToGoal(def, state, player, params?.nodes);
   if (primitive === "isThreatened") return isThreatened(def, state, player);
   if (primitive === "threshold") return (state.points?.[player] ?? 0) >= (params?.n ?? Infinity);
   if (primitive === "teamElimination") return teamElimination(def, state, player);
@@ -1217,6 +1253,12 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (!legalMovesFor(def, state, mover).some((m) => m.rule === "roll")) throw new EngineError("ILLEGAL_MOVE");
     const rng = nextRng(state.rng ?? def.rngSeed ?? 0);
     const die = (rng % 6) + 1;
+    const rule = def.moves.find((m) => m.rule === "roll");
+    if (rule?.pressLuck === false) {
+      // No bust and no banking: the value is a distance, and the turn stays with the
+      // roller because a `trackMove` still has to spend it.
+      return evaluateWin(def, { ...state, status: "playing", winner: null, rng, pending: die }, mover);
+    }
     if (die === 1) return advance({ rng, pending: 0 }); // bust: lose the turn's pending, pass
     // otherwise the same player keeps the turn (press-your-luck): do not advance.
     return evaluateWin(
@@ -1224,6 +1266,25 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       { ...state, status: "playing", winner: null, rng, pending: (state.pending ?? 0) + die },
       mover,
     );
+  }
+
+  if (cmd.type === "trackMove") {
+    const chosen = legalMovesFor(def, state, mover).find(
+      (m) => m.rule === "trackMove" && m.piece === cmd.piece,
+    );
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
+    const to = chosen.to!;
+    // Widening (matrix §6.13): nodeEffects already pays whoever occupies a space —
+    // until now only a `place` could put them there. A ladder, a rent, a reward for
+    // landing: the space carries it, and arriving is arriving.
+    const gained = def.nodeEffects?.[to]
+      ? applyEffects(def, state, mover, def.nodeEffects[to], { piece: cmd.piece })
+      : {};
+    return advance({
+      pieces: { ...state.pieces, [cmd.piece]: to },
+      pending: 0,
+      ...gained,
+    });
   }
 
   if (cmd.type === "hold") {

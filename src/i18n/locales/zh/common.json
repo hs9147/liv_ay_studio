@@ -341,7 +341,9 @@
       "unsupported": "此词汇无法表达的规则 — 已省略:",
       "faults": "剩余问题 {{count}} 处 — 请在编辑器中修正:",
       "checkYourself": "格式已通过。内容是否为你的游戏，请在规则书标签页核对。",
-      "useDraft": "放入编辑器"
+      "useDraft": "放入编辑器",
+      "notAGame": "格式正确但**游戏无法成立** — 请在编辑器中修正:",
+      "playedOut": "{{playouts}} 局中 {{finished}} 局结束（平均 {{length}} 手）。规则可运行 — 内容是否为你的游戏请在规则书标签页核对。"
     }
   },
   "versions": {

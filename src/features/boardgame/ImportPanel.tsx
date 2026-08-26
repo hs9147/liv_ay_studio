@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { GameDefinition } from "../../contract/engine/index";
+import { analyse } from "./analysis";
+import { lintDefinition } from "./useDefinitionLint";
 import { useImportRulebook, type ImportedDraft } from "./useBoardgames";
 
 /** 룰북 산문을 붙여넣어 정의 초안을 받는 자리.
@@ -16,6 +19,19 @@ export function ImportPanel({ onDraft }: { onDraft: (definition: unknown) => voi
   const [text, setText] = useState("");
   const [result, setResult] = useState<ImportedDraft | null>(null);
   const importer = useImportRulebook();
+
+  /** **초안이 실제로 게임이 되는가.** 스키마 통과는 형식만 본다 — 실측에서 가장
+   * 잘 만들어진 것처럼 보이던 오목이 `pieces: []`라 첫 수가 없었고, 경주는 열 칸
+   * 트랙이 세 칸으로 줄어 한 수에 끝났다. 둘 다 결함 0건이었다.
+   *
+   * 여기서 한 판 둬 본다. 서버가 못 하는 판정인 이유는 의미론 구현이 TS 참조 엔진과
+   * C# 런타임 둘뿐이어야 하기 때문이다(B3) — 파이썬에 세 번째를 만들지 않는다. */
+  const play = useMemo(() => {
+    if (!result) return null;
+    const lint = lintDefinition(JSON.stringify(result.definition));
+    if (lint.kind !== "valid") return null;
+    return analyse(result.definition as GameDefinition, { playouts: 20, maxTurns: 200 });
+  }, [result]);
 
   const run = () => {
     setResult(null);
@@ -56,6 +72,31 @@ export function ImportPanel({ onDraft }: { onDraft: (definition: unknown) => voi
                 ))}
               </ul>
             </div>
+          )}
+
+          {/* 게임이 성립하지 않는다는 신호를 결함보다 먼저 말한다 — 형식이 맞아도
+              시작되지 않는 판을 "통과"로 읽으면 안 된다. */}
+          {play && play.faults.length > 0 && (
+            <div role="alert">
+              <strong>{t("boardgame.import.notAGame")}</strong>
+              <ul>
+                {play.faults.map((f, i) => (
+                  <li key={i}>
+                    {t(`boardgame.analysis.issue.${f.kind}`)}
+                    {f.detail ? ` (${f.detail})` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {play && play.faults.length === 0 && play.finished > 0 && (
+            <p>
+              {t("boardgame.import.playedOut", {
+                finished: play.finished,
+                playouts: play.playouts,
+                length: play.length,
+              })}
+            </p>
           )}
 
           {result.faults.length > 0 ? (

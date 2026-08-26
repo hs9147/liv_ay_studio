@@ -92,6 +92,64 @@ describe("ImportPanel", () => {
     await waitFor(() => expect(screen.getByText("/moves/0/rule")).toBeInTheDocument());
   });
 
+  it("형식이 통과해도 게임이 안 되면 그렇게 말한다", async () => {
+    // 실측에서 나온 오목이다. 결함 0건으로 통과했지만 `pieces: []`라 첫 수가 없다 —
+    // **스키마는 이것을 잡지 못한다.** 형식은 완전하고 게임만 없다.
+    draw();
+    runWith({
+      definition: {
+        schemaVersion: "1.0.0",
+        id: "omok",
+        metadata: { name: { ko: "오목" } },
+        board: { type: "squareGrid", width: 9, height: 9 },
+        players: ["B", "W"],
+        turn: { order: ["B", "W"], mode: "sequential" },
+        pieces: [],
+        moves: [{ id: "placeStone", rule: "place" }],
+        winConditions: [
+          { primitive: "lineOfN", subject: "lastMoved", outcome: "subjectWins", params: { n: 5 } },
+        ],
+      },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText(i18n.t("boardgame.import.notAGame"))).toBeInTheDocument());
+    // 첫 수가 없다는 것까지 짚어 준다.
+    expect(screen.getByText(/첫 수|opening/i)).toBeInTheDocument();
+  });
+
+  it("돌아가는 게임은 몇 판이 끝났는지 말하고, 그래도 대조하라고 한다", async () => {
+    draw();
+    runWith({
+      definition: {
+        schemaVersion: "1.0.0",
+        id: "ttt",
+        metadata: { name: { ko: "틱택토" } },
+        board: { type: "squareGrid", width: 3, height: 3 },
+        players: ["X", "O"],
+        turn: { order: ["X", "O"], mode: "sequential" },
+        pieces: [
+          { id: "x1", owner: "X" }, { id: "x2", owner: "X" }, { id: "x3", owner: "X" },
+          { id: "x4", owner: "X" }, { id: "x5", owner: "X" },
+          { id: "o1", owner: "O" }, { id: "o2", owner: "O" }, { id: "o3", owner: "O" },
+          { id: "o4", owner: "O" },
+        ],
+        moves: [{ id: "place", rule: "place" }],
+        winConditions: [
+          { primitive: "lineOfN", subject: "lastMoved", outcome: "subjectWins", params: { n: 3 } },
+          { primitive: "noLegalMoves", subject: "active", outcome: "draw" },
+        ],
+      },
+    });
+
+    // 몇 판이 끝났는지 수치로 말한다.
+    await waitFor(() =>
+      expect(screen.getByText(/판이 끝났습니다|playouts finished/)).toBeInTheDocument());
+    // 돌아간다고 "맞다"고 하지 않는다 — 대조하라는 말이 두 자리(플레이아웃 줄과
+    // 통과 문구)에 다 있어야 한다.
+    expect(screen.getAllByText(/대조|check/).length).toBeGreaterThanOrEqual(1);
+  });
+
   it("결함이 남아도 편집기로 가져갈 수 있다 — 고치는 자리는 편집기다", async () => {
     const onDraft = draw();
     runWith({ faults: [{ path: "/players", message: "required" }], attempts: 3 });

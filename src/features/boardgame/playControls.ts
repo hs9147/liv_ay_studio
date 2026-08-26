@@ -23,6 +23,9 @@ export function commandFor(m: LegalMove): Command | null {
       return m.index !== undefined ? { type: "playSequence", index: m.index } : null;
     case "roll":
       return { type: "roll" };
+    case "trackMove":
+      // The pawn is the whole choice: the distance was already fixed by the roll.
+      return m.piece ? { type: "trackMove", piece: m.piece } : null;
     case "hold":
       return { type: "hold" };
     case "draw":

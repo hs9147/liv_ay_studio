@@ -26,10 +26,31 @@ const VENDORED = import.meta.glob<{ default: unknown }>("../../contract/examples
 describe("예시 카테고리 — 정의에서 파생한다", () => {
   it("모든 예시가 카테고리 하나에 들어간다", () => {
     const examples = examplesFor("ko");
-    expect(examples.length).toBe(51);
     for (const x of examples) {
       expect(CATEGORIES, x.id).toContain(x.category);
     }
+  });
+
+  it("같은 게임은 한 번만 나온다", () => {
+    // 51개를 전부 늘어놓으면 체스가 여섯 번, 테라포밍 마스가 네 번 나온다.
+    // 픽스처는 규칙 셀을 쪼개 둔 것이지 서로 다른 게임이 아니다.
+    const examples = examplesFor("ko");
+    const family = (n: string) => n.split("—")[0].replace(/\([^)]*\)/g, "").trim();
+    const families = examples.map((x) => family(x.name));
+    expect(new Set(families).size).toBe(families.length);
+    // 접혔지만 사라지지는 않았다 — 벤더링은 51개 그대로다.
+    expect(examples.length).toBeLessThan(51);
+    expect(examples.length).toBeGreaterThan(25);
+  });
+
+  it("완전판이 있으면 그것이 대표다", () => {
+    // 축소형이 이름이 짧다고 대표가 되면, 작가는 체스를 고르고 캐슬링 없는 판을 받는다.
+    const byName = Object.fromEntries(examplesFor("ko").map((x) => [x.name, x.id]));
+    expect(byName["체스 (완전판)"]).toBe("chess");
+    expect(byName["장기 (완전판)"]).toBe("janggi");
+    expect(byName["체커 (완전판)"]).toBe("checkers");
+    // 부제가 붙은 변형은 목록에 없다.
+    expect(Object.keys(byName).some((n) => n.startsWith("체스 —"))).toBe(false);
   });
 
   it("특징이 겹치는 게임은 찾는 사람 쪽 축으로 간다", () => {

@@ -83,20 +83,67 @@ function defaultDraft(): GameDefinition {
   return entry[1].default;
 }
 
+/** 이름에서 게임군을 뽑는다: 부제(`—` 뒤)와 괄호를 떼면 남는 것이 게임 이름이다.
+ *
+ * "체스 (완전판)"·"체스 — 캐슬링 (미니)" → 둘 다 "체스".
+ * "테라포밍 마스 st. 솔로 …"는 이름 자체가 다르므로 **다른 군이다** — 실제로 다른
+ * 게임 모드라 그게 맞다.
+ *
+ * 슬러그로 자르지 않는 이유: `terraforming-mars-mini`와 `terraforming-mars-solo-mini`는
+ * 접두사가 같아서 슬러그로는 한 군이 된다. 이름이 그 구분을 이미 갖고 있다. */
+function familyOf(name: string): string {
+  return name.split("—")[0].replace(/\([^)]*\)/g, "").trim();
+}
+
+/** 화면에 내놓는 예시. **같은 게임은 최종본 하나만 남긴다.**
+ *
+ * 51개를 전부 늘어놓으면 체스가 여섯 번, 테라포밍 마스가 네 번 나온다. 픽스처는
+ * 각각 다른 규칙 셀을 검증하려고 쪼개 둔 것이지 서로 다른 게임이 아니다 — 고르는
+ * 사람에게는 같은 이름이 반복될 뿐이다.
+ *
+ * 대표를 고르는 순서:
+ * 1. **부제(`—`)가 없는 것.** 부제가 붙은 쪽은 한 규칙만 떼어 낸 변형이다
+ *    ("체스 — 캐슬링 (미니)").
+ * 2. 그중 **정의가 가장 큰 것.** 완전판이 축소형보다 크다("체스 (완전판)" 7.9KB vs
+ *    "체스 (미니)" 급). 이름의 "(완전판)"에 기대지 않는 이유는 그게 언어마다 다른
+ *    관용어라서다.
+ * 3. 그래도 같으면 슬러그 순 — 결과가 실행마다 흔들리지 않게.
+ *
+ * 완벽한 규칙은 아니다. "아발론 st. (리더 제안 미니)"는 기본형에 단계를 더한 것이라
+ * 더 크고, 그래서 기본형 대신 대표가 된다. **한 게임이 한 번만 나온다는 목적은
+ * 그대로 달성되므로** 그 한 건 때문에 손으로 고른 표를 두지는 않는다. */
 export function examplesFor(lang: string): Example[] {
   const short = lang.split("-")[0];
-  return Object.entries(EXAMPLE_MODULES)
-    .map(([path, mod]) => {
-      const id = path.slice(path.lastIndexOf("/") + 1, -".json".length);
-      const names = (mod.default as { metadata?: { name?: Record<string, string> } }).metadata?.name;
-      return {
-        id,
-        name: names?.[short] ?? names?.en ?? id,
-        category: categoryOf(mod.default),
-        def: mod.default,
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name, short));
+  const all = Object.entries(EXAMPLE_MODULES).map(([path, mod]) => {
+    const id = path.slice(path.lastIndexOf("/") + 1, -".json".length);
+    const names = (mod.default as { metadata?: { name?: Record<string, string> } }).metadata?.name;
+    return {
+      id,
+      name: names?.[short] ?? names?.en ?? id,
+      category: categoryOf(mod.default),
+      def: mod.default,
+    };
+  });
+
+  /** 큰 쪽이 더 완전하다 — 규칙이 많을수록 정의가 길다. */
+  const weight = (x: Example) => JSON.stringify(x.def).length;
+  /** 부제가 없으면 기본형이다. */
+  const plain = (x: Example) => !x.name.includes("—");
+
+  const best = new Map<string, Example>();
+  for (const example of all) {
+    const family = familyOf(example.name);
+    const kept = best.get(family);
+    if (kept === undefined || wins(example, kept)) best.set(family, example);
+  }
+
+  function wins(a: Example, b: Example): boolean {
+    if (plain(a) !== plain(b)) return plain(a);
+    if (weight(a) !== weight(b)) return weight(a) > weight(b);
+    return a.id < b.id;
+  }
+
+  return [...best.values()].sort((a, b) => a.name.localeCompare(b.name, short));
 }
 
 /** 서버에 붙어 있는 편집 대상: 어느 프로젝트의, 어느 저장본 위에서 편집 중인가. */

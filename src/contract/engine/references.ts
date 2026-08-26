@@ -144,6 +144,26 @@ export function checkReferences(def: GameDefinition): ReferenceIssue[] {
   });
   for (const name of Object.keys(def.supply ?? {})) check(`supply.${name}`, name, resources, "a declared resourceType");
 
+  // raceToGoal with nothing to read the goal off. Without `params.nodes` the primitive
+  // falls back to a squareGrid far rank, and on any other topology that returns false
+  // forever: the race never ends and nothing says why. The importer produced exactly
+  // this on its first deployed run — `params: {n: 9}` on a nodeGraph, where `n` means
+  // nothing to this primitive. Same standing as trackMove needing a track.
+  const goalless = (path: string, params?: { nodes?: string[] }) => {
+    if (params?.nodes?.length) return;
+    if (def.board?.type === "squareGrid") return;
+    bad(path, "raceToGoal", "a readable goal — the board is no squareGrid, so there is no far rank, and params.nodes is absent");
+  };
+  def.winConditions.forEach((wc, i) => {
+    if (wc.primitive === "raceToGoal") goalless(`winConditions[${i}].primitive`, wc.params);
+    wc.of?.forEach((sub, j) => {
+      if (sub.primitive === "raceToGoal") goalless(`winConditions[${i}].of[${j}].primitive`, sub.params);
+    });
+  });
+  def.objectives?.forEach((o, i) => {
+    if (o.primitive === "raceToGoal") goalless(`objectives[${i}].primitive`, o.params);
+  });
+
   // A rule that walks a track, in a definition that declares none. Symptomless at run
   // time and exactly the shape the importer produced once trackMove entered the
   // vocabulary: the roll is offered, the distance lands in pending, and then there is

@@ -33,12 +33,24 @@ export function ImportPanel({ onDraft }: { onDraft: (definition: unknown) => voi
     return analyse(result.definition as GameDefinition, { playouts: 20, maxTurns: 200 });
   }, [result]);
 
-  const run = () => {
+  const run = (previous?: { definition: unknown; faults: string[] }) => {
     setResult(null);
     importer.mutate(
-      { rulebook: text, locale: i18n.language.split("-")[0] },
+      { rulebook: text, locale: i18n.language.split("-")[0], previous },
       { onSuccess: setResult },
     );
+  };
+
+  /** 화면이 본 문제를 **사람 말로** 넘긴다. 서버는 이 판정을 만들 수 없다(B3) —
+   * 플레이아웃은 TS 참조 엔진에만 있고, 그 결과가 여기까지 왔으니 여기서 잇는다. */
+  const retryWithPlayIssues = () => {
+    if (!result || !play) return;
+    run({
+      definition: result.definition,
+      faults: play.faults.map(
+        (f) => t(`boardgame.analysis.issue.${f.kind}`) + (f.detail ? ` (${f.detail})` : ""),
+      ),
+    });
   };
 
   return (
@@ -53,7 +65,7 @@ export function ImportPanel({ onDraft }: { onDraft: (definition: unknown) => voi
         style={{ width: "100%", height: "14em", fontSize: "0.9em" }}
       />
       <p>
-        <button type="button" onClick={run} disabled={!text.trim() || importer.isPending}>
+        <button type="button" onClick={() => run()} disabled={!text.trim() || importer.isPending}>
           {importer.isPending ? t("boardgame.import.running") : t("boardgame.import.run")}
         </button>
       </p>
@@ -87,6 +99,11 @@ export function ImportPanel({ onDraft }: { onDraft: (definition: unknown) => voi
                   </li>
                 ))}
               </ul>
+              {/* 몇 번 더 볼지는 **결과를 본 사람**이 정한다. 서버가 알아서 돌렸을 때
+                  모델이 결함을 없애려고 게임을 축소한 적이 있다. */}
+              <button type="button" onClick={retryWithPlayIssues} disabled={importer.isPending}>
+                {t("boardgame.import.retryWithIssues")}
+              </button>
             </div>
           )}
           {play && play.faults.length === 0 && play.finished > 0 && (

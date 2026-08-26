@@ -70,9 +70,15 @@ export interface ImportedDraft {
   unsupported: string[];
 }
 
+export interface ImportPrevious {
+  definition: unknown;
+  /** 사람이 읽는 문장. 플레이아웃 결함에는 가리킬 경로가 없다. */
+  faults: string[];
+}
+
 export function useImportRulebook() {
   return useMutation({
-    mutationFn: (body: { rulebook: string; locale: string }) =>
+    mutationFn: (body: { rulebook: string; locale: string; previous?: ImportPrevious }) =>
       api<ImportedDraft>("/api/v1/studio/boardgames/import", {
         method: "POST",
         body: JSON.stringify(body),

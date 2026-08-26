@@ -343,7 +343,8 @@
       "checkYourself": "The shape is valid. Whether the content is your game is for you to check in the Rulebook tab.",
       "useDraft": "Put it in the editor",
       "notAGame": "The shape is valid but this is not a playable game yet — fix it in the editor:",
-      "playedOut": "{{finished}} of {{playouts}} playouts finished (avg {{length}} moves). The rules run — whether the content is your game is for you to check in the Rulebook tab."
+      "playedOut": "{{finished}} of {{playouts}} playouts finished (avg {{length}} moves). The rules run — whether the content is your game is for you to check in the Rulebook tab.",
+      "retryWithIssues": "Try again with these problems"
     }
   },
   "versions": {

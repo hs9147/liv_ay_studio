@@ -150,6 +150,37 @@ describe("ImportPanel", () => {
     expect(screen.getAllByText(/대조|check/).length).toBeGreaterThanOrEqual(1);
   });
 
+  it("게임이 안 될 때, 그 문제를 실어 다시 시도할 수 있다", async () => {
+    // 플레이아웃 판정은 서버가 만들 수 없다(B3) — 여기서 본 것을 여기서 이어 준다.
+    draw();
+    runWith({
+      definition: {
+        schemaVersion: "1.0.0",
+        id: "omok",
+        metadata: { name: { ko: "오목" } },
+        board: { type: "squareGrid", width: 9, height: 9 },
+        players: ["B", "W"],
+        turn: { order: ["B", "W"], mode: "sequential" },
+        pieces: [],
+        moves: [{ id: "placeStone", rule: "place" }],
+        winConditions: [
+          { primitive: "lineOfN", subject: "lastMoved", outcome: "subjectWins", params: { n: 5 } },
+        ],
+      },
+    });
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: i18n.t("boardgame.import.retryWithIssues") }));
+
+    const body = importMock.mock.calls.at(-1)?.[0] as {
+      previous?: { definition: unknown; faults: string[] };
+    };
+    expect(body.previous, "직전 초안을 보내지 않으면 무엇을 고칠지 모른다").toBeDefined();
+    // 문장으로 간다 — 플레이아웃 결함에는 가리킬 경로가 없다.
+    expect(body.previous!.faults.join(" ")).toContain(
+      i18n.t("boardgame.analysis.issue.noOpeningMoves"));
+  });
+
   it("결함이 남아도 편집기로 가져갈 수 있다 — 고치는 자리는 편집기다", async () => {
     const onDraft = draw();
     runWith({ faults: [{ path: "/players", message: "required" }], attempts: 3 });

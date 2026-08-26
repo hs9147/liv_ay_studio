@@ -343,7 +343,8 @@
       "checkYourself": "형식은 통과했습니다. 내용이 맞는지는 룰북 탭에서 원문과 대조하세요.",
       "useDraft": "편집기에 쓰기",
       "notAGame": "형식은 맞지만 **게임이 성립하지 않습니다** — 편집기에서 고쳐야 합니다:",
-      "playedOut": "{{playouts}}판 중 {{finished}}판이 끝났습니다(평균 {{length}}수). 규칙은 돌아갑니다 — 내용이 맞는지는 룰북 탭에서 원문과 대조하세요."
+      "playedOut": "{{playouts}}판 중 {{finished}}판이 끝났습니다(평균 {{length}}수). 규칙은 돌아갑니다 — 내용이 맞는지는 룰북 탭에서 원문과 대조하세요.",
+      "retryWithIssues": "이 문제로 다시 시도"
     }
   },
   "versions": {

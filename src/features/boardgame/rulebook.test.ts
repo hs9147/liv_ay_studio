@@ -55,3 +55,29 @@ describe("rulebookOf", () => {
     expect(actions.lines[0].text).toContain("[A]");
   });
 });
+
+describe("수식어 플래그", () => {
+  it("켜진 플래그를 규칙 옆에 적는다 — 이름을 열거하지 않고 정의에서 읽는다", () => {
+    // 규칙 이름은 수의 종류만 말한다. hitReturn이 빠지면 루도가 그냥 걷기로 읽힌다.
+    const r = rulebookOf(
+      {
+        moves: [
+          { id: "walk", rule: "trackMove", hitReturn: true },
+          { id: "plain", rule: "trackMove" },
+        ],
+      } as never,
+      "ko",
+    );
+    const lines = r.sections.flatMap((s) => s.lines.map((l) => l.text));
+    expect(lines[0]).toContain("hitReturn");
+    expect(lines[1]).not.toContain("hitReturn");
+  });
+
+  it("false인 플래그는 켜진 것이 아니다", () => {
+    const r = rulebookOf(
+      { moves: [{ id: "walk", rule: "trackMove", hitReturn: false }] } as never,
+      "ko",
+    );
+    expect(r.sections.flatMap((s) => s.lines.map((l) => l.text))[0]).not.toContain("hitReturn");
+  });
+});

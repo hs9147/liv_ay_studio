@@ -144,6 +144,14 @@ export function checkReferences(def: GameDefinition): ReferenceIssue[] {
   });
   for (const name of Object.keys(def.supply ?? {})) check(`supply.${name}`, name, resources, "a declared resourceType");
 
+  // hitReturn on anything but a walk does nothing at all — the flag is read only where
+  // a pawn lands on a track. A silent no-op reads as "the rule is in there".
+  def.moves.forEach((m, i) => {
+    if (m.hitReturn && m.rule !== "trackMove") {
+      bad(`moves[${i}].hitReturn`, m.rule, "a rule that lands on a space — only trackMove reads this flag");
+    }
+  });
+
   // raceToGoal with nothing to read the goal off. Without `params.nodes` the primitive
   // falls back to a squareGrid far rank, and on any other topology that returns false
   // forever: the race never ends and nothing says why. The importer produced exactly

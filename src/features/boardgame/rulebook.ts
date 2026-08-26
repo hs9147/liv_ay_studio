@@ -70,6 +70,14 @@ export function rulebookOf(def: GameDefinition, lang: string): Rulebook {
         // 누가 쓸 수 있는 수인지는 규칙의 일부다 — 비대칭 게임에서 이게 빠지면
         // 모든 수가 모두에게 열린 것처럼 읽힌다.
         if (Array.isArray(mv.players)) bits.push(`[${(mv.players as string[]).join(", ")}]`);
+        // 켜진 수식어 플래그. 규칙 이름은 수의 종류만 말하고, 그 수가 실제로 무엇을
+        // 하는지는 여기에 있다 — hitReturn이 빠지면 루도가 그냥 걷기로 읽힌다.
+        // 이름을 열거하지 않고 정의에서 읽는다: 계약이 필드를 늘려도 낡지 않는다.
+        const shown = new Set(["id", "rule", "kind", "cost", "players", "params", "effects", "when"]);
+        const flags = Object.entries(mv)
+          .filter(([k, v]) => v === true && !shown.has(k))
+          .map(([k]) => k);
+        if (flags.length) bits.push(`· ${flags.join(" · ")}`);
         return { label: String(mv.id ?? ""), text: bits.filter(Boolean).join(" ") };
       }),
     });

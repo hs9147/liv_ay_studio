@@ -117,6 +117,13 @@ export interface MoveDef {
   id: string;
   rule: MoveRule;
   /**
+   * `trackMove` only. Landing on an opposing pawn sends it back to where it started —
+   * the node its `pieces[]` entry names. A third outcome of the same contact beside
+   * removing the occupant (`capture: "replace"`) and comparing ranks (`"byRank"`): the
+   * pawn is neither taken nor compared, it loses its progress.
+   */
+  hitReturn?: boolean;
+  /**
    * `roll` only. Default true — pig's press-your-luck: a 1 busts the turn's pending
    * and passes, anything else adds to pending and keeps the turn. False rolls a plain
    * value into `pending` with no bust: in a race the die says how FAR you go, not
@@ -659,6 +666,8 @@ export interface LegalMove {
   index?: number;
   /** Piece id removed as a result (capture); absent for non-capturing moves. */
   captures?: string;
+  /** Piece ids sent back to their starting node (hitReturn) — removed from nothing. */
+  returns?: string[];
   /** This move's rule declares chainCapture: a continuable capture keeps the turn. */
   chain?: boolean;
   /** Present for placements restricted to one piece kind: which kind leaves the reserve. */

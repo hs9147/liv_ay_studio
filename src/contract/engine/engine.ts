@@ -374,7 +374,15 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
           // die matches the lap length (the self-play replay found exactly that). On a
           // finite track it can only mean the pawn is already on the finish with nowhere
           // left to go, and offering that no-op would burn a turn for nothing.
-          if (to != null && (def.track.loop || to !== from)) out.push({ rule: "trackMove", piece: p.id, to });
+          if (to == null || (!def.track.loop && to === from)) continue;
+          const walk: LegalMove = { rule: "trackMove", piece: p.id, to };
+          if (mv.hitReturn) {
+            // Contact's third outcome: the occupant is neither taken nor compared — it
+            // loses its progress. Everyone standing there who is not ours goes home.
+            const sent = pieces.filter((q) => q.owner !== player && state.pieces[q.id] === to).map((q) => q.id);
+            if (sent.length) walk.returns = sent;
+          }
+          out.push(walk);
         }
       }
     } else if (mv.rule === "hold") {
@@ -1280,11 +1288,13 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const gained = def.nodeEffects?.[to]
       ? applyEffects(def, state, mover, def.nodeEffects[to], { piece: cmd.piece })
       : {};
-    return advance({
-      pieces: { ...state.pieces, [cmd.piece]: to },
-      pending: 0,
-      ...gained,
-    });
+    const walked: Record<string, string | null> = { ...state.pieces, [cmd.piece]: to };
+    for (const sent of chosen.returns ?? []) {
+      // Home is where the definition put it. A piece that started in reserve returns
+      // to reserve — losing your progress means losing all of it.
+      walked[sent] = def.pieces?.find((q) => q.id === sent)?.node ?? null;
+    }
+    return advance({ pieces: walked, pending: 0, ...gained });
   }
 
   if (cmd.type === "hold") {

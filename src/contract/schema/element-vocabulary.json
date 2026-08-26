@@ -126,6 +126,10 @@
           "coverage": "supported"
         },
         {
+          "id": "hitReturn",
+          "coverage": "supported"
+        },
+        {
           "id": "hold",
           "coverage": "supported"
         },

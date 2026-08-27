@@ -25,8 +25,7 @@ import {
 } from "../../contract/engine/index";
 import { commandFor, labelFor } from "./playControls";
 import { buildReplayFile, labelForCommand } from "./replayFile";
-
-const OWNER_COLORS = ["#2563eb", "#dc2626", "#059669", "#d97706"];
+import { ownerColor } from "./ownerColors";
 
 /** Moves the board itself can express: a piece to select, or a square to click. */
 const BOARD_RULES = new Set(["slide-adjacent-empty", "step", "jump-capture", "place"]);
@@ -68,13 +67,14 @@ function BoardView({
     for (let x = 0; x < width; x++) {
       const node = board.nodeAt(x, y);
       const piece = node ? at.get(node) : undefined;
-      const color = piece ? OWNER_COLORS[def.players.indexOf(owner[piece]) % OWNER_COLORS.length] : undefined;
+      const color = piece ? ownerColor(def.players, owner[piece]) : undefined;
       const isTarget = node !== null && targets.has(node);
       const isSelected = piece !== undefined && piece === selected;
       cells.push(
-        // 색은 CSS 토큰이 준다. 전에는 #ccc·#fde68a·#bfdbfe가 여기 박혀 있어
-        // 다크 크롬에서 판만 밝은 파스텔로 떠 있었다. 말의 색(color)만 정의가
-        // 정하는 값이라 인라인으로 남는다.
+        // 칸의 색은 CSS 토큰이 준다. 전에는 #ccc·#fde68a·#bfdbfe가 여기 박혀
+        // 있어 다크 크롬에서 판만 밝은 파스텔로 떠 있었다. 말의 색만 인라인으로
+        // 남는데, **정의가 정하는 값이라서가 아니라**(GameDefinition에는 색이 없다)
+        // 플레이어마다 다른 값이라 클래스로 표현할 수 없어서다 — ownerColors.ts.
         <td
           key={x}
           title={node ?? undefined}

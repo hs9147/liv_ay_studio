@@ -32,6 +32,7 @@ import {
   type DraftCard,
   type DraftPiece,
 } from "./definitionForm";
+import { ownerColor } from "./ownerColors";
 
 const row: React.CSSProperties = { display: "flex", gap: "0.3em", alignItems: "center", marginBottom: "0.3em" };
 
@@ -39,8 +40,6 @@ const row: React.CSSProperties = { display: "flex", gap: "0.3em", alignItems: "c
 // a strange thing to hand someone adding their first rule. `pass` means the same
 // thing in every game that has it, so it is the honest neutral start.
 const DEFAULT_RULE = RULES.includes("pass") ? "pass" : RULES[0];
-
-const OWNER_COLORS = ["#2563eb", "#dc2626", "#059669", "#d97706"];
 
 /**
  * Click a square to seat the selected player's piece there; click an occupied square
@@ -92,7 +91,7 @@ function BoardSetup({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => voi
             <tr key={i}>
               {cells.map((node) => {
                 const piece = at.get(node);
-                const color = piece ? OWNER_COLORS[players.indexOf(piece.owner) % OWNER_COLORS.length] : undefined;
+                const color = piece ? ownerColor(players, piece.owner) : undefined;
                 return (
                   // 판의 색은 CSS가 준다(.bg-board). PlayPanel의 검증용 판과
                   // 같은 물건이라 같은 클래스를 쓴다 — 사본을 만들면 한쪽만 고쳐진다.
@@ -101,7 +100,8 @@ function BoardSetup({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => voi
                       type="button"
                       aria-label={node}
                       onClick={() => edit((d) => toggleAt(d, node, active, kind || undefined))}
-                      // 말의 색만 정의가 정하는 값이라 인라인으로 남는다.
+                      // 말의 색만 인라인이다 — 플레이어마다 다른 값이라
+                      // 클래스로 표현할 수 없다(ownerColors.ts).
                       className="bg-cell"
                       style={{ color }}
                     >

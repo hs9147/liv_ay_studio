@@ -37,7 +37,7 @@
   /* 글자 — 셋. 넷째를 만들면 어느 것을 쓸지 매번 고민하게 된다. */
   --fg: #f2eefb;
   --fg-dim: #a99cc4;
-  --fg-faint: #6f6390;
+  --fg-faint: #8177a3;
 
   /* 선 — 약한 것이 기본, 강한 것은 영역을 가를 때만. */
   --line: #2a2142;
@@ -54,7 +54,11 @@
   --accent-fg: #14091f;
   --accent-glow: color-mix(in srgb, var(--accent) 40%, transparent);
 
-  /* 매체별 색 — 장식이 아니라 길잡이다(위 주석). */
+  /* 매체별 색 — 장식이 아니라 길잡이다(위 주석).
+     **값은 대비비로 정해졌다.** 흰 면/패널 면 위에서 전부 WCAG AA(4.5:1)를
+     넘는다 — 라이트의 쇼츠·굿즈가 처음엔 3.7 언저리라 큰 글자에서만 통과했고,
+     제목 말고 작은 글자에 쓰는 순간 안 읽혔을 것이다. 예뻐 보인다고 채도를
+     올리기 전에 다시 재라. */
   --hue-books: #f59e0b;
   --hue-comics: #ec4899;
   --hue-reels: #22d3ee;
@@ -117,18 +121,18 @@
     --bg-hover: #f0eaff;
     --fg: #1c1430;
     --fg-dim: #6b5f8a;
-    --fg-faint: #9a90b5;
+    --fg-faint: #736792;
     --line: #e7e0f5;
     --line-strong: #cec2e6;
     --brand-1: #7c3aed;
-    --brand-2: #0891b2;
+    --brand-2: #0e7490;
     --accent-fg: #ffffff;
     /* 라이트에서는 같은 색상환을 쓰되 명도를 낮춘다 — 흰 배경에서
        다크용 채도를 그대로 쓰면 글자가 읽히지 않는다. */
     --hue-books: #b45309;
     --hue-comics: #db2777;
-    --hue-reels: #0891b2;
-    --hue-goods: #059669;
+    --hue-reels: #0e7490;
+    --hue-goods: #047857;
     --hue-community: #4f46e5;
     --hue-graph: #7c3aed;
     --hue-boardgame: #e11d48;
@@ -147,16 +151,16 @@
   --bg-hover: #f0eaff;
   --fg: #1c1430;
   --fg-dim: #6b5f8a;
-  --fg-faint: #9a90b5;
+  --fg-faint: #736792;
   --line: #e7e0f5;
   --line-strong: #cec2e6;
   --brand-1: #7c3aed;
-  --brand-2: #0891b2;
+  --brand-2: #0e7490;
   --accent-fg: #ffffff;
   --hue-books: #b45309;
   --hue-comics: #db2777;
-  --hue-reels: #0891b2;
-  --hue-goods: #059669;
+  --hue-reels: #0e7490;
+  --hue-goods: #047857;
   --hue-community: #4f46e5;
   --hue-graph: #7c3aed;
   --hue-boardgame: #e11d48;

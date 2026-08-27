@@ -1,10 +1,37 @@
 import react from "@vitejs/plugin-react";
+// defineConfig는 vitest/config에서 온다(test 필드를 위해). loadEnv는 거기서
+// 다시 내보내지 않으므로 vite에서 직접 가져온다.
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: "jsdom",
-    setupFiles: "./src/test/setup.ts",
-  },
+// 배포된 studio-api는 `liv-ay-studio.web.app`만 CORS로 허용한다. 그래서
+// `npm run dev`에서 절대 URL로 부르면 브라우저가 막는다 — 로컬에서 화면을
+// 띄워 볼 수가 없다.
+//
+// **CORS를 넓히지 않는다.** 스크린샷 하나 때문에 운영 API의 허용 출처를
+// 늘리는 것은 대가가 반대쪽에 있다. 대신 dev 서버가 대신 부른다 — 서버끼리의
+// 호출이라 출처 검사가 없다.
+//
+// 쓰는 법 (선택):  .env.local 에  VITE_STUDIO_API_URL=/studio-api
+// 그러면 이 프록시가 받아 VITE_STUDIO_API_ORIGIN(없으면 .env의 실제 주소)로
+// 넘긴다. .env.local을 안 만들면 아무 일도 일어나지 않는다 — 기존 동작 그대로.
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const target = env.VITE_STUDIO_API_ORIGIN || "https://liv-ay-studio-api-131608923919.us-central1.run.app";
+  return {
+    plugins: [react()],
+    server: {
+      proxy: {
+        "/studio-api": {
+          target,
+          changeOrigin: true,
+          rewrite: (p: string) => p.replace(/^\/studio-api/, ""),
+        },
+      },
+    },
+    test: {
+      environment: "jsdom",
+      setupFiles: "./src/test/setup.ts",
+    },
+  };
 });

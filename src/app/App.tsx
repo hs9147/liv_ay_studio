@@ -92,13 +92,15 @@ export default function App() {
         {/* 섹션 이동은 NavLink다 — 지금 어느 섹션에 있는지 앱바가 말해야 한다.
             Link는 aria-current를 달지 않아 활성 탭을 칠할 근거가 없다. */}
         <nav>
-          <NavLink to="/books">{t("books.title")}</NavLink>
-          <NavLink to="/comics">{t("comics.title")}</NavLink>
-          <NavLink to="/reels">{t("reels.title")}</NavLink>
-          <NavLink to="/goods">{t("goods.title")}</NavLink>
-          <NavLink to="/community">{t("community.title")}</NavLink>
-          <NavLink to="/relations">{t("graph.title")}</NavLink>
-          <NavLink to="/boardgame">{t("boardgame.title")}</NavLink>
+          {/* 순서는 저작 흐름이다: 설정(관계도) → 매체별 산출물 → 발행 후 관리.
+              커뮤니티는 이미 낸 것을 돌보는 자리라 끝에 선다. */}
+          <NavLink to="/relations" data-section="graph">{t("graph.title")}</NavLink>
+          <NavLink to="/books" data-section="books">{t("books.title")}</NavLink>
+          <NavLink to="/comics" data-section="comics">{t("comics.title")}</NavLink>
+          <NavLink to="/reels" data-section="reels">{t("reels.title")}</NavLink>
+          <NavLink to="/goods" data-section="goods">{t("goods.title")}</NavLink>
+          <NavLink to="/boardgame" data-section="boardgame">{t("boardgame.title")}</NavLink>
+          <NavLink to="/community" data-section="community">{t("community.title")}</NavLink>
           <div className="app-bar-right">
             <ThemeSwitcher />
             <LanguageSwitcher />

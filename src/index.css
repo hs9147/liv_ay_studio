@@ -1448,6 +1448,205 @@ textarea {
   color: var(--fg-dim);
 }
 
+/* ── 노드 편집기 ──────────────────────────────────────────────────────────
+   3분할이 아니라 **폼 화면**이다(구조를 읽고 정정). 필요한 것은 칸 나누기가
+   아니라, 긴 폼에서 "지금 무엇을 편집 중이고 어떻게 저장되는가"가 스크롤과
+   무관하게 보이는 것이다. */
+
+.node-editor {
+  max-width: 60rem;
+}
+
+/* 머리 줄은 붙어 있다. 씬 하나가 화면 세 개 길이라 아래로 내려가면
+   무슨 노드를 고치는 중인지 사라졌다. */
+.node-editor > header {
+  position: sticky;
+  top: calc(var(--sp-4) * -1);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+/* 종류·판은 **칩**이다. 글자로 늘어놓으면 제목과 구분되지 않는다. */
+.node-type,
+.node-version {
+  font-size: var(--fs-xs);
+  padding: 2px var(--sp-2);
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--fg);
+}
+
+.node-version {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 폼/JSON 전환은 보드게임 탭 띠와 같은 물건이다 — 같은 물건은 같게 보인다. */
+.mode-toggle {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.mode-toggle button {
+  height: 24px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+.mode-toggle button[aria-pressed="true"] {
+  background: var(--accent-dim);
+  color: var(--fg);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* 동작 줄 — 저장·삭제가 폼 끝에 붙는다. 위험한 것은 오른쪽 끝으로 밀어
+   저장을 누르려다 삭제를 누르는 일이 없게 한다. */
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.node-delete {
+  margin-left: auto;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line-strong));
+}
+
+.node-delete:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  border-color: var(--danger);
+}
+
+/* ── 작업 화면 (웹툰·쇼츠) ────────────────────────────────────────────────
+   컷 목록과 미리보기가 위아래로 있었다. 컷을 고치고 결과를 보려면 스크롤이
+   왕복이 된다 — 나란히 세우고 미리보기를 붙여 둔다. */
+
+.comics-work,
+.reels-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.comics-work > h2,
+.reels-work > h2 {
+  grid-column: 1 / -1;
+}
+
+/* 미리보기(종이)는 스크롤을 따라온다 — 고친 컷이 어떻게 보이는지가
+   편집 중에 계속 옆에 있어야 한다. */
+.webtoon-strip,
+.comic-page,
+.reel-frame {
+  position: sticky;
+  top: 0;
+}
+
+@media (max-width: 1000px) {
+  .comics-work,
+  .reels-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .webtoon-strip,
+  .comic-page,
+  .reel-frame {
+    position: static;
+  }
+}
+
+/* 컷·샷 줄 — 목록의 규칙을 그대로 쓴다(면·왼쪽 색선). 같은 물건이므로. */
+.cut-list .cut,
+.shot-list .shot,
+.reel-shots li {
+  border-top: 0;
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition: border-color 0.14s ease;
+}
+
+.cut-list .cut:hover,
+.shot-list .shot:hover,
+.reel-shots li:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+/* 길이 막대 — 어느 샷이 화면을 오래 잡는지. 매체색으로 칠하면 그것이
+   쇼츠의 것임이 막대에서도 읽힌다. */
+.reel-timeline-slot {
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+.reel-timeline-slot:hover {
+  opacity: 1;
+}
+
+/* ── 발행물 현황 ─────────────────────────────────────────────────────────
+   손봐야 하는 것이 위로 오고, 그 줄은 눈에 띄어야 한다(원래 의도).
+   면을 주면서 그 의도를 유지한다 — 빨간 왼쪽 선은 그대로 두고 카드가 된다. */
+
+.community-screen .pub {
+  border-top: 0;
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.community-screen .pub.attention {
+  border-left: 3px solid var(--danger);
+  padding-left: calc(var(--sp-3) - 2px);
+  background: color-mix(in srgb, var(--danger) 7%, var(--bg-panel));
+}
+
+.pub-no,
+.pub-state,
+.pub-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 관계도 ──────────────────────────────────────────────────────────────
+   340px 고정이었다. 인물이 스물이면 그 안에서 겹쳐 읽을 수 없다 —
+   화면을 쓰게 두되 종이 위에 세운다(선이 배경과 대비돼야 따라갈 수 있다). */
+
+.relationship-graph {
+  width: 100%;
+  max-width: 52rem;
+  height: auto;
+  padding: var(--sp-3);
+  background: var(--paper);
+  color: var(--paper-fg);
+  border-radius: var(--r-md);
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    동작
 

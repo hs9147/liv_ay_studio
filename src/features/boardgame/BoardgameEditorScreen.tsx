@@ -333,15 +333,19 @@ export function BoardgameEditorScreen() {
     setPendingLine(line);
   };
 
+  // 편집기는 목록이 아니라 **작업대**다. 제목·설명을 세로로 쌓으면 판이
+  // 시작되기 전에 화면 위쪽 1/4을 안내문이 먹는다 — 도구 막대 한 줄로 접는다.
   return (
-    <section style={{ display: "flex", gap: "1em", alignItems: "flex-start", padding: "1em" }}>
-      <section style={{ flex: 1, minWidth: 0 }}>
+    <section className="bg-dock">
+      <header className="bg-titlebar">
         <h2>{t("boardgame.title")}</h2>
-        <p>
-          {t("boardgame.description")} <small>{t("boardgame.contractVersion", { version: CONTRACT_VERSION })}</small>
-        </p>
+        <small>{t("boardgame.contractVersion", { version: CONTRACT_VERSION })}</small>
+        <span className="bg-desc">{t("boardgame.description")}</span>
+      </header>
+      <section className="bg-edit">
+        <div className="bg-toolbar">
         <ProjectBar attached={attached} setAttached={setAttached} text={text} setText={setText} />
-        <p>
+        <span>
           <label>
             {t("boardgame.examples")}{" "}
             {/* 버튼 51개를 늘어놓으면 줄바꿈으로 화면을 먹는다. 고르는 자리는 하나면 된다. */}
@@ -370,20 +374,22 @@ export function BoardgameEditorScreen() {
               })}
             </select>
           </label>
-        </p>
-        <p style={{ display: "flex", gap: "0.4em" }}>
+        </span>
+        </div>
+        {/* 탭 — 같은 문서로 들어가는 네 개의 문이다. 버튼 줄이 아니라 탭 띠로
+            세워야 "지금 열려 있는 문"이 보인다. */}
+        <div className="bg-tabs">
           {(["json", "structure", "rulebook", "import"] as const).map((k) => (
             <button
               key={k}
               type="button"
               aria-pressed={tab === k}
-              style={{ fontWeight: tab === k ? "bold" : "normal" }}
               onClick={() => setTab(k)}
             >
               {t(`boardgame.tab.${k}`)}
             </button>
           ))}
-        </p>
+        </div>
         {/* One document, three ways in: the structure panel edits the same text, so a
             line jump from the lint list still lands where the author expects; the
             rulebook only reads it — 고치는 자리가 아니라 읽는 자리다. */}
@@ -411,7 +417,9 @@ export function BoardgameEditorScreen() {
           />
         )}
       </section>
-      <section style={{ flex: 1, minWidth: 0 }}>
+      {/* 오른쪽은 **판정과 시연**이다. 편집과 나란히 서야 고친 결과가 곧바로
+          보인다 — 아래로 내려가면 스크롤이 곧 대조 비용이 된다. */}
+      <section className="bg-inspect">
         {lint.kind === "parse-error" && (
           <p role="alert">
             {t("boardgame.lint.parseError")}: <code>{lint.message}</code>

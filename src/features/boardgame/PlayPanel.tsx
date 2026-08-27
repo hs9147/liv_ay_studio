@@ -72,20 +72,16 @@ function BoardView({
       const isTarget = node !== null && targets.has(node);
       const isSelected = piece !== undefined && piece === selected;
       cells.push(
+        // 색은 CSS 토큰이 준다. 전에는 #ccc·#fde68a·#bfdbfe가 여기 박혀 있어
+        // 다크 크롬에서 판만 밝은 파스텔로 떠 있었다. 말의 색(color)만 정의가
+        // 정하는 값이라 인라인으로 남는다.
         <td
           key={x}
           title={node ?? undefined}
           onClick={() => node && onCell(node, piece)}
-          style={{
-            border: "1px solid #ccc",
-            width: "3.2em",
-            height: "2.2em",
-            textAlign: "center",
-            fontSize: "0.72em",
-            color,
-            cursor: isTarget || piece ? "pointer" : "default",
-            background: isTarget ? "#fde68a" : isSelected ? "#bfdbfe" : undefined,
-          }}
+          data-state={isTarget ? "target" : isSelected ? "selected" : undefined}
+          data-clickable={isTarget || piece ? "" : undefined}
+          style={{ color }}
         >
           {piece ?? ""}
         </td>,
@@ -94,7 +90,7 @@ function BoardView({
     rows.push(<tr key={y}>{cells}</tr>);
   }
   return (
-    <table style={{ borderCollapse: "collapse" }}>
+    <table className="bg-board">
       <tbody>{rows}</tbody>
     </table>
   );

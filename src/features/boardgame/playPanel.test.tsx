@@ -17,7 +17,12 @@ describe("PlayPanel — click-to-move", () => {
     render(<PlayPanel def={chessDef} />);
     // Select the e-pawn on its square, then click the double-step destination.
     fireEvent.click(screen.getByTitle("r1c4"));
-    expect(screen.getByTitle("r3c4")).toHaveStyle({ background: "#fde68a" });
+    // 전에는 배경색(#fde68a)을 직접 물었다. 색이 CSS 토큰으로 옮겨가면서
+    // jsdom에서는 계산되지 않아 깨졌는데, **묻고 싶은 것은 색이 아니라
+    // "갈 수 있는 칸으로 표시됐는가"** 다. 그 사실을 직접 묻는다.
+    expect(screen.getByTitle("r3c4")).toHaveAttribute("data-state", "target");
+    // 고른 칸과 갈 수 있는 칸은 다른 표시다.
+    expect(screen.getByTitle("r1c4")).toHaveAttribute("data-state", "selected");
     fireEvent.click(screen.getByTitle("r3c4"));
     expect(screen.getByTitle("r3c4")).toHaveTextContent("wPe");
     // The move landed in the history…

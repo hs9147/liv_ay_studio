@@ -63,7 +63,7 @@ export function CommunityScreen() {
   const rows = sortPublications(data ?? []);
 
   return (
-    <main className="community-screen">
+    <section className="community-screen">
       <h2>{t("community.title")}</h2>
       <p>{t("community.description")}</p>
 
@@ -78,6 +78,6 @@ export function CommunityScreen() {
           </li>
         ))}
       </ul>
-    </main>
+    </section>
   );
 }

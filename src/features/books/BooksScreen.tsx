@@ -22,7 +22,7 @@ export function BooksScreen() {
   if (isError) return <p role="alert">{t("books.loadFailed")}</p>;
 
   return (
-    <main className="books-screen">
+    <section className="books-screen">
       <h2>{t("books.title")}</h2>
       <p>{t("books.description")}</p>
 
@@ -49,6 +49,6 @@ export function BooksScreen() {
           );
         })}
       </ul>
-    </main>
+    </section>
   );
 }

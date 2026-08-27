@@ -201,7 +201,7 @@ export function NodeListScreen() {
   };
 
   return (
-    <main className="node-list">
+    <section className="node-list">
       <ExtractPanel />
       <ImportPanel />
       <AssetPanel />
@@ -283,6 +283,6 @@ export function NodeListScreen() {
           </table>
         )}
       </section>
-    </main>
+    </section>
   );
 }

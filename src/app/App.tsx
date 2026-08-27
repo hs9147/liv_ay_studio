@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProGateScreen } from "../features/auth/ProGateScreen";
@@ -46,9 +46,30 @@ function StudioHome() {
   return <NodeListScreen />;
 }
 
+
+/**
+ * 지금 어느 매체를 다루고 있는가. 앱바 탭과 화면이 **같은 이름**을 쓴다 —
+ * 갈리면 탭은 자홍인데 화면은 보라가 된다.
+ *
+ * 이 값 하나가 `<main data-section>`에 실려 그 화면의 --accent를 덮는다.
+ * 버튼·포커스 링·패널 머리선·트리 선택이 전부 그 매체의 색이 된다(index.css).
+ */
+function sectionOf(pathname: string): string | undefined {
+  if (pathname.startsWith("/books")) return "books";
+  if (pathname.startsWith("/comics")) return "comics";
+  if (pathname.startsWith("/reels")) return "reels";
+  if (pathname.startsWith("/goods")) return "goods";
+  if (pathname.startsWith("/community")) return "community";
+  if (pathname.startsWith("/relations")) return "graph";
+  if (pathname.startsWith("/boardgame")) return "boardgame";
+  // 노드 편집·홈은 매체가 정해지지 않은 자리다 — 브랜드색을 그대로 쓴다.
+  return undefined;
+}
+
 export default function App() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
+  const section = sectionOf(useLocation().pathname);
 
   // 로그인 판정 중에도 **창틀은 서 있어야 한다.** 전에는 여기서 <p> 하나만
   // 돌려줬는데, #root가 3행 그리드가 되면서 그 한 줄이 앱바 자리에 앉아
@@ -110,7 +131,7 @@ export default function App() {
           </div>
         </nav>
       </header>
-      <main>
+      <main data-section={section}>
         <Suspense fallback={<p>{t("common.loading")}</p>}>
         <Routes>
           <Route path="/" element={<StudioHome />} />

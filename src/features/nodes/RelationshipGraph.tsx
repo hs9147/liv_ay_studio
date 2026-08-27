@@ -27,10 +27,10 @@ export function RelationshipGraph() {
   const chars = data ?? [];
   if (chars.length < 2) {
     return (
-      <main className="panel">
+      <section className="panel">
         <h2>{t("graph.title")}</h2>
         <p>{t("graph.needCharacters")}</p>
-      </main>
+      </section>
     );
   }
 
@@ -53,7 +53,7 @@ export function RelationshipGraph() {
   );
 
   return (
-    <main className="relationship-graph">
+    <section className="relationship-graph">
       <h2>{t("graph.title")}</h2>
       <svg viewBox="0 0 400 400" role="img" aria-label={t("graph.title")}>
         {edges.map((e, i) => {
@@ -84,6 +84,6 @@ export function RelationshipGraph() {
           );
         })}
       </svg>
-    </main>
+    </section>
   );
 }

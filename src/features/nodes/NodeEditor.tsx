@@ -322,10 +322,10 @@ export function NodeEditor() {
   if (isPending) return <p>{t("common.loading")}</p>;
   if (error || !node) {
     return (
-      <main className="centered-screen">
+      <div className="centered-screen">
         <p role="alert">{t("nodes.loadError")}</p>
         <button type="button" onClick={() => navigate("/")}>{t("common.retry")}</button>
-      </main>
+      </div>
     );
   }
 
@@ -363,7 +363,7 @@ export function NodeEditor() {
   };
 
   return (
-    <main className="node-editor">
+    <section className="node-editor">
       <button type="button" onClick={() => navigate("/")}>{t("nodes.title")}</button>
 
       <header>
@@ -496,6 +496,6 @@ export function NodeEditor() {
       <VersionPanel node={node} />
 
       {node.type === "work" && <WorkActions node={node} />}
-    </main>
+    </section>
   );
 }

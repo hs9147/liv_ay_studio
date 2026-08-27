@@ -24,12 +24,12 @@ export function ProGateScreen() {
   }, []);
 
   return (
-    <main className="centered-screen">
+    <div className="centered-screen">
       <h1>{t("gate.title")}</h1>
       <p>{t("gate.description")}</p>
       <p role="status">{t("gate.redirecting")}</p>
       {/* 리디렉트가 막혀도 갈 수 있어야 한다. */}
       <a href={APP_URL}>{t("gate.goToApp")}</a>
-    </main>
+    </div>
   );
 }

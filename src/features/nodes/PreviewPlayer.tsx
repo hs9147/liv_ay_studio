@@ -46,10 +46,10 @@ export function PreviewPlayer() {
 
   if (error) {
     return (
-      <main className="centered-screen">
+      <div className="centered-screen">
         <p role="alert">{t("preview.loadError")}</p>
         <button type="button" onClick={() => navigate(`/nodes/${workId}`)}>{t("common.retry")}</button>
-      </main>
+      </div>
     );
   }
   if (!nodes || !work) return <p>{t("common.loading")}</p>;
@@ -60,10 +60,10 @@ export function PreviewPlayer() {
 
   if (scenes.length === 0) {
     return (
-      <main className="preview-player">
+      <section className="preview-player">
         <button type="button" onClick={() => navigate(`/nodes/${workId}`)}>{nodeLabel(work) || t("nodes.untitled")}</button>
         <p>{t("preview.noScenes")}</p>
-      </main>
+      </section>
     );
   }
 
@@ -74,7 +74,7 @@ export function PreviewPlayer() {
     .filter((c): c is StudioNode => Boolean(c));
 
   return (
-    <main className="preview-player">
+    <section className="preview-player">
       <header className="preview-head">
         <button type="button" onClick={() => navigate(`/nodes/${workId}`)}>{nodeLabel(work) || t("nodes.untitled")}</button>
         <span>{t("preview.scene", { n: idx + 1, total: scenes.length })}</span>
@@ -123,6 +123,6 @@ export function PreviewPlayer() {
           {t("preview.next")}
         </button>
       </nav>
-    </main>
+    </section>
   );
 }

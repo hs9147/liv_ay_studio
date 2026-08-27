@@ -334,7 +334,7 @@ export function BoardgameEditorScreen() {
   };
 
   return (
-    <main style={{ display: "flex", gap: "1em", alignItems: "flex-start", padding: "1em" }}>
+    <section style={{ display: "flex", gap: "1em", alignItems: "flex-start", padding: "1em" }}>
       <section style={{ flex: 1, minWidth: 0 }}>
         <h2>{t("boardgame.title")}</h2>
         <p>
@@ -449,6 +449,6 @@ export function BoardgameEditorScreen() {
           </>
         )}
       </section>
-    </main>
+    </section>
   );
 }

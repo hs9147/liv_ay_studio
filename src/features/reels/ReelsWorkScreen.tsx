@@ -42,7 +42,7 @@ export function ReelsWorkScreen() {
   const { entries, total } = timeline(shots);
 
   return (
-    <main className="reels-work">
+    <section className="reels-work">
       <Link to="/reels">{t("reels.title")}</Link>
       <h2>{nodeLabel(work) || work.node_id}</h2>
 
@@ -85,6 +85,6 @@ export function ReelsWorkScreen() {
           </ol>
         </>
       )}
-    </main>
+    </section>
   );
 }

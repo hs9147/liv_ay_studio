@@ -56,7 +56,7 @@ export function ComicsScreen() {
   if (isError) return <p role="alert">{t("comics.loadFailed")}</p>;
 
   return (
-    <main className="comics-screen">
+    <section className="comics-screen">
       <h2>{t("comics.title")}</h2>
       <p>{t("comics.description")}</p>
 
@@ -82,6 +82,6 @@ export function ComicsScreen() {
           );
         })}
       </ul>
-    </main>
+    </section>
   );
 }

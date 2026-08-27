@@ -30,7 +30,7 @@ export function ComicsWorkScreen() {
   const layout = override ?? layoutOf(work);
 
   return (
-    <main className="comics-work">
+    <section className="comics-work">
       <Link to="/comics">{t("comics.title")}</Link>
       <h2>{nodeLabel(work) || work.node_id}</h2>
 
@@ -50,6 +50,6 @@ export function ComicsWorkScreen() {
       <PublishComicButton work={work} cuts={cuts} layout={layoutOf(work)} byId={byId} />
 
       <ComicsPreview cuts={cuts} layout={layout} byId={byId} />
-    </main>
+    </section>
   );
 }

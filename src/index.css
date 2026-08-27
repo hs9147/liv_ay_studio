@@ -166,6 +166,132 @@
   color-scheme: light;
 }
 
+/* ── 매체색이 화면을 덮는다 ───────────────────────────────────────────────
+   앱바 탭만 색이면 그건 표시등이다. 화면 전체가 그 색을 쓰면 **어디에 있는지
+   보지 않아도 알게 된다** — 버튼을 누르러 시선을 내렸을 때 그 버튼이 자홍이면
+   웹툰 작업 중인 것이다.
+
+   덮는 것은 --accent 하나뿐이다. --accent-dim·--accent-glow는 color-mix로
+   그것을 참조하므로 따라온다 — 그래서 매체를 늘려도 여기는 안 늘어난다. */
+
+main[data-section="books"] { --accent: var(--hue-books); }
+main[data-section="comics"] { --accent: var(--hue-comics); }
+main[data-section="reels"] { --accent: var(--hue-reels); }
+main[data-section="goods"] { --accent: var(--hue-goods); }
+main[data-section="community"] { --accent: var(--hue-community); }
+main[data-section="graph"] { --accent: var(--hue-graph); }
+main[data-section="boardgame"] { --accent: var(--hue-boardgame); }
+
+/* 화면 제목은 그 매체의 색으로 선다. 설명은 한 줄 아래 흐리게 — 제목과
+   경쟁시키면 둘 다 안 읽힌다. */
+main > section > h2:first-child {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-xl);
+  color: var(--accent);
+}
+
+main > section > h2:first-child + p {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  max-width: 46rem;
+}
+
+/* ── 작업 목록 ────────────────────────────────────────────────────────────
+   전에는 <ul> 글머리표에 밑줄 링크였다. 작품이 스물이면 그건 목록이 아니라
+   문단이고, 어느 것이 손봐야 하는 것인지 훑어서 못 찾는다. 줄마다 면을 준다. */
+
+main > section > ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--sp-2);
+  /* 폭을 잡는다. 넓은 화면에서 줄이 1600px를 가로지르면 제목과 부속이
+     양 끝으로 벌어져, 한 줄을 읽는 데 시선이 화면을 횡단해야 한다.
+     편집기(도크)는 이 규칙 밖이다 — 거기는 폭이 곧 작업 공간이다. */
+  max-width: 68rem;
+}
+
+main > section > ul > li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  padding-left: calc(var(--sp-3) + 3px);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+}
+
+/* 왼쪽 색선 — 호버에서 자란다. 어느 줄에 커서가 있는지가 목록이 길수록
+   중요해진다. */
+main > section > ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: height 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+main > section > ul > li:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.22);
+  transform: translateY(-1px);
+}
+
+main > section > ul > li:hover::before {
+  height: 100%;
+}
+
+/* 줄의 제목. 밑줄 링크가 아니라 제목이다 — 밑줄은 문서의 관례이지
+   목록의 관례가 아니다. */
+main > section > ul > li > a:first-child {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+  margin-right: auto;
+}
+
+main > section > ul > li > a:first-child:hover {
+  color: var(--accent);
+}
+
+/* 나머지 조각(개수·상태·설명)은 부속이다. 서로 붙어 한 덩어리로 읽히면
+   "컷 0개컷이 없습니다"가 되므로 가운뎃점으로 끊는다. */
+main > section > ul > li > span {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+
+main > section > ul > li > span + span::before {
+  content: "·";
+  margin-right: var(--sp-2);
+  color: var(--fg-faint);
+}
+
+/* 줄 안의 버튼은 부속이다 — 목록의 주인공은 작품 이름이지 동작이 아니다. */
+main > section > ul > li button {
+  font-size: var(--fs-xs);
+  height: 24px;
+}
+
+/* 빈 상태 — 목록 자리에 서는 한 줄. 카드 없이 글자만 두면 "아직 안 불러온
+   것"과 구분되지 않는다. */
+main > section > p:only-of-type,
+main > section > ul:empty + p {
+  color: var(--fg-dim);
+}
+
 /* ── 골격 ─────────────────────────────────────────────────────────────────
    앱바(위) · 작업 영역(가운데, 여기만 스크롤) · 상태줄(아래).
    페이지가 통째로 스크롤되면 도구가 아니라 문서다 — 상태줄은 항상 보여야 한다. */

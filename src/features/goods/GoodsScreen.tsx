@@ -27,7 +27,7 @@ export function GoodsScreen() {
   if (isError) return <p role="alert">{t("goods.loadFailed")}</p>;
 
   return (
-    <main className="goods-screen">
+    <section className="goods-screen">
       <h2>{t("goods.title")}</h2>
       <p>{t("goods.description")}</p>
       <p className="goods-gate">{t("goods.orderGate")}</p>
@@ -53,6 +53,6 @@ export function GoodsScreen() {
           );
         })}
       </ul>
-    </main>
+    </section>
   );
 }

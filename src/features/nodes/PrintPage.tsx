@@ -65,7 +65,7 @@ export function PrintPage() {
   }, [workId, locale, t]);
 
   return (
-    <main className="print-page">
+    <section className="print-page">
       {error && <p role="alert">{t("export.failed")}</p>}
       {ready && (
         <button type="button" className="print-btn" onClick={() => window.print()}>
@@ -73,6 +73,6 @@ export function PrintPage() {
         </button>
       )}
       <div ref={ref} className="print-target" />
-    </main>
+    </section>
   );
 }

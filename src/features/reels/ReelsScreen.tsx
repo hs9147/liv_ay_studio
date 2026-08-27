@@ -23,7 +23,7 @@ export function ReelsScreen() {
   if (isError) return <p role="alert">{t("reels.loadFailed")}</p>;
 
   return (
-    <main className="reels-screen">
+    <section className="reels-screen">
       <h2>{t("reels.title")}</h2>
       <p>{t("reels.description")}</p>
 
@@ -54,6 +54,6 @@ export function ReelsScreen() {
           );
         })}
       </ul>
-    </main>
+    </section>
   );
 }

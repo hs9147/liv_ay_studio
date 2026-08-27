@@ -84,7 +84,7 @@ function BoardSetup({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => voi
         </label>
         <small>{t("boardgame.structure.inReserve", { count: reserve.length })}</small>
       </p>
-      <table style={{ borderCollapse: "collapse", marginBottom: "0.6em" }}>
+      <table className="bg-board">
         <tbody>
           {/* Row 0 is the bottom rank, matching how the engine and the printed sheet
               both read r{row}c{col} — the form must not invent its own orientation. */}
@@ -94,20 +94,16 @@ function BoardSetup({ draft, edit }: { draft: Draft; edit: (m: (d: Draft) => voi
                 const piece = at.get(node);
                 const color = piece ? OWNER_COLORS[players.indexOf(piece.owner) % OWNER_COLORS.length] : undefined;
                 return (
-                  <td key={node} style={{ border: "1px solid #ccc", padding: 0 }}>
+                  // 판의 색은 CSS가 준다(.bg-board). PlayPanel의 검증용 판과
+                  // 같은 물건이라 같은 클래스를 쓴다 — 사본을 만들면 한쪽만 고쳐진다.
+                  <td key={node} style={{ padding: 0 }}>
                     <button
                       type="button"
                       aria-label={node}
                       onClick={() => edit((d) => toggleAt(d, node, active, kind || undefined))}
-                      style={{
-                        width: "3.4em",
-                        height: "2.4em",
-                        fontSize: "0.7em",
-                        color,
-                        background: "transparent",
-                        border: "none",
-                        cursor: "pointer",
-                      }}
+                      // 말의 색만 정의가 정하는 값이라 인라인으로 남는다.
+                      className="bg-cell"
+                      style={{ color }}
                     >
                       {piece?.id ?? node}
                     </button>

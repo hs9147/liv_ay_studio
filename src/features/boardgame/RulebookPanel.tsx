@@ -20,7 +20,8 @@ export function RulebookPanel({ text }: { text: string }) {
   return (
     <section>
       <h3 style={{ marginBottom: "0.2em" }}>{book.title}</h3>
-      <p style={{ margin: 0, color: "#666", fontSize: "0.9em" }}>
+      {/* 부속 정보다 — 색은 토큰이 준다. #666은 다크에서 배경에 묻혔다. */}
+      <p className="rulebook-sub">
         {t("boardgame.rulebook.players", { count: Number(book.subtitle.split(" · ")[0]) })}
         {" · "}
         {book.subtitle.split(" · ")[1]}

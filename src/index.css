@@ -1836,3 +1836,82 @@ button[aria-pressed="true"] {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   인쇄
+
+   **여기가 회귀가 났던 자리다.** 토큰을 넣기 전에는 :root에 색이 없어 인쇄가
+   브라우저 기본(흰 바탕·검은 글자)으로 나갔다. 크롬에 색을 준 순간
+   `body { background: var(--bg-canvas) }`가 인쇄에도 걸려, 다크에서
+   PDF를 뽑으면 **검은 배경에 흰 글자**가 나온다 — 인쇄물로는 못 쓴다.
+
+   규칙은 이 파일의 다른 곳과 같다: **작품은 종이 위에 선다.** 인쇄는 그
+   규칙이 화면 전체로 확장된 경우일 뿐이다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
+    --bg-canvas: #ffffff;
+    --bg-panel: #ffffff;
+    --bg-raise: #ffffff;
+    --bg-hover: #ffffff;
+    --fg: #000000;
+    --fg-dim: #333333;
+    --fg-faint: #555555;
+    --line: #cccccc;
+    --line-strong: #999999;
+    color-scheme: light;
+  }
+
+  /* 도구는 인쇄되지 않는다. 종이에 앱바와 상태줄이 찍히면 그건 스크린샷이지
+     인쇄물이 아니다. */
+  .app-header,
+  .status-bar,
+  .print-btn,
+  .bg-tabs,
+  .bg-toolbar,
+  .editor-actions,
+  .mode-toggle {
+    display: none !important;
+  }
+
+  /* 화면용 골격을 푼다 — 3행 그리드와 overflow가 걸려 있으면 첫 장만 나온다. */
+  #root {
+    display: block;
+    height: auto;
+  }
+
+  main,
+  .studio-scroll,
+  .bg-edit,
+  .bg-inspect {
+    overflow: visible;
+    padding: 0;
+  }
+
+  /* 면과 그림자는 잉크다. 종이에서 카드 테두리는 정보가 아니라 낭비다. */
+  .panel,
+  main > section > ul > li,
+  .bg-inspect > section,
+  .community-screen .pub,
+  .cut-list .cut,
+  .shot-list .shot {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  /* 등장 애니메이션은 인쇄 시점에 both로 멈춰 있을 수 있다 — 투명한 채로
+     찍히지 않게 전부 푼다. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

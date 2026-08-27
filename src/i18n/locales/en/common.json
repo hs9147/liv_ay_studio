@@ -6,7 +6,13 @@
   "common": {
     "loading": "Loading…",
     "retry": "Retry",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "theme": "Theme",
+    "themeSystem": "System",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "saved": "Saved",
+    "ready": "Ready"
   },
   "auth": {
     "loginTitle": "Sign in to Liv-ay Studio",

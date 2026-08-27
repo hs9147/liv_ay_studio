@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes } from "react-router-dom";
 
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProGateScreen } from "../features/auth/ProGateScreen";
@@ -9,6 +9,7 @@ import { NodeListScreen } from "../features/nodes/NodeListScreen";
 import { useNodes } from "../features/nodes/useNodes";
 import { ApiError } from "../shared/api/client";
 import { LanguageSwitcher } from "../shared/ui/LanguageSwitcher";
+import { ThemeSwitcher } from "../shared/ui/ThemeSwitcher";
 
 // 목록 화면 밖의 라우트는 무거운 라이브러리를 끌고 온다 — 에디터는 TipTap,
 // 인쇄는 Paged.js. 첫 화면이 그것들을 기다릴 이유가 없어 라우트 단위로 나눈다.
@@ -49,17 +50,38 @@ export default function App() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
 
+  // 로그인 판정 중에도 **창틀은 서 있어야 한다.** 전에는 여기서 <p> 하나만
+  // 돌려줬는데, #root가 3행 그리드가 되면서 그 한 줄이 앱바 자리에 앉아
+  // 도구가 아직 안 열린 것처럼 보였다. 골격은 첫 프레임부터 같다.
   if (loading) {
-    return <p>{t("common.loading")}</p>;
+    return (
+      <>
+        <header className="app-header">
+          <span>{t("app.title")}</span>
+        </header>
+        <main>
+          <p className="centered-screen">{t("common.loading")}</p>
+        </main>
+        <StatusBar />
+      </>
+    );
   }
   if (!user) {
     return (
       <>
         <header className="app-header">
           <span>{t("app.title")}</span>
-          <LanguageSwitcher />
+          <nav>
+            <div className="app-bar-right">
+              <ThemeSwitcher />
+              <LanguageSwitcher />
+            </div>
+          </nav>
         </header>
-        <LoginScreen />
+        <main>
+          <LoginScreen />
+        </main>
+        <StatusBar />
       </>
     );
   }
@@ -67,21 +89,27 @@ export default function App() {
     <>
       <header className="app-header">
         <Link to="/">{t("app.title")}</Link>
+        {/* 섹션 이동은 NavLink다 — 지금 어느 섹션에 있는지 앱바가 말해야 한다.
+            Link는 aria-current를 달지 않아 활성 탭을 칠할 근거가 없다. */}
         <nav>
-          <Link to="/books">{t("books.title")}</Link>
-          <Link to="/comics">{t("comics.title")}</Link>
-          <Link to="/reels">{t("reels.title")}</Link>
-          <Link to="/goods">{t("goods.title")}</Link>
-          <Link to="/community">{t("community.title")}</Link>
-          <Link to="/relations">{t("graph.title")}</Link>
-          <Link to="/boardgame">{t("boardgame.title")}</Link>
-          <LanguageSwitcher />
-          <button type="button" onClick={() => logout()}>
-            {t("common.logout")}
-          </button>
+          <NavLink to="/books">{t("books.title")}</NavLink>
+          <NavLink to="/comics">{t("comics.title")}</NavLink>
+          <NavLink to="/reels">{t("reels.title")}</NavLink>
+          <NavLink to="/goods">{t("goods.title")}</NavLink>
+          <NavLink to="/community">{t("community.title")}</NavLink>
+          <NavLink to="/relations">{t("graph.title")}</NavLink>
+          <NavLink to="/boardgame">{t("boardgame.title")}</NavLink>
+          <div className="app-bar-right">
+            <ThemeSwitcher />
+            <LanguageSwitcher />
+            <button type="button" onClick={() => logout()}>
+              {t("common.logout")}
+            </button>
+          </div>
         </nav>
       </header>
-      <Suspense fallback={<p>{t("common.loading")}</p>}>
+      <main>
+        <Suspense fallback={<p>{t("common.loading")}</p>}>
         <Routes>
           <Route path="/" element={<StudioHome />} />
           <Route path="/nodes/:nodeId" element={<NodeEditor />} />
@@ -97,7 +125,30 @@ export default function App() {
           <Route path="/print/:workId" element={<PrintPage />} />
           <Route path="/preview/:workId" element={<PreviewPlayer />} />
         </Routes>
-      </Suspense>
+        </Suspense>
+      </main>
+      <StatusBar />
     </>
+  );
+}
+
+/**
+ * 상태줄 — 창 아래에 **항상** 붙어 있는 한 줄.
+ *
+ * 전에는 저장 상태·결함 수 같은 것이 화면 중간에 흩어져 있어서, "저장됐나"를
+ * 확인하려면 스크롤해야 했다. 도구에서 그건 확인이 아니라 탐색이다.
+ *
+ * 지금은 자리와 골격만 세운다. 각 화면이 여기에 자기 상태를 실어 보내는 통로
+ * (저장 상태·결함 수·판 번호)는 다음 단계다 — 지금 지어 두면 부르는 곳이
+ * 없는 API가 된다.
+ */
+function StatusBar() {
+  const { t } = useTranslation();
+  return (
+    <footer className="status-bar">
+      <span>{t("common.ready")}</span>
+      <span className="spacer" />
+      <span>{t("app.title")}</span>
+    </footer>
   );
 }

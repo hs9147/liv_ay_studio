@@ -6,7 +6,13 @@
   "common": {
     "loading": "加载中…",
     "retry": "重试",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "theme": "主题",
+    "themeSystem": "跟随系统",
+    "themeDark": "深色",
+    "themeLight": "浅色",
+    "saved": "已保存",
+    "ready": "就绪"
   },
   "auth": {
     "loginTitle": "登录 Liv-ay Studio",

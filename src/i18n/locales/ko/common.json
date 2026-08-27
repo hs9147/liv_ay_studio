@@ -6,7 +6,13 @@
   "common": {
     "loading": "불러오는 중…",
     "retry": "다시 시도",
-    "logout": "로그아웃"
+    "logout": "로그아웃",
+    "theme": "밝기",
+    "themeSystem": "시스템",
+    "themeDark": "어둡게",
+    "themeLight": "밝게",
+    "saved": "저장됨",
+    "ready": "준비됨"
   },
   "auth": {
     "loginTitle": "Liv-ay Studio에 로그인",

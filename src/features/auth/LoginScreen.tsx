@@ -29,7 +29,7 @@ export function LoginScreen() {
   };
 
   return (
-    <main className="centered-screen">
+    <div className="centered-screen">
       <h1>{t("auth.loginTitle")}</h1>
       <p>{t("auth.loginDescription")}</p>
       <form onSubmit={handleEmailLogin}>
@@ -59,6 +59,6 @@ export function LoginScreen() {
         {t("auth.loginWithGoogle")}
       </button>
       {error && <p role="alert">{t("auth.loginError")}</p>}
-    </main>
+    </div>
   );
 }

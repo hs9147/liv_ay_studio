@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Liv-ay Studio</title>
+    <!--
+      테마를 앱보다 **먼저** 건다. React가 마운트된 뒤에 걸면, 작가가 밝게로
+      고정해 뒀는데 OS가 다크인 경우 첫 프레임이 어두웠다가 밝아진다 —
+      도구가 깜빡이는 것으로 읽힌다. 계약은 ThemeSwitcher.tsx와 index.css.
+    -->
+    <script>
+      try {
+        var m = localStorage.getItem("studio.theme");
+        if (m === "dark" || m === "light") {
+          document.documentElement.setAttribute("data-theme", m);
+        }
+      } catch (e) {
+        /* 저장소를 못 읽으면 OS 설정을 따른다 — 기본값이 그것이다. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

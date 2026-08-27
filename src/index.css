@@ -405,7 +405,11 @@ main,
   background: var(--sec, var(--accent));
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* scaleX(0)만으로는 서브픽셀 잔상이 남아 비활성 탭 아래 점 하나가 보인다
+     (실측). 투명도를 같이 접는다. */
+  opacity: 0;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.12s ease;
 }
 
 .app-header nav a:hover {
@@ -415,6 +419,7 @@ main,
 
 .app-header nav a:hover::after {
   transform: scaleX(0.4);
+  opacity: 0.7;
 }
 
 .app-header nav a[aria-current="page"] {
@@ -424,6 +429,7 @@ main,
 
 .app-header nav a[aria-current="page"]::after {
   transform: scaleX(1);
+  opacity: 1;
   box-shadow: 0 0 10px var(--sec, var(--accent));
 }
 
@@ -485,17 +491,7 @@ main,
   to { opacity: 1; transform: none; }
 }
 
-/* **움직임을 끄는 스위치.** 도구는 하루 종일 켜 두는 것이고, 움직임에
-   민감한 사람에게 애니메이션은 취향이 아니라 접근성 문제다. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-}
+
 
 .status-bar kbd {
   font: inherit;
@@ -1195,4 +1191,190 @@ textarea {
   margin-left: 0.5rem;
   font-size: 0.85rem;
   opacity: 0.8;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   동작
+
+   **규칙 하나로 고른다: 작업 중에 스스로 움직이는 것은 없다.**
+   여기 있는 것은 두 종류뿐이다 —
+     ① 등장: 화면·줄·패널이 처음 놓일 때 한 번. 다시 반복하지 않는다.
+     ② 반응: 내가 누르거나 올려놓은 것에만.
+   예외는 상태줄의 6px 점과 로딩 셔머 둘. 둘 다 "기다리는 중"이라는 뜻이고,
+   기다림은 움직임으로 말하는 것이 맞다.
+
+   전부 맨 아래 prefers-reduced-motion 블록이 끈다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes livay-rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes livay-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes livay-slide-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes livay-pop-in {
+  0% { opacity: 0; transform: scale(0.96); }
+  60% { transform: scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes livay-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* ── 화면 전환 ────────────────────────────────────────────────────────────
+   섹션을 옮기면 새 화면이 올라온다. 깜빡 바뀌면 "눌렸나?"를 확인하러
+   다시 앱바를 보게 된다 — 전환 자체가 눌렸다는 답이어야 한다. */
+main > section {
+  animation: livay-rise-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+main > section > h2:first-child {
+  animation: livay-slide-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ── 목록 순차 등장 ───────────────────────────────────────────────────────
+   줄이 한꺼번에 나타나면 화면이 튀어나온 것처럼 보이고, 몇 줄인지 세어지지
+   않는다. 30ms씩 밀면 위에서 아래로 "쌓이는" 것이 읽힌다.
+   여덟 줄까지만 민다 — 스물까지 밀면 마지막 줄이 0.6초 뒤에 온다. */
+main > section > ul > li,
+.nodes tbody tr {
+  animation: livay-rise-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+main > section > ul > li:nth-child(1),
+.nodes tbody tr:nth-child(1) { animation-delay: 0ms; }
+main > section > ul > li:nth-child(2),
+.nodes tbody tr:nth-child(2) { animation-delay: 30ms; }
+main > section > ul > li:nth-child(3),
+.nodes tbody tr:nth-child(3) { animation-delay: 60ms; }
+main > section > ul > li:nth-child(4),
+.nodes tbody tr:nth-child(4) { animation-delay: 90ms; }
+main > section > ul > li:nth-child(5),
+.nodes tbody tr:nth-child(5) { animation-delay: 120ms; }
+main > section > ul > li:nth-child(6),
+.nodes tbody tr:nth-child(6) { animation-delay: 150ms; }
+main > section > ul > li:nth-child(7),
+.nodes tbody tr:nth-child(7) { animation-delay: 180ms; }
+main > section > ul > li:nth-child(n + 8),
+.nodes tbody tr:nth-child(n + 8) { animation-delay: 210ms; }
+
+/* ── 패널·트리 ────────────────────────────────────────────────────────────
+   패널은 얹히는 것이라 살짝 커지며 놓인다. 트리 항목은 왼쪽에서 들어온다 —
+   트리는 세로 구조라 가로 움직임이 "가지가 뻗는" 것으로 읽힌다. */
+.panel {
+  animation: livay-pop-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.editor-tree li {
+  animation: livay-slide-in 0.2s ease both;
+}
+
+/* ── 기다림 ───────────────────────────────────────────────────────────────
+   "불러오는 중…"이 정지한 글자면 멈춘 것과 구분되지 않는다. 글자 위로
+   빛이 지나간다 — 이것과 상태줄 점만이 스스로 움직인다. */
+/* **직계 자식만.** `main p:only-child`로 두면 목록 줄 안의 문단까지 빛이
+   지나간다 — 로딩이 아닌 글이 로딩처럼 보인다. 로딩 문구는 화면이 아직
+   내용을 못 그렸을 때 main 바로 아래 놓이는 <p> 하나다. */
+main > p,
+.centered-screen > p:only-child {
+  background: linear-gradient(
+    90deg,
+    var(--fg-dim) 25%,
+    var(--fg) 50%,
+    var(--fg-dim) 75%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: livay-shimmer 1.6s linear infinite;
+}
+
+/* ── 알림 ─────────────────────────────────────────────────────────────────
+   충돌 배너는 **끼어드는 것**이라 위에서 내려온다. 페이드로 나타나면
+   원래 거기 있었는지 방금 생겼는지 알 수 없다. */
+.conflict-banner,
+[role="alert"] {
+  animation: livay-rise-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ── 종이 ─────────────────────────────────────────────────────────────────
+   미리보기(컷·목업·페이지)는 **놓인다**. 작가가 방금 만든 것이 화면에
+   내려앉는 감각이 이 도구에서 제일 중요한 순간이다. */
+.cut-frame,
+.goods-mockup,
+.webtoon-strip,
+.comic-page,
+.reel-frame {
+  animation: livay-pop-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ── 반응 ─────────────────────────────────────────────────────────────────
+   누른 것·올려놓은 것에만. 여기 있는 것은 전부 transition이지 animation이
+   아니다 — 시작점이 내 손이어야 한다. */
+a,
+label,
+summary,
+.reel-timeline-slot {
+  transition: color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+a:hover {
+  filter: brightness(1.15);
+}
+
+/* 탭 버튼(보드게임 편집기 등) — 눌린 것이 떠 있다. */
+button[aria-pressed="true"] {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--fg);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* 이미지·미리보기 위에 올리면 살짝 커진다. 목록에서 어느 것을 보고 있는지. */
+.asset-grid img,
+.goods-mockup {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s ease;
+}
+
+.asset-grid img:hover,
+.goods-mockup:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+}
+
+/* 선택 색도 매체를 따른다 — 드래그로 글을 고를 때조차 어느 매체인지 보인다. */
+::selection {
+  background: var(--accent-dim);
+  color: var(--fg);
+}
+
+/* 스크롤바 — 도구의 일부다. 기본 스크롤바는 OS 것이라 크롬과 따로 논다. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* **움직임을 끄는 스위치.** 도구는 하루 종일 켜 두는 것이고, 움직임에
+   민감한 사람에게 애니메이션은 취향이 아니라 접근성 문제다. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

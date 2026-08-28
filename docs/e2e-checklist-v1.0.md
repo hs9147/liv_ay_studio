@@ -32,6 +32,9 @@ mock된 API 클라이언트. 로직이 서로 맞물리는지는 그것으로 �
       Cloud Run에서는 배포 스크립트가 지정하는 서비스 계정이 그 역할을 한다.
 - [ ] Secret Manager: `supabase-url`, `supabase-key` (studio-api가 씬 원문·RAG에 쓴다 —
       없으면 노드 저장이 통째로 실패한다)
+- [ ] Supabase 마이그레이션: `supabase_migrations/007_studio_work_translations.sql` 적용
+      (번역 본문이 여기로 옮겨졌다 — 없으면 **번역이 통째로 실패**한다. 옛 자리에 있던
+      작품은 다시 번역할 때 옮겨 가므로, 그 전까지는 익스포트가 옛 값을 그대로 쓴다)
 - [ ] Firestore 색인: `firestore.indexes.json` 반영 (`firebase deploy --only firestore:indexes`)
 - [ ] `firestore.rules` 반영 — `studio_projects`는 owner 읽기 전용, 쓰기 전면 차단(결정 20)
 

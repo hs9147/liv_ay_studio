@@ -81,9 +81,17 @@ AI로 생성해 `studio_assets/`에 넣었고, 유일한 업로드는 관리자 
 |---|---|---|
 | 저작 중 소재 (기존) | `studio_assets/{uid}/{node_id}.{ext}` | AI 생성물, 편집 대상 |
 | VN 발행물 (기존) | `contents/{uid}/{content_id}/assets/{aid}.{ext}` | 복제본 |
-| **웹툰 발행물** (구현됨) | `comics/{uid}/{work_node_id}/{session}/p{n}.webp` | 렌더 결과 |
-| **영상 발행물** (신규) | `reels/{uid}/{content_id}/v.mp4` | 렌더 결과 |
+| **웹툰 발행물** (구현됨) | `contents/{uid}/{work_node_id}/comics/{session}/p{n}.webp` | 렌더 결과 |
+| **영상 발행물** (신규) | `contents/{uid}/{work_node_id}/reels/{session}/v.{mp4\|webm}` | 렌더 결과 |
 
+- **발행물은 `contents/` 아래다**(구현하며 고침). 처음에는 `comics/`·`reels/`였는데,
+  그건 **studio 네임스페이스**다 — A-2 수명주기가 Studio 데이터를 아카이브하고 1년 뒤
+  지우므로, VN과 달리 복제본을 만들지 않는 웹툰·쇼츠는 그 규칙이 켜지는 날 **서비스
+  중인 발행물이 함께 지워진다**(요구사항 §수명주기의 "발행물은 대상 아님"과 정면 충돌).
+  VN처럼 발행 때 복사하지 않고 **처음부터 `contents/`로 올린다** — 서명 경로는 어차피
+  서버가 정하므로 200장을 복사할 이유가 없다. 종류(`comics`/`reels`)를 경로에 남기는
+  것은, 한 작품이 둘을 함께 낼 때 한쪽 발행의 청소가 다른 쪽 발행물을 지우지 않게 하기
+  위해서다.
 - **`studio_assets/` URL은 발행 문서에 0건**이어야 한다 — VN 발행이 이미 자동 검사하는
   규칙이고(매핑 명세 §6), 여기서도 같다. 웹툰 페이지는 소재를 **구워 넣은** 것이라
   애초에 소재 URL을 참조하지 않는다.

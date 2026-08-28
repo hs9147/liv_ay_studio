@@ -471,6 +471,17 @@ export function NodeEditor() {
         </p>
       )}
 
+      {/* 충돌 말고도 저장은 거절될 수 있다 — 크기 상한이 대표적이다. 여기가 없으면
+          버튼이 "저장 중…"에서 돌아올 뿐 아무 말이 없어서, 작가는 저장된 줄 안다. */}
+      {saveNode.isError && !conflict && (
+        <p role="alert">
+          {saveNode.error instanceof ApiError
+            ? t([`editor.saveError.${saveNode.error.code}`, "editor.saveError.default"],
+                saveNode.error.params)
+            : t("editor.saveError.default")}
+        </p>
+      )}
+
       <div className="editor-actions">
         <button type="button" disabled={saveNode.isPending || !dirty} onClick={save}>
           {saveNode.isPending ? t("editor.saving") : t("editor.saved")}

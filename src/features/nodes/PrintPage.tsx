@@ -33,15 +33,22 @@ export function PrintPage() {
         const work = await api<StudioNode>(`/api/v1/studio/nodes/${workId}`);
         const refs = (work.refs as { node_id: string }[] | undefined) ?? [];
         const nodes = await Promise.all(refs.map((r) => api<StudioNode>(`/api/v1/studio/nodes/${r.node_id}`)));
-        const translations =
-          (work.translations as Record<string, Record<string, { text?: string }>> | undefined) ?? {};
+        // 번역 본문은 노드 응답에 없다 — 이 화면이 쓰는 locale 하나만 받아 온다.
+        const entries =
+          locale === "ko"
+            ? {}
+            : (
+                await api<{ entries: Record<string, { text?: string }> }>(
+                  `/api/v1/studio/nodes/${workId}/translations/${locale}`,
+                )
+              ).entries;
         const scenes = nodes.filter((n) => n.type === "scene").sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
         const html =
           `<h1>${esc((work.title as string) || t("nodes.untitled"))}</h1>` +
           scenes
             .map((n, i) => {
-              const tr = locale === "ko" ? undefined : translations[locale]?.[n.node_id];
+              const tr = entries[n.node_id];
               const body = tr?.text ?? (n.text as string) ?? "";
               const paras = body
                 .split(/\n{2,}/)

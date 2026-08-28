@@ -108,6 +108,11 @@
     "mode": {
       "form": "폼",
       "json": "JSON"
+    },
+    "saveError": {
+      "default": "저장하지 못했습니다.",
+      "STUDIO_NODE_TOO_LARGE": "이 노드가 너무 큽니다({{max_bytes}}바이트까지, 지금 {{bytes}}바이트). 컷이나 샷을 다른 씬으로 나누세요.",
+      "STUDIO_SCENE_TEXT_TOO_LARGE": "씬 본문이 너무 깁니다({{max_bytes}}바이트까지, 지금 {{bytes}}바이트). 씬을 나누세요."
     }
   },
   "assets": {
@@ -562,7 +567,8 @@
       "UNIVERSE_UPLOAD_MISSING": "올린 페이지를 찾지 못했습니다. 다시 시도해 주세요.",
       "UNIVERSE_UPLOAD_TOO_LARGE": "페이지가 너무 큽니다.",
       "UNIVERSE_UPLOAD_DIMENSION": "페이지 크기가 규격에 맞지 않습니다.",
-      "STUDIO_PUBLISH_VALIDATION": "제목이 비어 있습니다."
+      "STUDIO_PUBLISH_VALIDATION": "제목이 비어 있습니다.",
+      "UNIVERSE_UPLOAD_COUNT": "장수가 규격을 벗어납니다(최대 {{max_pages}}장, 지금 {{given}}장)."
     }
   },
   "shots": {
@@ -668,5 +674,11 @@
     "ratings": "평가 {{count}}명",
     "avg": "평균 {{avg}}",
     "plays": "플레이 {{count}}회"
+  },
+  "archive": {
+    "found": "이관해 둔 작업물이 있습니다 — {{when}}에 노드 {{count}}개.",
+    "restore": "되살리기",
+    "restoring": "되살리는 중…",
+    "restoreFailed": "되살리지 못했습니다."
   }
 }

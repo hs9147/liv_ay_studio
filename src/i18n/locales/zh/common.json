@@ -108,6 +108,11 @@
     "mode": {
       "form": "表单",
       "json": "JSON"
+    },
+    "saveError": {
+      "default": "未能保存。",
+      "STUDIO_NODE_TOO_LARGE": "该节点过大（最多 {{max_bytes}} 字节，当前 {{bytes}}）。请把分镜或镜头拆到别的场景。",
+      "STUDIO_SCENE_TEXT_TOO_LARGE": "场景正文过长（最多 {{max_bytes}} 字节，当前 {{bytes}}）。请拆分场景。"
     }
   },
   "assets": {
@@ -562,7 +567,8 @@
       "UNIVERSE_UPLOAD_MISSING": "未找到已上传的页面，请重试。",
       "UNIVERSE_UPLOAD_TOO_LARGE": "页面过大。",
       "UNIVERSE_UPLOAD_DIMENSION": "页面尺寸不符合规格。",
-      "STUDIO_PUBLISH_VALIDATION": "标题为空。"
+      "STUDIO_PUBLISH_VALIDATION": "标题为空。",
+      "UNIVERSE_UPLOAD_COUNT": "页数超出规格（最多 {{max_pages}} 页，当前 {{given}} 页）。"
     }
   },
   "shots": {
@@ -668,5 +674,11 @@
     "ratings": "{{count}} 人评价",
     "avg": "平均 {{avg}}",
     "plays": "游玩 {{count}} 次"
+  },
+  "archive": {
+    "found": "有已归档的作品 — {{when}} 的 {{count}} 个节点。",
+    "restore": "恢复",
+    "restoring": "恢复中…",
+    "restoreFailed": "未能恢复。"
   }
 }

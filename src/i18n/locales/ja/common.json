@@ -108,6 +108,11 @@
     "mode": {
       "form": "フォーム",
       "json": "JSON"
+    },
+    "saveError": {
+      "default": "保存できませんでした。",
+      "STUDIO_NODE_TOO_LARGE": "このノードが大きすぎます（最大 {{max_bytes}} バイト、現在 {{bytes}}）。カットやショットをシーンに分けてください。",
+      "STUDIO_SCENE_TEXT_TOO_LARGE": "シーン本文が長すぎます（最大 {{max_bytes}} バイト、現在 {{bytes}}）。シーンを分けてください。"
     }
   },
   "assets": {
@@ -562,7 +567,8 @@
       "UNIVERSE_UPLOAD_MISSING": "アップロードしたページが見つかりません。もう一度お試しください。",
       "UNIVERSE_UPLOAD_TOO_LARGE": "ページが大きすぎます。",
       "UNIVERSE_UPLOAD_DIMENSION": "ページのサイズが規格に合いません。",
-      "STUDIO_PUBLISH_VALIDATION": "タイトルが空です。"
+      "STUDIO_PUBLISH_VALIDATION": "タイトルが空です。",
+      "UNIVERSE_UPLOAD_COUNT": "ページ数が規格を超えています（最大 {{max_pages}}枚、現在 {{given}}枚）。"
     }
   },
   "shots": {
@@ -668,5 +674,11 @@
     "ratings": "評価 {{count}} 人",
     "avg": "平均 {{avg}}",
     "plays": "プレイ {{count}} 回"
+  },
+  "archive": {
+    "found": "保管された作業物があります — {{when}} 時点のノード {{count}}件。",
+    "restore": "復元する",
+    "restoring": "復元中…",
+    "restoreFailed": "復元できませんでした。"
   }
 }

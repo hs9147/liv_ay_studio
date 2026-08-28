@@ -301,13 +301,27 @@ export function BoardgameEditorScreen() {
   // 언어가 바뀌면 이름도 바뀐다 — 목록을 다시 만든다.
   const examples = useMemo(() => examplesFor(i18n.language), [i18n.language]);
   const [text, setText] = useState<string>(() => {
-    return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(defaultDraft(), null, 2);
+    // 브라우저가 저장소를 막아 두면 읽기도 던진다(사생활 보호 모드, 사이트 데이터 차단).
+    // 그때는 초안이 없는 것으로 보고 기본 정의로 시작한다 — 편집기는 떠야 한다.
+    try {
+      return localStorage.getItem(DRAFT_KEY) ?? JSON.stringify(defaultDraft(), null, 2);
+    } catch {
+      return JSON.stringify(defaultDraft(), null, 2);
+    }
   });
   const [attached, setAttached] = useState<Attached | null>(null);
   const [tab, setTab] = useState<"json" | "structure" | "rulebook" | "import">("json");
   const editorRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    localStorage.setItem(DRAFT_KEY, text);
+    // 타이핑마다 부른다. 서버가 받는 정의는 512KB까지인데 localStorage는 오리진당
+    // 5MB 남짓이고, 넘기면 QuotaExceededError를 **던진다** — 잡지 않으면 그 예외가
+    // useEffect에서 그대로 올라와 편집기가 통째로 죽는다. 초안 보관은 편의고,
+    // 편집을 계속하는 쪽이 그보다 중요하다.
+    try {
+      localStorage.setItem(DRAFT_KEY, text);
+    } catch {
+      // 보관하지 못했다. 화면은 그대로 두고 넘어간다 — 서버 저장은 별개 경로다.
+    }
   }, [text]);
 
   const lint = useMemo(() => lintDefinition(text), [text]);

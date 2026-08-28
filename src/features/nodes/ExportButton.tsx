@@ -8,15 +8,22 @@ import { useTranslation } from "react-i18next";
 import { api } from "../../shared/api/client";
 import { StudioNode } from "./useNodes";
 
-type TranslationLayer = Record<string, Record<string, { text?: string; summary?: string }>>;
+/** 한 locale의 번역 본문 — node_id → 필드. 본문은 서버(Supabase)에 있다. */
+type TranslationEntries = Record<string, { text?: string; summary?: string }>;
 
 export function ExportButton({ work }: { work: StudioNode }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const translations = (work.translations as TranslationLayer | undefined) ?? {};
-  const locales = ["ko", ...Object.keys(translations)];
+  // 어떤 locale이 있는지는 노드가 들고 있다(`translations_locales`) — 버튼을 그리려고
+  // 번역 본문을 받아 오지 않는다. 본문은 실제로 고른 locale만 아래에서 받는다.
+  // `translations`는 옛 저장 위치다. 아직 옮겨지지 않은 작품이 버튼을 잃지 않게 함께 본다.
+  const locales = [
+    "ko",
+    ...((work.translations_locales as string[] | undefined) ??
+      Object.keys((work.translations as Record<string, unknown> | undefined) ?? {})),
+  ];
 
   const exportLocale = async (locale: string) => {
     setBusy(true);
@@ -24,11 +31,19 @@ export function ExportButton({ work }: { work: StudioNode }) {
     try {
       const refs = (work.refs as { node_id: string }[] | undefined) ?? [];
       const nodes = await Promise.all(refs.map((r) => api<StudioNode>(`/api/v1/studio/nodes/${r.node_id}`)));
+      const entries =
+        locale === "ko"
+          ? {}
+          : (
+              await api<{ entries: TranslationEntries }>(
+                `/api/v1/studio/nodes/${work.node_id}/translations/${locale}`,
+              )
+            ).entries;
       const chapters = nodes
         .filter((n) => n.type === "scene")
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
         .map((n) => {
-          const tr = locale === "ko" ? undefined : translations[locale]?.[n.node_id];
+          const tr = entries[n.node_id];
           return { title: (n.title as string) ?? "", text: tr?.text ?? (n.text as string) ?? "" };
         });
       const opts = {

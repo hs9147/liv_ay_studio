@@ -5,10 +5,10 @@
 // 어디서 멈췄는지는 말한다.**
 import { useMutation } from "@tanstack/react-query";
 
-import { api } from "../../shared/api/client";
+import { ApiError, api } from "../../shared/api/client";
 import { StudioNode } from "../nodes/useNodes";
 import { ComicLayout, Cut } from "./cuts";
-import { CutImages, RenderDeps, renderPages } from "./renderPage";
+import { CutImages, RenderDeps, pagesOf, renderPages } from "./renderPage";
 
 export interface GrantItem {
   page_no: number;
@@ -23,6 +23,10 @@ export interface Grant {
   expires_in_seconds: number;
   items: GrantItem[];
 }
+
+/** 업로드 스키마 v1 §4가 받는 장수. 서버도 같은 값으로 거절하는데(`grant_comic_pages`),
+ *  그 거절은 **다 구운 뒤에** 온다 — 백 장을 굽는 시간과 메모리를 버리고 나서. */
+const PAGES_MAX = 200;
 
 /** 지금 어디까지 왔는가 — 굽기는 길어서 진행을 말하지 않으면 멈춘 것처럼 보인다. */
 export type PublishPhase = "rendering" | "uploading" | "publishing";
@@ -91,10 +95,19 @@ export function usePublishComic(
 ) {
   return useMutation({
     mutationFn: async ({ workNodeId, cuts, layout, byId }: PublishComicInput) => {
+      // 굽기 전에 장수부터 본다. 총 바이트는 WebP 인코딩 결과라 여기서 알 수 없고,
+      // 그건 서버가 거절한다 — 미리 알 수 있는 것만 미리 막는다.
+      const pageCount = pagesOf(cuts, layout).length;
+      if (pageCount === 0 || pageCount > PAGES_MAX) {
+        throw new ApiError("UNIVERSE_UPLOAD_COUNT", 0, {
+          max_pages: PAGES_MAX,
+          given: pageCount,
+        });
+      }
+
       onPhase?.("rendering");
       const pages = await renderPages(
         cuts, layout, (cut) => imagesForCut(cut, byId, deps.loadImage), deps);
-      if (pages.length === 0) throw new Error("EMPTY");
 
       // 자리를 먼저 받는다. 서명이 크기를 품으므로 구운 뒤라야 크기를 말할 수 있다.
       const grant = await api<Grant>(

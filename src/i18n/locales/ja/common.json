@@ -674,5 +674,11 @@
     "ratings": "評価 {{count}} 人",
     "avg": "平均 {{avg}}",
     "plays": "プレイ {{count}} 回"
+  },
+  "archive": {
+    "found": "保管された作業物があります — {{when}} 時点のノード {{count}}件。",
+    "restore": "復元する",
+    "restoring": "復元中…",
+    "restoreFailed": "復元できませんでした。"
   }
 }

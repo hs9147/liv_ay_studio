@@ -674,5 +674,11 @@
     "ratings": "{{count}} ratings",
     "avg": "avg {{avg}}",
     "plays": "{{count}} plays"
+  },
+  "archive": {
+    "found": "You have archived work — {{count}} node(s) from {{when}}.",
+    "restore": "Restore",
+    "restoring": "Restoring…",
+    "restoreFailed": "Could not restore."
   }
 }

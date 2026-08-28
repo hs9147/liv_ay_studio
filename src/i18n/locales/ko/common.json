@@ -674,5 +674,11 @@
     "ratings": "평가 {{count}}명",
     "avg": "평균 {{avg}}",
     "plays": "플레이 {{count}}회"
+  },
+  "archive": {
+    "found": "이관해 둔 작업물이 있습니다 — {{when}}에 노드 {{count}}개.",
+    "restore": "되살리기",
+    "restoring": "되살리는 중…",
+    "restoreFailed": "되살리지 못했습니다."
   }
 }

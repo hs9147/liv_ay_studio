@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 import { ApiError } from "../../shared/api/client";
 import { AssetPanel } from "./AssetPanel";
+import { RestorePanel } from "./RestorePanel";
 import { computeOrder } from "./reorder";
 import {
   NodeType,
@@ -239,7 +240,12 @@ export function NodeListScreen() {
             {t("nodes.loadError")} <button type="button" onClick={() => refetch()}>{t("common.retry")}</button>
           </p>
         )}
-        {data && data.length === 0 && <p>{t("nodes.empty")}</p>}
+        {data && data.length === 0 && (
+          <>
+            <p>{t("nodes.empty")}</p>
+            <RestorePanel />
+          </>
+        )}
         {data && data.length > 0 && (
           <table className="nodes">
             <thead>

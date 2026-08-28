@@ -674,5 +674,11 @@
     "ratings": "{{count}} 人评价",
     "avg": "平均 {{avg}}",
     "plays": "游玩 {{count}} 次"
+  },
+  "archive": {
+    "found": "有已归档的作品 — {{when}} 的 {{count}} 个节点。",
+    "restore": "恢复",
+    "restoring": "恢复中…",
+    "restoreFailed": "未能恢复。"
   }
 }

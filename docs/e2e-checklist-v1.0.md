@@ -36,6 +36,11 @@ mock된 API 클라이언트. 로직이 서로 맞물리는지는 그것으로 �
       (번역 본문이 여기로 옮겨졌다 — 없으면 **번역이 통째로 실패**한다. 옛 자리에 있던
       작품은 다시 번역할 때 옮겨 가므로, 그 전까지는 익스포트가 옛 값을 그대로 쓴다)
 - [ ] Firestore 색인: `firestore.indexes.json` 반영 (`firebase deploy --only firestore:indexes`)
+- [ ] Cloud Scheduler 두 건 (studio-api, 어드민 토큰으로 매시간):
+      `POST /api/v1/studio/admin/purge-studio-data` — 탈퇴자 Studio 데이터 삭제 (A-2 즉시 삭제).
+      **없으면 탈퇴해도 산문·번역·임베딩·그림이 남는다.**
+      `POST /api/v1/studio/admin/archive-expired` — 만료 +1개월 이관 (A-2 ②).
+      없으면 `storage.lifecycle.json`의 `studio_archive/` 규칙이 계속 아무것도 안 가리킨다
 - [ ] `firestore.rules` 반영 — `studio_projects`는 owner 읽기 전용, 쓰기 전면 차단(결정 20)
 
 ## 1. 배포

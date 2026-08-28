@@ -108,6 +108,11 @@
     "mode": {
       "form": "Form",
       "json": "JSON"
+    },
+    "saveError": {
+      "default": "Could not save.",
+      "STUDIO_NODE_TOO_LARGE": "This node is too large (max {{max_bytes}} bytes, now {{bytes}}). Split its cuts or shots across scenes.",
+      "STUDIO_SCENE_TEXT_TOO_LARGE": "The scene text is too long (max {{max_bytes}} bytes, now {{bytes}}). Split the scene."
     }
   },
   "assets": {
@@ -562,7 +567,8 @@
       "UNIVERSE_UPLOAD_MISSING": "The uploaded pages were not found. Try again.",
       "UNIVERSE_UPLOAD_TOO_LARGE": "A page is too large.",
       "UNIVERSE_UPLOAD_DIMENSION": "A page is not a supported size.",
-      "STUDIO_PUBLISH_VALIDATION": "The title is empty."
+      "STUDIO_PUBLISH_VALIDATION": "The title is empty.",
+      "UNIVERSE_UPLOAD_COUNT": "Page count is out of range (max {{max_pages}}, now {{given}})."
     }
   },
   "shots": {

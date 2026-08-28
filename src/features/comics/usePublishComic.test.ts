@@ -136,6 +136,22 @@ describe("웹툰 발행", () => {
     expect(api).not.toHaveBeenCalled();
   });
 
+  it("장수가 규격을 넘으면 굽기도 전에 멈춘다", async () => {
+    // 서버도 같은 값으로 거절하지만 그 거절은 다 구운 뒤에 온다 — 백 장을 굽는
+    // 시간과 메모리를 버리고 나서.
+    const many: Cut[] = Array.from({ length: 201 }, (_, i) => ({
+      cut_id: `cut_${i}`, background: null, characters: [], bubbles: [],
+    }));
+    const canvas = vi.fn();
+    const { result } = renderHook(() => usePublishComic({ ...deps(), createCanvas: canvas }), {
+      wrapper,
+    });
+    result.current.mutate({ workNodeId: "nd_w", cuts: many, layout: "webtoon", byId: new Map() });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(canvas).not.toHaveBeenCalled();
+    expect(api).not.toHaveBeenCalled();
+  });
+
   it("어디까지 왔는지 알린다", async () => {
     // 굽기가 길어서 진행을 안 말하면 멈춘 것처럼 보인다.
     vi.mocked(api).mockResolvedValue(grantFor(1));

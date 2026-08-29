@@ -466,8 +466,11 @@ export function BoardgameEditorScreen() {
         {lint.kind === "valid" && (
           <>
             <p>{t("boardgame.lint.ok")}</p>
-            <AnalysisPanel key={text} def={lint.def} />
-            <PlayPanel key={text} def={lint.def} />
+            {/* key는 정의가 바뀔 때 두 패널을 새로 세우려고 붙인다(플레이 상태를
+                옛 판에 남기지 않는다). 형제끼리 같으면 안 되므로 접두어를 붙인다 —
+                같은 key를 나눠 쓰면 React가 둘 중 하나를 빠뜨릴 수 있다. */}
+            <AnalysisPanel key={`analysis:${text}`} def={lint.def} />
+            <PlayPanel key={`play:${text}`} def={lint.def} />
           </>
         )}
       </section>

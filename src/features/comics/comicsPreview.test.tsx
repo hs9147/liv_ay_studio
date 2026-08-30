@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import i18n from "../../i18n";
 import { StudioNode } from "../nodes/useNodes";
 import { ComicsPreview } from "./ComicsPreview";
-import { CUTS_PER_PAGE, Cut } from "./cuts";
+import { Cut } from "./cuts";
 
 const BG = {
   node_id: "nd_bg", type: "asset", owner_uid: "u", version: 1, order: 0,
@@ -53,13 +53,42 @@ describe("컷 미리보기", () => {
   });
 
   it("장별은 넷씩 끊고 장 번호를 붙인다", () => {
-    const cuts = Array.from({ length: CUTS_PER_PAGE + 1 }, (_, i) => cut(i + 1));
+    const cuts = Array.from({ length: 5 }, (_, i) => cut(i + 1));
     const { container } = render(<ComicsPreview cuts={cuts} layout="comics" byId={byId} />);
 
     expect(container.querySelectorAll(".comic-page")).toHaveLength(2);
     expect(screen.getByText(i18n.t("comics.page", { page: 2 }))).toBeInTheDocument();
     // 끊었다고 컷이 늘거나 줄지 않는다.
-    expect(container.querySelectorAll(".cut-frame")).toHaveLength(CUTS_PER_PAGE + 1);
+    expect(container.querySelectorAll(".cut-frame")).toHaveLength(5);
+  });
+
+  it("장별은 한 행에 둘씩 앉힌다", () => {
+    const { container } = render(
+      <ComicsPreview cuts={[cut(1), cut(2), cut(3)]} layout="comics" byId={byId} />,
+    );
+    const rows = [...container.querySelectorAll(".cut-row")];
+    expect(rows.map((r) => r.querySelectorAll(".cut-frame").length)).toEqual([2, 1]);
+  });
+
+  it("한 줄을 통으로 쓰는 컷은 그 행을 혼자 쓴다", () => {
+    const { container } = render(
+      <ComicsPreview
+        cuts={[cut(1, { wide: true }), cut(2), cut(3)]}
+        layout="comics"
+        byId={byId}
+      />,
+    );
+    const rows = [...container.querySelectorAll(".cut-row")];
+    expect(rows.map((r) => r.querySelectorAll(".cut-frame").length)).toEqual([1, 2]);
+  });
+
+  it("장 비율은 굽는 크기에서 온다 — 화면이 따로 정하지 않는다", () => {
+    const { container } = render(
+      <ComicsPreview cuts={[cut(1), cut(2), cut(3), cut(4)]} layout="comics" byId={byId} />,
+    );
+    // 1200 × (600×2) — 두 행짜리 장.
+    expect(container.querySelector<HTMLElement>(".comic-sheet")?.style.aspectRatio)
+      .toBe("1200 / 1200");
   });
 
   it("두 레이아웃이 같은 대사를 보여준다", () => {

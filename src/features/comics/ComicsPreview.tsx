@@ -9,7 +9,9 @@
 import { useTranslation } from "react-i18next";
 
 import { StudioNode } from "../nodes/useNodes";
-import { ComicLayout, Cut, paginate } from "./cuts";
+import { ComicLayout, Cut } from "./cuts";
+import { pagesOf, rowsOf } from "./panels";
+import { pageSize } from "./renderPage";
 
 /** 인물 노드 → 서 있는 그림 URL (base_image 에셋). 없으면 이름만 세운다. */
 function characterImage(character: StudioNode | undefined, byId: Map<string, StudioNode>): string {
@@ -62,6 +64,24 @@ export function CutFrame({ cut, byId }: { cut: Cut; byId: Map<string, StudioNode
   );
 }
 
+/** 한 장 — 구역 나누기는 `panels.ts`가, 크기는 굽는 쪽(`pageSize`)이 정한다.
+ *  여기서 따로 재면 작가가 본 장과 올라간 장이 달라진다. */
+function Sheet({ cuts, layout, byId }: { cuts: Cut[]; layout: ComicLayout; byId: Map<string, StudioNode> }) {
+  const { width, height } = pageSize(layout, cuts);
+
+  return (
+    <div className="comic-sheet" style={{ aspectRatio: `${width} / ${height}` }}>
+      {rowsOf(cuts, layout).map((row, i) => (
+        <div key={i} className="cut-row">
+          {row.map((cut) => (
+            <CutFrame key={cut.cut_id} cut={cut} byId={byId} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ComicsPreview({
   cuts,
   layout,
@@ -78,8 +98,8 @@ export function ComicsPreview({
   if (layout === "webtoon") {
     return (
       <div className="webtoon-strip">
-        {cuts.map((cut) => (
-          <CutFrame key={cut.cut_id} cut={cut} byId={byId} />
+        {pagesOf(cuts, layout).map((page, i) => (
+          <Sheet key={i} cuts={page} layout={layout} byId={byId} />
         ))}
       </div>
     );
@@ -87,14 +107,10 @@ export function ComicsPreview({
 
   return (
     <div className="comic-pages">
-      {paginate(cuts).map((page, i) => (
+      {pagesOf(cuts, layout).map((page, i) => (
         <section key={i} className="comic-page">
           <h4>{t("comics.page", { page: i + 1 })}</h4>
-          <div className="comic-page-grid">
-            {page.map((cut) => (
-              <CutFrame key={cut.cut_id} cut={cut} byId={byId} />
-            ))}
-          </div>
+          <Sheet cuts={page} layout={layout} byId={byId} />
         </section>
       ))}
     </div>

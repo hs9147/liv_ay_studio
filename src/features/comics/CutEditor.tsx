@@ -3,9 +3,14 @@
 // 초벌은 한 번 누르면 **기존 컷을 덮는다.** 고쳐 놓은 것을 날리는 동작이라 물어본다.
 // (되돌리기는 노드 버전 복원으로 가능하지만, 되돌릴 수 있다는 것과 물어보지 않아도
 // 된다는 것은 다르다 — VersionPanel과 같은 판단.)
+//
+// 컷 하나가 화면의 구역 하나다. 그래서 그림도 컷마다 만든다 — 라이브러리에서 배경을
+// 골라 오는 길은 남겨 두되, **이 구역을 위한 그림**을 여기서 바로 만들 수 있어야 한다.
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { StudioNode, nodeLabel } from "../nodes/useNodes";
+import { ApiError } from "../../shared/api/client";
+import { StudioNode, nodeLabel, useGenerateAsset } from "../nodes/useNodes";
 import { Cut, CutBubble, draftCuts, nextCutId } from "./cuts";
 
 interface Props {
@@ -22,9 +27,18 @@ const UNKNOWN_SPEAKER = "?";
 
 export function CutEditor({ text, value, characters, assets, onChange }: Props) {
   const { t } = useTranslation();
+  const generate = useGenerateAsset();
+  /** 그림을 만드는 중인(또는 마지막으로 만든) 컷. 진행과 실패를 그 컷 자리에서 말한다. */
+  const [active, setActive] = useState<string | null>(null);
   const cuts = value ?? [];
-  const backgrounds = assets.filter((a) => a.kind === "background");
+  // 구역 그림으로 쓸 수 있는 것 — 골라 온 배경과 여기서 만든 삽화.
+  const images = assets.filter((a) => a.kind === "background" || a.kind === "illustration");
   const named = characters.map((c) => ({ node_id: c.node_id, name: nodeLabel(c) }));
+
+  // 생성은 오래 걸린다 — 그 사이 작가가 다른 컷을 고칠 수 있다. 누른 순간의 목록으로
+  // 덮으면 그 편집이 조용히 사라지므로, 돌아왔을 때의 최신 목록에 얹는다.
+  const latest = useRef(cuts);
+  useEffect(() => { latest.current = value ?? []; }, [value]);
 
   const patch = (i: number, next: Cut) => onChange(cuts.map((c, idx) => (idx === i ? next : c)));
   const move = (i: number, delta: number) => {
@@ -33,6 +47,17 @@ export function CutEditor({ text, value, characters, assets, onChange }: Props) 
     const next = [...cuts];
     [next[i], next[j]] = [next[j], next[i]];
     onChange(next);
+  };
+
+  const runGenerate = (cut: Cut) => {
+    const prompt = (cut.prompt ?? "").trim();
+    if (!prompt) return;
+    setActive(cut.cut_id);
+    generate.mutate({ kind: "illustration", prompt }, {
+      onSuccess: (asset) =>
+        onChange(latest.current.map((c) =>
+          c.cut_id === cut.cut_id ? { ...c, background: asset.node_id } : c)),
+    });
   };
 
   const runDraft = () => {
@@ -79,6 +104,17 @@ export function CutEditor({ text, value, characters, assets, onChange }: Props) 
               </button>
             </header>
 
+            {/* 구역 — 이 컷이 장에서 얼마를 차지하는가. 세로 스크롤은 어차피 한 컷이
+                한 줄이라 이 값을 보지 않는다(panels.ts). */}
+            <label className="field cut-wide">
+              <input
+                type="checkbox"
+                checked={cut.wide === true}
+                onChange={(e) => patch(i, { ...cut, wide: e.target.checked || undefined })}
+              />
+              <span>{t("cuts.wide")}</span>
+            </label>
+
             <label className="field field-asset">
               <span>{t("cuts.background")}</span>
               <select
@@ -86,13 +122,41 @@ export function CutEditor({ text, value, characters, assets, onChange }: Props) 
                 onChange={(e) => patch(i, { ...cut, background: e.target.value || null })}
               >
                 <option value="">{t("cuts.noBackground")}</option>
-                {backgrounds.map((a) => (
+                {images.map((a) => (
                   <option key={a.node_id} value={a.node_id}>
-                    {`${t("assets.kind.background")} · ${a.node_id.slice(-6)}`}
+                    {`${t(`assets.kind.${String(a.kind)}`)} · ${a.node_id.slice(-6)}`}
                   </option>
                 ))}
               </select>
             </label>
+
+            <div className="cut-image">
+              <label className="field">
+                <span>{t("cuts.prompt")}</span>
+                <textarea
+                  rows={2}
+                  value={cut.prompt ?? ""}
+                  placeholder={t("cuts.promptPlaceholder")}
+                  onChange={(e) => patch(i, { ...cut, prompt: e.target.value })}
+                />
+              </label>
+              <button
+                type="button"
+                disabled={generate.isPending || (cut.prompt ?? "").trim().length === 0}
+                onClick={() => runGenerate(cut)}
+              >
+                {generate.isPending && active === cut.cut_id
+                  ? t("cuts.generating")
+                  : t("cuts.generate")}
+              </button>
+              {generate.isError && active === cut.cut_id && (
+                <p role="alert">
+                  {generate.error instanceof ApiError && generate.error.code.includes("GEM")
+                    ? t("cuts.insufficientGem")
+                    : t("cuts.generateFailed")}
+                </p>
+              )}
+            </div>
 
             <div className="cut-characters">
               <h4>{t("cuts.characters")}</h4>

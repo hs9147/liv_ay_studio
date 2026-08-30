@@ -23,10 +23,16 @@ export interface CutBubble {
 
 export interface Cut {
   cut_id: string;
-  /** 배경 에셋 node_id. 초벌은 비운다 — 고르는 것은 작가 몫이다. */
+  /** 이 구역에 깔리는 그림의 에셋 node_id. 초벌은 비운다 — 고르는 것은 작가 몫이다.
+   *  (필드 이름은 저장된 데이터와 맞추려고 그대로 둔다.) */
   background: string | null;
   characters: CutCharacter[];
   bubbles: CutBubble[];
+  /** 장별에서 이 컷이 한 행을 통으로 쓰는가. 세로 스크롤은 어차피 한 컷이 한 행이라
+   *  이 값을 보지 않는다. 구역 나누기는 `panels.ts`가 한다. */
+  wide?: boolean;
+  /** 이 구역 그림을 만들 때 쓸 설명. 초벌이 채우고 작가가 고친다. */
+  prompt?: string;
 }
 
 export type ComicLayout = "webtoon" | "comics";
@@ -35,13 +41,11 @@ export const DEFAULT_LAYOUT: ComicLayout = "webtoon";
 
 /** 한 컷에 말풍선 넷이 들어가면 읽을 수 없다. 넘치면 다음 컷으로 흘린다. */
 export const MAX_BUBBLES_PER_CUT = 3;
-/** 코믹스(장별) 한 장에 들어가는 컷 수 — 2×2. */
-export const CUTS_PER_PAGE = 4;
 
 const SPEAKER_LINE = /^([^:：]{1,20})\s*[:：]\s*(.+)$/;
 const QUOTED_LINE = /^["'“”「『](.+)["'“”」』]$/;
 
-interface NamedCharacter {
+export interface NamedCharacter {
   node_id: string;
   name: string;
 }
@@ -76,6 +80,22 @@ function placeSpeakers(bubbles: CutBubble[]): CutCharacter[] {
 }
 
 /**
+ * 컷 → 그 구역 그림을 만들 설명(초벌).
+ *
+ * 지문이 장면을 말하고 인물 이름이 누가 서 있는지를 말한다. **대사는 넣지 않는다** —
+ * 넣으면 그림 안에 글자가 박혀 나오고, 그 위에 말풍선이 또 얹힌다.
+ * 접속사도 두지 않는다. 여기 들어가는 말은 작품의 언어이고, 우리가 끼워 넣는 단어는
+ * 화면 언어다 — 섞이면 작가가 못 고친다. 쉼표로만 잇는다.
+ */
+export function cutPrompt(cut: Cut, characters: NamedCharacter[]): string {
+  const scene = cut.bubbles.filter((b) => b.kind === "narration").map((b) => b.text);
+  const who = cut.characters
+    .map((placed) => characters.find((c) => c.node_id === placed.node_id)?.name)
+    .filter((name): name is string => Boolean(name));
+  return [...scene, ...who].join(", ");
+}
+
+/**
  * 씬 본문 → 컷 초벌. 문단(`\n\n`)이 컷, 문단 안의 줄이 말풍선.
  *
  * 본문이 비어 있으면 컷도 없다. 빈 컷을 만들어 두면 미리보기가 빈 칸을 그리는데,
@@ -94,12 +114,13 @@ export function draftCuts(text: string, characters: NamedCharacter[]): Cut[] {
 
     for (let i = 0; i < bubbles.length; i += MAX_BUBBLES_PER_CUT) {
       const slice = bubbles.slice(i, i + MAX_BUBBLES_PER_CUT);
-      cuts.push({
+      const cut: Cut = {
         cut_id: `cut_${cuts.length + 1}`,
         background: null,
         characters: placeSpeakers(slice),
         bubbles: slice,
-      });
+      };
+      cuts.push({ ...cut, prompt: cutPrompt(cut, characters) });
     }
   }
   return cuts;
@@ -112,13 +133,6 @@ export function nextCutId(cuts: Cut[]): string {
     return Number.isFinite(n) && n > m ? n : m;
   }, 0);
   return `cut_${max + 1}`;
-}
-
-/** 장별 페이지 나누기 (코믹스). 세로 스크롤(웹툰)은 나누지 않는다. */
-export function paginate(cuts: Cut[], perPage: number = CUTS_PER_PAGE): Cut[][] {
-  const pages: Cut[][] = [];
-  for (let i = 0; i < cuts.length; i += perPage) pages.push(cuts.slice(i, i + perPage));
-  return pages;
 }
 
 /** work 노드가 고른 레이아웃. 모르는 값은 기본으로 — 저장된 쓰레기가 화면을 깨지 않게. */

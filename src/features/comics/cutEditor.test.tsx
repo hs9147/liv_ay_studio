@@ -1,7 +1,16 @@
-// 컷 편집 — 초벌이 무엇을 덮고, 화자 고르개가 무엇을 구분하는가.
-import { fireEvent, render, screen } from "@testing-library/react";
+// 컷 편집 — 초벌이 무엇을 덮고, 화자 고르개가 무엇을 구분하며,
+// 구역 그림을 만들었을 때 무엇이 바뀌는가.
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../shared/firebase", () => ({ auth: { currentUser: null } }));
+vi.mock("../../shared/api/client", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("../../shared/api/client")>();
+  return { ...mod, api: vi.fn() };
+});
+
+import { ApiError, api } from "../../shared/api/client";
 import i18n from "../../i18n";
 import { StudioNode } from "../nodes/useNodes";
 import { CutEditor } from "./CutEditor";
@@ -18,14 +27,17 @@ const BACKGROUND = {
 
 function renderEditor(cuts: Cut[], text = "리나: 늦었어.") {
   const onChange = vi.fn();
+  const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   render(
-    <CutEditor
-      text={text}
-      value={cuts}
-      characters={[RINA]}
-      assets={[BACKGROUND]}
-      onChange={onChange}
-    />,
+    <QueryClientProvider client={qc}>
+      <CutEditor
+        text={text}
+        value={cuts}
+        characters={[RINA]}
+        assets={[BACKGROUND]}
+        onChange={onChange}
+      />
+    </QueryClientProvider>,
   );
   return onChange;
 }
@@ -97,9 +109,42 @@ describe("컷 편집", () => {
 
   it("배경은 이 작가의 background 에셋에서 고른다", async () => {
     const onChange = renderEditor([CUT]);
-    const select = screen.getByLabelText(i18n.t("cuts.background"), { exact: false });
+    // exact — "구역 그림"과 "구역 그림 설명"이 둘 다 걸리면 안 된다.
+    const select = screen.getByLabelText(i18n.t("cuts.background"));
     fireEvent.change(select, { target: { value: "nd_a1" } });
     expect(onChange).toHaveBeenCalledWith([expect.objectContaining({ background: "nd_a1" })]);
+  });
+
+  it("한 줄 전체 쓰기를 켜면 컷에 남는다", async () => {
+    const onChange = renderEditor([CUT]);
+    fireEvent.click(screen.getByLabelText(i18n.t("cuts.wide")));
+    expect(onChange).toHaveBeenCalledWith([expect.objectContaining({ wide: true })]);
+  });
+
+  it("설명이 없으면 구역 그림을 만들 수 없다", () => {
+    renderEditor([CUT]);
+    expect(screen.getByRole("button", { name: i18n.t("cuts.generate") })).toBeDisabled();
+  });
+
+  it("만든 그림을 그 컷에 붙인다", async () => {
+    vi.mocked(api).mockResolvedValue({ node_id: "nd_new", kind: "illustration" });
+    const onChange = renderEditor([{ ...CUT, prompt: "비 내리는 골목" }]);
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("cuts.generate") }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith([expect.objectContaining({ background: "nd_new" })]));
+    expect(vi.mocked(api).mock.calls[0][1]?.body)
+      .toContain("비 내리는 골목");
+  });
+
+  it("보석이 모자라면 그 컷 자리에서 말한다", async () => {
+    vi.mocked(api).mockRejectedValue(new ApiError("STUDIO_GEM_INSUFFICIENT", 402));
+    renderEditor([{ ...CUT, prompt: "비 내리는 골목" }]);
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("cuts.generate") }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(i18n.t("cuts.insufficientGem"));
   });
 
   it("컷 순서를 바꾼다 — 첫 컷은 더 위로 못 간다", async () => {

@@ -11,7 +11,6 @@ import {
   WEBTOON_WIDTH,
   drawCut,
   pageSize,
-  pagesOf,
   renderPages,
   wrapLines,
 } from "./renderPage";
@@ -58,20 +57,15 @@ function fakeDeps(blob = new Blob(["x"], { type: "image/webp" })) {
 
 const noImages = async () => ({ actors: new Map() });
 
-describe("페이지 나누기", () => {
-  it("세로 스크롤은 컷 하나가 한 장이다", () => {
-    expect(pagesOf([cut("a"), cut("b"), cut("c")], "webtoon")).toHaveLength(3);
-  });
-
-  it("장별은 넉 장씩 묶는다", () => {
-    const pages = pagesOf([1, 2, 3, 4, 5].map((n) => cut(`c${n}`)), "comics");
-    expect(pages.map((p) => p.length)).toEqual([4, 1]);
-  });
-
+describe("장 크기", () => {
   it("장별 마지막 장이 덜 찼으면 높이도 그만큼이다", () => {
     // 한 줄만 쓰는 장을 두 줄 높이로 구우면 아래가 빈 채로 올라간다.
-    expect(pageSize("comics", 2).height).toBe(CUT_HEIGHT);
-    expect(pageSize("comics", 4).height).toBe(CUT_HEIGHT * 2);
+    expect(pageSize("comics", [cut("a"), cut("b")]).height).toBe(CUT_HEIGHT);
+    expect(pageSize("comics", [1, 2, 3, 4].map((n) => cut(`c${n}`))).height).toBe(CUT_HEIGHT * 2);
+  });
+
+  it("wide 컷은 한 행을 쓰므로 높이가 그만큼 늘어난다", () => {
+    expect(pageSize("comics", [cut("a", { wide: true }), cut("b")]).height).toBe(CUT_HEIGHT * 2);
   });
 
   it("업로드가 받는 폭 안에 있다", () => {
@@ -115,6 +109,19 @@ describe("컷 그리기", () => {
     drawCut(ctx, cut("a", { background: "nd_bg" }), { background: bg, actors: new Map() }, box);
     const drawn = calls.find((c) => c.fn === "drawImage");
     expect(drawn?.args).toEqual([bg, 0, 0, 800, 600]);
+  });
+
+  it("구역보다 넓은 그림은 늘리지 않고 잘라 채운다", () => {
+    // 늘리면 인물이 찌그러지고, 미리보기(object-fit: cover)와 다른 것이 올라간다.
+    const { ctx, calls } = fakeCtx();
+    const bg = { naturalWidth: 1600, naturalHeight: 600 } as unknown as CanvasImageSource;
+    drawCut(ctx, cut("a", { background: "nd_bg" }), { background: bg, actors: new Map() }, box);
+    const [, x, y, w, h] = calls.find((c) => c.fn === "drawImage")!.args as number[];
+    // 높이를 맞추고(600→600) 남는 폭은 가운데를 두고 양쪽으로 넘긴다.
+    expect(h).toBeCloseTo(600);
+    expect(w).toBeCloseTo(1600);
+    expect(x).toBeCloseTo((800 - 1600) / 2);
+    expect(y).toBeCloseTo(0);
   });
 
   it("인물을 지정한 가로 위치에 세운다", () => {

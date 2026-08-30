@@ -4,7 +4,7 @@
 // 여기 검사의 절반은 "안 하는 것"에 대한 것이다.
 import { describe, expect, it } from "vitest";
 
-import { MAX_BUBBLES_PER_CUT, draftCuts, layoutOf, nextCutId, paginate } from "./cuts";
+import { MAX_BUBBLES_PER_CUT, cutPrompt, draftCuts, layoutOf, nextCutId } from "./cuts";
 
 const CHARS = [
   { node_id: "nd_c1", name: "리나" },
@@ -82,15 +82,25 @@ describe("컷 id", () => {
   });
 });
 
-describe("장별 페이지", () => {
-  it("넷씩 끊고 마지막 장은 남는 만큼", () => {
-    const cuts = draftCuts(Array.from({ length: 5 }, (_, i) => `${i}컷.`).join("\n\n"), CHARS);
-    const pages = paginate(cuts);
-    expect(pages.map((p) => p.length)).toEqual([4, 1]);
+describe("구역 그림 설명", () => {
+  it("지문이 장면을 말하고 인물 이름이 뒤를 잇는다", () => {
+    const [cut] = draftCuts("비가 내렸다.\n리나: 늦었어.", CHARS);
+    expect(cut.prompt).toBe("비가 내렸다., 리나");
   });
 
-  it("컷이 없으면 장도 없다", () => {
-    expect(paginate([])).toEqual([]);
+  it("대사는 넣지 않는다 — 그림에 글자가 박혀 나온다", () => {
+    const [cut] = draftCuts("리나: 늦었어.", CHARS);
+    expect(cut.prompt).toBe("리나");
+    expect(cut.prompt).not.toContain("늦었어");
+  });
+
+  it("모르는 인물은 이름 대신 아무것도 적지 않는다", () => {
+    // node_id를 프롬프트에 흘리면 그림 설명에 정체불명의 식별자가 섞인다.
+    const cut = {
+      cut_id: "cut_1", background: null,
+      characters: [{ node_id: "nd_zzz", x: 0.5 }], bubbles: [],
+    };
+    expect(cutPrompt(cut, CHARS)).toBe("");
   });
 });
 

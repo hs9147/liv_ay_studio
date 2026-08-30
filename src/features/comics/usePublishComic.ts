@@ -8,7 +8,8 @@ import { useMutation } from "@tanstack/react-query";
 import { ApiError, api } from "../../shared/api/client";
 import { StudioNode } from "../nodes/useNodes";
 import { ComicLayout, Cut } from "./cuts";
-import { CutImages, RenderDeps, pagesOf, renderPages } from "./renderPage";
+import { pagesOf } from "./panels";
+import { CutImages, RenderDeps, renderPages } from "./renderPage";
 
 export interface GrantItem {
   page_no: number;

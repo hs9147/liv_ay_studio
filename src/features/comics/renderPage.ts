@@ -8,29 +8,25 @@
 // 캔버스에 외부 이미지를 그리면 오염(taint)되어 `toBlob`이 막힌다. 그래서 이미지는
 // `crossOrigin="anonymous"`로 받고, 버킷 CORS에 studio 오리진이 들어 있어야 한다.
 // 없으면 여기서 조용히 실패하는 것이 아니라 굽는 순간 예외가 난다.
-import { ComicLayout, Cut, paginate } from "./cuts";
+import { ComicLayout, Cut } from "./cuts";
+import { pagesOf, panelsOf, rowsOf } from "./panels";
 
 /** 업로드 스키마 v1 §4가 받는 폭(690~1600) 안에서 고른다. */
 export const WEBTOON_WIDTH = 800;
 export const COMICS_WIDTH = 1200;
+/** 한 행의 높이. 장 높이는 행 수만큼 곱한 것이다. */
 export const CUT_HEIGHT = 600;
-/** 2×2 — `CUTS_PER_PAGE`와 짝이다. */
-export const COMICS_COLUMNS = 2;
 
 const BUBBLE_FONT = "20px sans-serif";
 const NAME_FONT = "18px sans-serif";
 const LINE_HEIGHT = 28;
 const PADDING = 16;
 
-/** 한 페이지에 무엇이 들어가는가. 세로 스크롤은 컷 하나가 한 장이다. */
-export function pagesOf(cuts: Cut[], layout: ComicLayout): Cut[][] {
-  return layout === "webtoon" ? cuts.map((cut) => [cut]) : paginate(cuts);
-}
-
-export function pageSize(layout: ComicLayout, cutsOnPage: number): { width: number; height: number } {
-  if (layout === "webtoon") return { width: WEBTOON_WIDTH, height: CUT_HEIGHT };
-  const rows = Math.ceil(cutsOnPage / COMICS_COLUMNS);
-  return { width: COMICS_WIDTH, height: rows * CUT_HEIGHT };
+/** 한 장의 픽셀 크기. 높이는 그 장이 몇 행인가로 정해진다 — 덜 찬 장을 두 행
+ *  높이로 구우면 아래가 빈 채로 올라간다. */
+export function pageSize(layout: ComicLayout, pageCuts: Cut[]): { width: number; height: number } {
+  const width = layout === "webtoon" ? WEBTOON_WIDTH : COMICS_WIDTH;
+  return { width, height: rowsOf(pageCuts, layout).length * CUT_HEIGHT };
 }
 
 /** 말풍선 줄바꿈. 폭 재기는 캔버스가 하므로 밖에서 받는다 — 규칙만 여기 둔다. */
@@ -48,6 +44,37 @@ export function wrapLines(text: string, maxWidth: number, measure: (s: string) =
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/** 그림의 원래 크기. 못 알아내면 null — 그때는 늘려 채운다(옛 동작). */
+function sizeOf(image: CanvasImageSource): { width: number; height: number } | null {
+  const source = image as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number };
+  const width = source.naturalWidth || source.width;
+  const height = source.naturalHeight || source.height;
+  return width && height ? { width, height } : null;
+}
+
+/**
+ * 구역을 그림으로 채운다 — **늘리지 않고 잘라서.**
+ *
+ * 구역은 컷마다 비율이 다르다(한 줄을 통으로 쓰는 컷은 납작하고, 반쪽 컷은 세로로 길다).
+ * 그 상자에 그림을 맞춰 늘리면 인물이 찌그러지고, 무엇보다 미리보기(`object-fit: cover`)와
+ * 다른 그림이 올라간다. 자르는 쪽이 두 화면을 같게 만든다.
+ */
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  image: CanvasImageSource,
+  box: { x: number; y: number; width: number; height: number },
+): void {
+  const size = sizeOf(image);
+  if (!size) {
+    ctx.drawImage(image, box.x, box.y, box.width, box.height);
+    return;
+  }
+  const scale = Math.max(box.width / size.width, box.height / size.height);
+  const width = size.width * scale;
+  const height = size.height * scale;
+  ctx.drawImage(image, box.x + (box.width - width) / 2, box.y + (box.height - height) / 2, width, height);
 }
 
 export interface CutImages {
@@ -70,7 +97,7 @@ export function drawCut(
   ctx.clip();
 
   if (images.background) {
-    ctx.drawImage(images.background, box.x, box.y, box.width, box.height);
+    drawCover(ctx, images.background, box);
   } else {
     // 배경이 없는 것과 못 불러온 것을 같은 빈 칸으로 두면 구분이 안 된다 —
     // 미리보기가 문구로 말하듯 여기서는 눈에 띄는 판으로 남긴다.
@@ -128,23 +155,21 @@ export async function renderPages(
 ): Promise<Blob[]> {
   const blobs: Blob[] = [];
   for (const page of pagesOf(cuts, layout)) {
-    const { width, height } = pageSize(layout, page.length);
+    const { width, height } = pageSize(layout, page);
     const canvas = deps.createCanvas(width, height);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("canvas 2d context unavailable");
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, width, height);
 
-    for (const [i, cut] of page.entries()) {
-      const box = layout === "webtoon"
-        ? { x: 0, y: 0, width, height }
-        : {
-            x: (i % COMICS_COLUMNS) * (width / COMICS_COLUMNS),
-            y: Math.floor(i / COMICS_COLUMNS) * CUT_HEIGHT,
-            width: width / COMICS_COLUMNS,
-            height: CUT_HEIGHT,
-          };
-      drawCut(ctx, cut, await imagesFor(cut), box);
+    // 구역은 비율로 온다 — 픽셀로 바꾸는 것은 여기서 한 번만.
+    for (const panel of panelsOf(page, layout)) {
+      drawCut(ctx, panel.cut, await imagesFor(panel.cut), {
+        x: panel.x * width,
+        y: panel.y * height,
+        width: panel.w * width,
+        height: panel.h * height,
+      });
     }
 
     blobs.push(await toWebp(canvas));

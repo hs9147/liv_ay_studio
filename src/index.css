@@ -1849,6 +1849,14 @@ textarea {
   fill: var(--accent);
 }
 
+/* 얼굴이 든 노드 — 그림은 clip으로 자르고, 이 원은 테두리만 맡는다.
+   테두리가 없으면 밝은 그림이 종이에 녹아 노드의 경계가 사라진다. */
+.graph-portrait {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
 .graph-label {
   fill: var(--paper-fg);
   font-size: 12px;

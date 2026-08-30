@@ -8,6 +8,10 @@ import { useTranslation } from "react-i18next";
 import { CLUSTER_RADIUS, groupByWork, placeGroups } from "./graphLayout";
 import { StudioNode, nodeLabel, useNodes } from "./useNodes";
 
+/** 노드 반지름. 얼굴이 알아볼 만한 크기이자, 그림 없는 인물도 같은 크기로 선다 —
+ *  크기가 섞이면 그림 유무가 인물의 비중처럼 읽힌다. */
+const NODE_R = 16;
+
 interface RelationVals {
   affection?: number;
   hostility?: number;
@@ -15,6 +19,16 @@ interface RelationVals {
 interface Var {
   order?: number;
   delta?: { relationships?: Record<string, RelationVals> };
+}
+
+/** 인물의 클로즈업 그림 주소. 없으면 빈 문자열 — 그 자리는 이름만 남는다.
+ *
+ *  인물은 에셋을 node_id로 가리킨다(`static.closeup_image`). 그림 주소는 그 에셋
+ *  노드에 있으므로 전체 목록이 있어야 닿는다 — 작품 귀속과 같은 이유로 이미 받아 둔다. */
+function closeupUrl(character: StudioNode, byId: Map<string, StudioNode>): string {
+  const ref = (character.static as { closeup_image?: string } | undefined)?.closeup_image;
+  const asset = ref ? byId.get(ref) : undefined;
+  return typeof asset?.gcs_url === "string" ? asset.gcs_url : "";
 }
 
 function minRelations(node: StudioNode): Record<string, RelationVals> {
@@ -44,6 +58,7 @@ export function RelationshipGraph() {
   const { clusters, positions: pos, width, height } = placeGroups(
     groupByWork(chars, allNodes ?? []),
   );
+  const byId = new Map((allNodes ?? []).map((n) => [n.node_id, n]));
 
   const edges = chars.flatMap((c) =>
     Object.entries(minRelations(c))
@@ -88,11 +103,36 @@ export function RelationshipGraph() {
         {chars.map((c) => {
           const p = pos.get(c.node_id);
           if (!p) return null;
+          const face = closeupUrl(c, byId);
+          const name = nodeLabel(c) || c.node_id;
           return (
             <g key={c.node_id}>
-              <circle cx={p.x} cy={p.y} r={8} className="graph-node" />
-              <text x={p.x} y={p.y - 12} textAnchor="middle" className="graph-label">
-                {nodeLabel(c) || c.node_id}
+              {face ? (
+                <>
+                  {/* 얼굴은 동그랗게 자른다 — 네모난 그림이 관계선 위에 판처럼 얹히면
+                      선을 따라가는 눈이 거기서 멈춘다. */}
+                  <clipPath id={`face-${c.node_id}`}>
+                    <circle cx={p.x} cy={p.y} r={NODE_R} />
+                  </clipPath>
+                  <image
+                    href={face}
+                    x={p.x - NODE_R}
+                    y={p.y - NODE_R}
+                    width={NODE_R * 2}
+                    height={NODE_R * 2}
+                    preserveAspectRatio="xMidYMid slice"
+                    clipPath={`url(#face-${c.node_id})`}
+                  />
+                  <circle cx={p.x} cy={p.y} r={NODE_R} className="graph-portrait" />
+                </>
+              ) : (
+                <circle cx={p.x} cy={p.y} r={NODE_R} className="graph-node" />
+              )}
+              {/* 이름은 그림이 있어도 남는다 — 얼굴만으로는 누구인지 말하지 못하고,
+                  그림이 아직 안 올라온 인물과 나란히 읽혀야 한다. 자리는 아래다:
+                  위에 두면 집합 이름과 겹친다. */}
+              <text x={p.x} y={p.y + NODE_R + 12} textAnchor="middle" className="graph-label">
+                {name}
               </text>
             </g>
           );

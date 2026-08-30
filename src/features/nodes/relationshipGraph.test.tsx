@@ -26,6 +26,10 @@ const LOOSE = {
   node_id: "nd_c3", type: "character", owner_uid: "u", version: 1, order: 2,
   updated_at: "t", static: { name: "떠도는 인물" },
 };
+const FACE = {
+  node_id: "nd_face", type: "asset", owner_uid: "u", version: 1, order: 0,
+  updated_at: "t", kind: "character_closeup", gcs_url: "https://x/rina-face.png",
+};
 const WORK = {
   node_id: "nd_w", type: "work", owner_uid: "u", version: 1, order: 0,
   updated_at: "t", title: "달빛 아래", refs: [{ node_id: "nd_c1" }, { node_id: "nd_c2" }],
@@ -82,6 +86,40 @@ describe("캐릭터 관계도", () => {
     const { container } = renderGraph([RINA, SERA, WORK]);
     await screen.findByText("달빛 아래");
     expect(container.querySelectorAll("line.edge-hostile")).toHaveLength(1);
+  });
+
+  it("클로즈업이 있으면 노드에 얼굴을 세운다", async () => {
+    const withFace = { ...RINA, static: { ...RINA.static, closeup_image: "nd_face" } };
+    const { container } = renderGraph([withFace, SERA, FACE, WORK]);
+    await screen.findByText("달빛 아래");
+
+    const faces = container.querySelectorAll("image");
+    expect(faces).toHaveLength(1);
+    expect(faces[0].getAttribute("href")).toBe("https://x/rina-face.png");
+  });
+
+  it("얼굴이 있어도 이름은 남는다", async () => {
+    // 얼굴만으로는 누구인지 말하지 못하고, 그림이 없는 인물과 나란히 읽혀야 한다.
+    const withFace = { ...RINA, static: { ...RINA.static, closeup_image: "nd_face" } };
+    renderGraph([withFace, SERA, FACE, WORK]);
+    expect(await screen.findByText("리나")).toBeInTheDocument();
+    expect(screen.getByText("세라")).toBeInTheDocument();
+  });
+
+  it("클로즈업이 없으면 노드는 그냥 원이다", async () => {
+    const { container } = renderGraph([RINA, SERA, WORK]);
+    await screen.findByText("달빛 아래");
+    expect(container.querySelectorAll("image")).toHaveLength(0);
+    expect(container.querySelectorAll("circle.graph-node")).toHaveLength(2);
+  });
+
+  it("가리키는 에셋이 사라졌으면 이름만 남는다", async () => {
+    // 에셋을 지운 뒤에도 인물에는 참조가 남는다 — 깨진 그림을 세우지 않는다.
+    const dangling = { ...RINA, static: { ...RINA.static, closeup_image: "nd_gone" } };
+    const { container } = renderGraph([dangling, SERA, WORK]);
+    await screen.findByText("달빛 아래");
+    expect(container.querySelectorAll("image")).toHaveLength(0);
+    expect(screen.getByText("리나")).toBeInTheDocument();
   });
 
   it("인물이 둘 미만이면 관계도 대신 그렇다고 말한다", async () => {

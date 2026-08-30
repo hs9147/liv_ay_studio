@@ -45,6 +45,7 @@ export const browserEncodeDeps: EncodeDeps = {
   createCanvas: comicBrowserDeps.createCanvas,
   loadImage: comicBrowserDeps.loadImage,
   isTypeSupported: (type) => MediaRecorder.isTypeSupported(type),
+  isHidden: () => document.hidden,
   createRecorder: (stream, mimeType) => new MediaRecorder(stream, { mimeType }),
   wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };

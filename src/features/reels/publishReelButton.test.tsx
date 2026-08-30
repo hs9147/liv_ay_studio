@@ -44,6 +44,7 @@ function deps(supported = ["video/webm"]): EncodeDeps {
     isTypeSupported: (t) => supported.includes(t),
     createRecorder: () => recorder as unknown as MediaRecorder,
     loadImage: vi.fn(async () => undefined),
+  isHidden: () => false,
     wait: async () => {},
   };
 }

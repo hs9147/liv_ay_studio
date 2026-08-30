@@ -55,13 +55,16 @@ function sizeOf(image: CanvasImageSource): { width: number; height: number } | n
 }
 
 /**
- * 구역을 그림으로 채운다 — **늘리지 않고 잘라서.**
+ * 상자를 그림으로 채운다 — **늘리지 않고 잘라서.**
  *
  * 구역은 컷마다 비율이 다르다(한 줄을 통으로 쓰는 컷은 납작하고, 반쪽 컷은 세로로 길다).
  * 그 상자에 그림을 맞춰 늘리면 인물이 찌그러지고, 무엇보다 미리보기(`object-fit: cover`)와
  * 다른 그림이 올라간다. 자르는 쪽이 두 화면을 같게 만든다.
+ *
+ * 쇼츠도 이 함수를 쓴다(9:16 프레임). 같은 배경 에셋이 웹툰에서는 잘리고 쇼츠에서는
+ * 늘어나면, 작가는 어느 쪽이 자기가 고른 그림인지 알 수 없다.
  */
-function drawCover(
+export function drawCover(
   ctx: CanvasRenderingContext2D,
   image: CanvasImageSource,
   box: { x: number; y: number; width: number; height: number },

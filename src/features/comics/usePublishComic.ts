@@ -118,10 +118,15 @@ export function usePublishComic(
 
       onPhase?.("uploading");
       // 바이트는 서버를 지나지 않는다 — 서명 URL로 GCS에 곧장 간다.
-      await Promise.all(grant.items.map(async (item, i) => {
+      //
+      // 짝은 **`page_no`로** 짓는다. 배열 순서가 곧 장 번호라고 가정하면, 서버가 순서를
+      // 바꿔 돌려주는 날 장이 뒤섞인 웹툰이 조용히 발행된다.
+      await Promise.all(grant.items.map(async (item) => {
+        const page = pages[item.page_no - 1];
+        if (!page) throw new Error(`PAGE_${item.page_no}`);
         const res = await fetch(item.url, {
           method: "PUT",
-          body: pages[i],
+          body: page,
           headers: {
             "Content-Type": grant.content_type,
             "x-goog-content-length-range": `${item.bytes},${item.bytes}`,

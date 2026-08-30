@@ -633,8 +633,9 @@
     "publish": "Send to universe",
     "publishFailed": "Could not send it.",
     "publishUnsupported": "This browser cannot produce a video. Try another one.",
+    "publishHidden": "Recording stopped because the tab was hidden. Try again with this tab visible.",
     "publishDone": "Sent (publish {{publishNo}}) — open it in the universe app.",
-    "encodingTakes": "Recording runs in real time — about {{seconds}}s. Keep this tab open.",
+    "encodingTakes": "Recording runs in real time — about {{seconds}}s. Keep this tab visible (switching tabs stops it).",
     "publishPhase": {
       "encoding": "Recording…",
       "uploading": "Uploading…",

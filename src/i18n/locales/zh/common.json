@@ -633,8 +633,9 @@
     "publish": "发送到 universe",
     "publishFailed": "发送失败。",
     "publishUnsupported": "当前浏览器无法生成视频，请换一个浏览器。",
+    "publishHidden": "标签页被隐藏，录制已中止。请保持本标签页可见后重试。",
     "publishDone": "已发送（第 {{publishNo}} 次）— 请在 universe 应用中公开。",
-    "encodingTakes": "录制为实时进行 — 约需 {{seconds}} 秒，请勿关闭标签页。",
+    "encodingTakes": "录制是实时的 — 约需 {{seconds}} 秒。请保持本标签页可见（切换标签会中断）。",
     "publishPhase": {
       "encoding": "录制中…",
       "uploading": "上传中…",

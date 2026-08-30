@@ -633,8 +633,9 @@
     "publish": "universe へ送る",
     "publishFailed": "送れませんでした。",
     "publishUnsupported": "このブラウザでは動画を作れません。別のブラウザでお試しください。",
+    "publishHidden": "タブが隠れたため録画を中止しました。このタブを表示したまま再試行してください。",
     "publishDone": "送りました（{{publishNo}}回目）— 公開は universe アプリで。",
-    "encodingTakes": "録画は実時間です — 約 {{seconds}} 秒かかります。タブを閉じないでください。",
+    "encodingTakes": "録画はリアルタイムです — 約 {{seconds}} 秒かかります。このタブを表示したままにしてください（他のタブに移ると中断します）。",
     "publishPhase": {
       "encoding": "録画中…",
       "uploading": "アップロード中…",

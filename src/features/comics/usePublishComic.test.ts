@@ -21,6 +21,26 @@ const CUTS: Cut[] = [
   { cut_id: "cut_2", background: null, characters: [], bubbles: [] },
 ];
 
+/** 장마다 다른 바이트를 굽는다 — 어느 장이 어디로 올라갔는지 보려면 구분이 되어야 한다. */
+function numberedDeps(): RenderDeps {
+  let page = 0;
+  const d = deps();
+  d.createCanvas = () => {
+    // 크기로 구분한다 — jsdom의 Blob에는 text()가 없다.
+    const body = "x".repeat(++page);
+    return {
+      getContext: () => ({
+        save: () => {}, restore: () => {}, beginPath: () => {}, rect: () => {},
+        clip: () => {}, fillRect: () => {}, drawImage: () => {}, fillText: () => {},
+        measureText: (t: string) => ({ width: t.length * 10 }),
+        fillStyle: "", font: "", textAlign: "start",
+      }),
+      toBlob: (cb: (b: Blob | null) => void) => cb(new Blob([body], { type: "image/webp" })),
+    } as unknown as HTMLCanvasElement;
+  };
+  return d;
+}
+
 function deps(): RenderDeps {
   return {
     createCanvas: () => ({
@@ -55,13 +75,13 @@ function grantFor(count: number) {
 }
 
 describe("웹툰 발행", () => {
-  let puts: { url: string; headers: Record<string, string> }[];
+  let puts: { url: string; headers: Record<string, string>; body: Blob }[];
 
   beforeEach(() => {
     vi.restoreAllMocks();
     puts = [];
     vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
-      puts.push({ url, headers: init.headers as Record<string, string> });
+      puts.push({ url, headers: init.headers as Record<string, string>, body: init.body as Blob });
       return { ok: true, status: 200 } as Response;
     }));
   });
@@ -84,6 +104,25 @@ describe("웹툰 발행", () => {
     const [, init] = vi.mocked(api).mock.calls[0];
     expect(JSON.parse(String(init?.body)).sizes).toEqual([10, 10]);
     expect(puts).toHaveLength(2);
+  });
+
+  it("장은 page_no로 짝짓는다 — 응답 순서를 믿지 않는다", async () => {
+    // 배열 순서를 장 번호로 가정하면, 서버가 순서를 바꿔 돌려주는 날 장이 뒤섞인
+    // 웹툰이 조용히 발행된다.
+    const reversed = grantFor(2);
+    reversed.items.reverse();
+    vi.mocked(api).mockImplementation(async (path: string) =>
+      path.includes("/uploads/comic-pages")
+        ? reversed
+        : { content_id: "comic_1", publish_no: 1, page_count: 2 });
+
+    const { result } = renderHook(() => usePublishComic(numberedDeps()), { wrapper });
+    result.current.mutate({ workNodeId: "nd_w", cuts: CUTS, layout: "webtoon", byId: new Map() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const sent = new Map(puts.map((p) => [p.url, p.body.size]));
+    expect(sent.get("https://signed.example/p1")).toBe(1);   // 1장
+    expect(sent.get("https://signed.example/p2")).toBe(2);   // 2장
   });
 
   it("올린 자리를 발행에 그대로 넘긴다", async () => {

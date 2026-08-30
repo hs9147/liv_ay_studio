@@ -34,6 +34,10 @@ export function PublishReelButton({
     if (publish.error instanceof Error && publish.error.message === "UNSUPPORTED") {
       return t("reels.publishUnsupported");
     }
+    // 탭이 숨어 녹화를 끊은 경우. 실패라고만 하면 작가는 원인을 못 찾는다.
+    if (publish.error instanceof Error && publish.error.message === "HIDDEN") {
+      return t("reels.publishHidden");
+    }
     return t("reels.publishFailed");
   };
 

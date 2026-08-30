@@ -25,12 +25,14 @@ function fakeCtx() {
     calls,
     ctx: {
       fillRect: rec("fillRect"), drawImage: rec("drawImage"), fillText: rec("fillText"),
+      // 글자 하나를 20px로 친다 — 줄바꿈 규칙만 보면 되므로 실제 폭은 필요 없다.
+      measureText: (t: string) => ({ width: t.length * 20 }),
       fillStyle: "", font: "", textAlign: "start",
     } as unknown as CanvasRenderingContext2D,
   };
 }
 
-function fakeDeps(supported: string[]) {
+function fakeDeps(supported: string[], hidden: () => boolean = () => false) {
   const started: string[] = [];
   const recorder = {
     ondataavailable: null as ((e: { data: Blob }) => void) | null,
@@ -53,6 +55,7 @@ function fakeDeps(supported: string[]) {
         return recorder as unknown as MediaRecorder;
       },
       loadImage: vi.fn(async () => undefined),
+      isHidden: hidden,
       wait: async () => {},   // 실제로 기다리면 시험이 몇 초씩 걸린다
     },
   };
@@ -94,6 +97,42 @@ describe("샷 그리기", () => {
     expect(calls.some((c) => c.fn === "fillText")).toBe(false);
   });
 
+  it("배경을 늘리지 않고 잘라 채운다 — 웹툰과 같은 규칙", () => {
+    const { ctx, calls } = fakeCtx();
+    // 가로로 넓은 그림을 9:16 프레임에 — 늘리면 인물이 찌그러진다.
+    const wide = { naturalWidth: 1600, naturalHeight: 900 } as unknown as CanvasImageSource;
+    drawShot(ctx, shot(), { background: wide, actors: new Map() });
+    const [, x, y, w, h] = calls.find((c) => c.fn === "drawImage")!.args as number[];
+    expect(h).toBeCloseTo(FRAME_HEIGHT);                 // 세로를 채우고
+    expect(w).toBeCloseTo(FRAME_HEIGHT * 1600 / 900);    // 남는 폭은 잘라 낸다
+    expect(x).toBeCloseTo((FRAME_WIDTH - w) / 2);
+    expect(y).toBeCloseTo(0);
+  });
+
+  it("긴 자막을 접는다 — 프레임 밖으로 내보내지 않는다", () => {
+    const { ctx, calls } = fakeCtx();
+    // 글자당 20px · 좌우 여백 40px → 한 줄에 32자. 그보다 길면 접혀야 한다.
+    drawShot(ctx, shot({ text: "가 나 다 라 마 바 사 아 자 차 카 타 파 하 거 너 더 러" }), 
+      { actors: new Map() });
+    const drawn = calls.filter((c) => c.fn === "fillText");
+    expect(drawn.length).toBeGreaterThan(1);
+    for (const call of drawn) {
+      expect((call.args[0] as string).length * 20).toBeLessThanOrEqual(FRAME_WIDTH - 80);
+    }
+  });
+
+  it("자막이 늘어도 아래가 고정이다 — 읽는 눈이 따라다니지 않게", () => {
+    const one = fakeCtx();
+    drawShot(one.ctx, shot({ text: "한 줄" }), { actors: new Map() });
+    const two = fakeCtx();
+    drawShot(two.ctx, shot({ text: "가 나 다 라 마 바 사 아 자 차 카 타 파 하 거 너 더 러" }),
+      { actors: new Map() });
+
+    const lastY = (c: typeof one) =>
+      (c.calls.filter((x) => x.fn === "fillText").at(-1)!.args[2] as number);
+    expect(lastY(two)).toBeCloseTo(lastY(one));
+  });
+
   it("배경을 프레임 가득 그린다", () => {
     const { ctx, calls } = fakeCtx();
     const bg = {} as CanvasImageSource;
@@ -116,6 +155,18 @@ describe("영상 굽기", () => {
     const { deps } = fakeDeps(["video/webm"]);
     const out = await encodeReel([shot({ seconds: 3 }), shot({ seconds: 4.5 })], noImages, deps);
     expect(out.declaredDurationSeconds).toBe(7.5);
+  });
+
+  it("탭이 숨으면 녹화를 버리고 그렇다고 말한다", async () => {
+    // 숨은 탭에서 나온 파일은 얼어붙어 있을 수 있고, 서버는 그것을 못 잡는다.
+    const { deps } = fakeDeps(["video/mp4"], () => true);
+    await expect(encodeReel([shot()], noImages, deps)).rejects.toThrow("HIDDEN");
+  });
+
+  it("숨은 채로 시작하면 아예 굽지 않는다", async () => {
+    const { deps, started } = fakeDeps(["video/mp4"], () => true);
+    await expect(encodeReel([shot()], noImages, deps)).rejects.toThrow("HIDDEN");
+    expect(started).toEqual([]);   // 녹화기를 만들지도 않는다
   });
 
   it("샷이 없으면 굽지 않는다", async () => {

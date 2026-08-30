@@ -7,11 +7,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
-import { nodeLabel, useNodes } from "../nodes/useNodes";
+import { ScenePicker } from "../nodes/ScenePicker";
+import { StudioNode, nodeLabel, useNodes } from "../nodes/useNodes";
 import { ComicsPreview } from "./ComicsPreview";
 import { workCuts } from "./ComicsScreen";
 import { PublishComicButton } from "./PublishComicButton";
-import { ComicLayout, LAYOUTS, layoutOf } from "./cuts";
+import { ComicLayout, Cut, LAYOUTS, layoutOf } from "./cuts";
+
+/** 이 씬이 이미 가진 컷 수 — 어디까지 그렸는지가 고르는 자리에서 보여야 한다. */
+const cutCount = (scene: StudioNode) => ((scene.cuts as Cut[] | undefined) ?? []).length;
 
 export function ComicsWorkScreen() {
   const { t } = useTranslation();
@@ -33,6 +37,9 @@ export function ComicsWorkScreen() {
     <section className="comics-work">
       <Link to="/comics">{t("comics.title")}</Link>
       <h2>{nodeLabel(work) || work.node_id}</h2>
+
+      {/* 고르는 쪽이 위, 확인하는 쪽이 아래 — 만들러 왔다면 먼저 만날 것이 길이다. */}
+      <ScenePicker work={work} all={all ?? []} countOf={cutCount} countKey="comics.cuts" />
 
       <div className="comics-layout">
         {LAYOUTS.map((l) => (

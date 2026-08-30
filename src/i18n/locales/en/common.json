@@ -177,6 +177,15 @@
       "actions": "Actions"
     }
   },
+  "scenePicker": {
+    "title": "Pick where to work",
+    "description": "Pick an event in this work, then make images and video in one of its scenes.",
+    "empty": "This work has no events and no scenes.",
+    "noEvent": "No event",
+    "sceneCount": "{{count}} scenes",
+    "pickEvent": "Pick an event.",
+    "noScenes": "No scenes are tied to this event."
+  },
   "work": {
     "refTitle": "Source updates",
     "refNone": "No updates to apply.",
@@ -555,7 +564,7 @@
     "cuts": "{{count}} cuts",
     "noCutsYet": "No cuts — draft them in the scene editor.",
     "noCuts": "Nothing to show yet.",
-    "preview": "Preview",
+    "open": "Open",
     "page": "Page {{page}}",
     "workNotFound": "That work was not found.",
     "layoutPreviewOnly": "Switching here only changes what you see — the saved choice lives in the list.",
@@ -619,7 +628,7 @@
     "seconds": "{{seconds}}s",
     "at": "{{start}}s",
     "overLimit": "Over {{limit}}s — that is the usual shorts length.",
-    "preview": "Preview",
+    "open": "Open",
     "workNotFound": "That work was not found.",
     "publish": "Send to universe",
     "publishFailed": "Could not send it.",

@@ -177,6 +177,15 @@
       "actions": "操作"
     }
   },
+  "scenePicker": {
+    "title": "作る場所を選ぶ",
+    "description": "作品の中の出来事を選び、その出来事のシーンで絵と映像を作ります。",
+    "empty": "この作品には出来事もシーンもありません。",
+    "noEvent": "出来事なし",
+    "sceneCount": "シーン {{count}} 件",
+    "pickEvent": "出来事を選んでください。",
+    "noScenes": "この出来事に紐づくシーンがありません。"
+  },
   "work": {
     "refTitle": "元ソース反映",
     "refNone": "反映する更新はありません。",
@@ -555,7 +564,7 @@
     "cuts": "コマ {{count}} 件",
     "noCutsYet": "コマがありません — シーン編集画面で下書きを作ってください。",
     "noCuts": "表示するコマがありません。",
-    "preview": "プレビュー",
+    "open": "開く",
     "page": "{{page}} ページ",
     "workNotFound": "その作品が見つかりませんでした。",
     "layoutPreviewOnly": "ここでの切り替えは表示だけです — 保存は一覧で行います。",
@@ -619,7 +628,7 @@
     "seconds": "{{seconds}} 秒",
     "at": "{{start}} 秒",
     "overLimit": "{{limit}} 秒を超えています — ショートの慣例的な長さです。",
-    "preview": "プレビュー",
+    "open": "開く",
     "workNotFound": "その作品が見つかりませんでした。",
     "publish": "universe へ送る",
     "publishFailed": "送れませんでした。",

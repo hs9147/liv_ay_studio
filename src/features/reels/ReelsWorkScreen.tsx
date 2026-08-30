@@ -9,7 +9,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { CutFrame } from "../comics/ComicsPreview";
-import { nodeLabel, useNodes } from "../nodes/useNodes";
+import { ScenePicker } from "../nodes/ScenePicker";
+import { StudioNode, nodeLabel, useNodes } from "../nodes/useNodes";
 import { PublishReelButton } from "./PublishReelButton";
 import { workShots } from "./ReelsScreen";
 import { SHORTS_LIMIT_SECONDS, Shot, timeline } from "./shots";
@@ -25,6 +26,9 @@ function asCut(shot: Shot) {
       : [],
   };
 }
+
+/** 이 씬이 이미 가진 샷 수. */
+const shotCount = (scene: StudioNode) => ((scene.shots as Shot[] | undefined) ?? []).length;
 
 export function ReelsWorkScreen() {
   const { t } = useTranslation();
@@ -45,6 +49,9 @@ export function ReelsWorkScreen() {
     <section className="reels-work">
       <Link to="/reels">{t("reels.title")}</Link>
       <h2>{nodeLabel(work) || work.node_id}</h2>
+
+      {/* 고르는 쪽이 위, 확인하는 쪽이 아래. */}
+      <ScenePicker work={work} all={all ?? []} countOf={shotCount} countKey="reels.shots" />
 
       {shots.length === 0 ? (
         <p>{t("reels.noShots")}</p>

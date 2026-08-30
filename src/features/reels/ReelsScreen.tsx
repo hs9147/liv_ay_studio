@@ -37,9 +37,9 @@ export function ReelsScreen() {
             <li key={work.node_id}>
               <Link to={`/nodes/${work.node_id}`}>{nodeLabel(work) || work.node_id}</Link>
               <span className="reels-count">{t("reels.shots", { count: shots.length })}</span>
-              {shots.length === 0 ? (
-                <span className="reels-empty">{t("reels.noShotsYet")}</span>
-              ) : (
+              {/* 샷이 없어도 연다 — 여는 곳이 만들러 가는 길의 첫 걸음이다. */}
+              {shots.length === 0 && <span className="reels-empty">{t("reels.noShotsYet")}</span>}
+              {shots.length > 0 && (
                 <>
                   <span className="reels-length">{t("reels.length", { seconds: total })}</span>
                   {total > SHORTS_LIMIT_SECONDS && (
@@ -47,9 +47,9 @@ export function ReelsScreen() {
                       {t("reels.overLimit", { limit: SHORTS_LIMIT_SECONDS })}
                     </span>
                   )}
-                  <Link to={`/reels/${work.node_id}`}>{t("reels.preview")}</Link>
                 </>
               )}
+              <Link to={`/reels/${work.node_id}`}>{t("reels.open")}</Link>
             </li>
           );
         })}

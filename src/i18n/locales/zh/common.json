@@ -177,6 +177,15 @@
       "actions": "操作"
     }
   },
+  "scenePicker": {
+    "title": "选择创作位置",
+    "description": "先选作品中的事件，再在该事件的场景里生成图像与视频。",
+    "empty": "这个作品既没有事件也没有场景。",
+    "noEvent": "无事件",
+    "sceneCount": "{{count}} 个场景",
+    "pickEvent": "请选择事件。",
+    "noScenes": "这个事件下没有场景。"
+  },
   "work": {
     "refTitle": "源更新",
     "refNone": "没有可应用的更新。",
@@ -555,7 +564,7 @@
     "cuts": "{{count}} 个分镜",
     "noCutsYet": "还没有分镜 — 请在场景编辑页生成初稿。",
     "noCuts": "没有可显示的分镜。",
-    "preview": "预览",
+    "open": "打开",
     "page": "第 {{page}} 页",
     "workNotFound": "未找到该作品。",
     "layoutPreviewOnly": "这里的切换只影响查看 — 保存请在列表页操作。",
@@ -619,7 +628,7 @@
     "seconds": "{{seconds}} 秒",
     "at": "第 {{start}} 秒",
     "overLimit": "超过 {{limit}} 秒 — 这是短视频的惯例时长。",
-    "preview": "预览",
+    "open": "打开",
     "workNotFound": "未找到该作品。",
     "publish": "发送到 universe",
     "publishFailed": "发送失败。",

@@ -177,6 +177,15 @@
       "actions": "동작"
     }
   },
+  "scenePicker": {
+    "title": "만들 자리 고르기",
+    "description": "작품 안의 사건을 고르고, 그 사건의 씬에서 그림과 영상을 만듭니다.",
+    "empty": "이 작품에 사건도 씬도 없습니다.",
+    "noEvent": "사건 없음",
+    "sceneCount": "씬 {{count}}개",
+    "pickEvent": "사건을 고르세요.",
+    "noScenes": "이 사건에 묶인 씬이 없습니다."
+  },
   "work": {
     "refTitle": "원본 소스 반영",
     "refNone": "반영할 업데이트가 없습니다.",
@@ -555,7 +564,7 @@
     "cuts": "컷 {{count}}개",
     "noCutsYet": "컷이 없습니다 — 씬 편집 화면에서 초벌을 만드세요.",
     "noCuts": "볼 컷이 없습니다.",
-    "preview": "미리보기",
+    "open": "열기",
     "page": "{{page}}장",
     "workNotFound": "그 작품을 찾지 못했습니다.",
     "layoutPreviewOnly": "여기서 바꾼 레이아웃은 보기용입니다 — 저장은 목록에서 합니다.",
@@ -619,7 +628,7 @@
     "seconds": "{{seconds}}초",
     "at": "{{start}}초",
     "overLimit": "{{limit}}초를 넘었습니다 — 쇼츠 관례 길이입니다.",
-    "preview": "미리보기",
+    "open": "열기",
     "workNotFound": "그 작품을 찾지 못했습니다.",
     "publish": "universe로 보내기",
     "publishFailed": "보내지 못했습니다.",

@@ -73,13 +73,22 @@ describe("웹툰·코믹스 목록", () => {
     expect(screen.getByText(i18n.t("comics.cuts", { count: 0 }))).toBeInTheDocument();
   });
 
-  it("컷이 없는 작품에는 미리보기 대신 어디서 만드는지 말한다", async () => {
+  it("컷이 없어도 열린다 — 여는 곳이 만들러 가는 길의 첫 걸음이다", async () => {
+    // 컷이 없다고 문을 잠그면 작가는 씬을 이름으로 짚으러 노드 목록으로 나가야 한다.
     server();
     renderScreen();
 
     await waitFor(() => expect(screen.getByText("아직 씬만")).toBeInTheDocument());
     expect(screen.getByText(i18n.t("comics.noCutsYet"))).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: i18n.t("comics.preview") })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: i18n.t("comics.open") })).toHaveLength(2);
+  });
+
+  it("레이아웃은 컷이 있는 작품에만 고를 것이 생긴다", async () => {
+    server();
+    renderScreen();
+
+    await waitFor(() => expect(screen.getByText("아직 씬만")).toBeInTheDocument());
+    expect(screen.getAllByRole("button", { name: i18n.t("comics.layout.webtoon") })).toHaveLength(1);
   });
 
   it("레이아웃을 고르면 나머지 발행 설정을 들고 저장한다", async () => {

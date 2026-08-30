@@ -69,15 +69,11 @@ export function ComicsScreen() {
             <li key={work.node_id}>
               <Link to={`/nodes/${work.node_id}`}>{nodeLabel(work) || work.node_id}</Link>
               <span className="comics-count">{t("comics.cuts", { count: cuts.length })}</span>
-              {cuts.length === 0 ? (
-                // 빈 미리보기를 열어 주는 대신 어디서 만드는지 말한다.
-                <span className="comics-empty">{t("comics.noCutsYet")}</span>
-              ) : (
-                <>
-                  <LayoutPicker work={work} />
-                  <Link to={`/comics/${work.node_id}`}>{t("comics.preview")}</Link>
-                </>
-              )}
+              {/* 컷이 없어도 연다 — 여는 곳이 **만들러 가는 길의 첫 걸음**이기 때문이다
+                  (작품 → 사건 → 씬). 레이아웃은 컷이 있어야 고를 것이 생긴다. */}
+              {cuts.length === 0 && <span className="comics-empty">{t("comics.noCutsYet")}</span>}
+              {cuts.length > 0 && <LayoutPicker work={work} />}
+              <Link to={`/comics/${work.node_id}`}>{t("comics.open")}</Link>
             </li>
           );
         })}

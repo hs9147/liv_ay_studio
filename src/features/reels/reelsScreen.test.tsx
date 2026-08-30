@@ -71,8 +71,10 @@ describe("쇼츠 목록", () => {
     await waitFor(() => expect(screen.getByText("달빛 아래")).toBeInTheDocument());
     expect(screen.getByText(i18n.t("reels.shots", { count: 2 }))).toBeInTheDocument();
     expect(screen.getByText(i18n.t("reels.length", { seconds: 8 }))).toBeInTheDocument();
-    // 샷이 없는 작품은 미리보기 대신 어디서 만드는지 말한다.
+    // 샷이 없는 작품도 아직 없다고 말하되, 여는 길은 막지 않는다 — 여는 곳이
+    // 만들러 가는 길의 첫 걸음이다(작품 → 사건 → 씬).
     expect(screen.getByText(i18n.t("reels.noShotsYet"))).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: i18n.t("reels.open") })).toHaveLength(2);
   });
 
   it("쇼츠 관례 길이를 넘으면 말해 준다 — 막지는 않는다", async () => {
@@ -86,8 +88,8 @@ describe("쇼츠 목록", () => {
     await waitFor(() =>
       expect(screen.getByText(i18n.t("reels.overLimit", { limit: SHORTS_LIMIT_SECONDS })))
         .toBeInTheDocument());
-    // 넘겼어도 미리보기는 열린다.
-    expect(screen.getByRole("link", { name: i18n.t("reels.preview") })).toBeInTheDocument();
+    // 넘겼어도 작품은 열린다.
+    expect(screen.getByRole("link", { name: i18n.t("reels.open") })).toBeInTheDocument();
   });
 });
 

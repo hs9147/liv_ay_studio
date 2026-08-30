@@ -44,28 +44,71 @@ export function nodeLabel(node: StudioNode): string {
   }
 }
 
-/** 이 Work가 참조하는 씬 노드 — 씬만, 순서대로.
+export interface SceneGroup {
+  /** 이 집합의 사건. 사건에 묶이지 않은 씬은 null 집합에 모인다. */
+  event: StudioNode | null;
+  scenes: StudioNode[];
+}
+
+const byOrder = (a: StudioNode, b: StudioNode) => (a.order ?? 0) - (b.order ?? 0);
+
+/** 작품 → 사건 → 씬.
+ *
+ *  그림도 영상도 **씬에서** 만들어진다. 만들러 가는 길이 이 셋이고, 길을 두 화면이
+ *  각자 깔면 웹툰에서 보이는 씬과 쇼츠에서 보이는 씬이 달라진다.
+ *
+ *  작품이 refs로 사건을 가리키고(스키마 §2.6), 사건이 scene_refs로 씬을 가리킨다(§2.3).
+ *  씬은 작품이 곧장 가리킬 수도 있다 — 그런 씬은 맨 뒤 「사건 없음」 집합에 모인다.
+ *  두 사건이 같은 씬을 가리키면 **첫 사건에만** 둔다: 같은 씬이 두 번 서면 어느 쪽에서
+ *  고쳐야 하는지 화면이 답하지 못한다.
+ *
+ *  씬이 없는 사건도 집합으로 남긴다 — 비었다는 것도 작가가 받아야 할 답이다. */
+export function sceneGroups(work: StudioNode, all: StudioNode[]): SceneGroup[] {
+  const byId = new Map(all.map((n) => [n.node_id, n]));
+  const children = refIds(work).map((id) => byId.get(id));
+  const taken = new Set<string>();
+
+  const groups = children
+    .filter((n): n is StudioNode => n?.type === "event")
+    .sort(byOrder)
+    .map((event) => {
+      const scenes = idsIn(event.scene_refs)
+        .map((id) => byId.get(id))
+        .filter((n): n is StudioNode => n?.type === "scene" && !taken.has(n.node_id))
+        .sort(byOrder);
+      for (const scene of scenes) taken.add(scene.node_id);
+      return { event, scenes };
+    });
+
+  const loose = children
+    .filter((n): n is StudioNode => n?.type === "scene" && !taken.has(n.node_id))
+    .sort(byOrder);
+  return loose.length > 0 ? [...groups, { event: null, scenes: loose }] : groups;
+}
+
+/** 이 Work의 씬 — 순서대로, 사건이 데려온 것까지.
  *
  *  책의 챕터도 웹툰의 컷도 여기서 나온다. 두 화면이 각자 참조를 훑으면 "이 작품의 씬"이
  *  두 벌 생기고, 둘이 어긋나는 것은 조용히 일어난다.
  *  (본문은 여기 없다 — 목록 응답에 씬 본문은 실리지 않는다. 본문이 필요한 쪽은
  *  노드를 하나씩 읽는다.) */
 export function workScenes(work: StudioNode, all: StudioNode[]): StudioNode[] {
-  const refs = (work.refs as { node_id: string }[] | undefined) ?? [];
-  const byId = new Map(all.map((n) => [n.node_id, n]));
-  return refs
-    .map((r) => byId.get(r.node_id))
-    .filter((n): n is StudioNode => n?.type === "scene")
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  // 이어 붙이는 순서는 사건 순이 아니라 씬 순(order)이다 — 책의 챕터 순서가 그렇게
+  // 정해져 있었고, 사건을 도입했다고 이미 낸 책의 차례가 바뀌면 안 된다.
+  return sceneGroups(work, all).flatMap((g) => g.scenes).sort(byOrder);
 }
 
-/** work 노드의 refs → 자식 node_id. `[{node_id}]` 꼴이지만 문자열로 저장된 것도 받는다. */
-export function refIds(node: StudioNode): string[] {
-  const refs = node.refs;
-  if (!Array.isArray(refs)) return [];
-  return refs
+/** 참조 목록 → node_id. `[{node_id}]` 꼴이지만 문자열로 저장된 것도 받는다. */
+function idsIn(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
     .map((r) => (typeof r === "string" ? r : (r as { node_id?: string })?.node_id))
     .filter((id): id is string => typeof id === "string");
+}
+
+/** work 노드의 refs → 자식 node_id. */
+export function refIds(node: StudioNode): string[] {
+  return idsIn(node.refs);
 }
 
 /** 노드 → 그를 가리키는 작품들(order 순). 작품 자신도 자기 이름으로 묶인다.

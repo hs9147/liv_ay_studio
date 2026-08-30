@@ -6,13 +6,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../shared/firebase", () => ({ auth: { currentUser: null } }));
 vi.mock("../../shared/api/client", async (importOriginal) => {
   const mod = await importOriginal<typeof import("../../shared/api/client")>();
-  return { ...mod, api: vi.fn() };
+  return { ...mod, api: vi.fn(), apiBlob: vi.fn() };
 });
 
-import { ApiError, api } from "../../shared/api/client";
+import { ApiError, api, apiBlob } from "../../shared/api/client";
 import i18n from "../../i18n";
 import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps } from "./encodeReel";
+import { MixDeps, MixContext, voiceCoins } from "./mixReel";
 import { PublishReelButton } from "./PublishReelButton";
 import { Shot } from "./shots";
 
@@ -42,8 +43,8 @@ function deps(supported = ["video/webm"]): EncodeDeps {
         measureText: (t: string) => ({ width: t.length * 20 }),
         fillStyle: "", font: "", textAlign: "start",
       }),
-      captureStream: () => ({}) as MediaStream,
     }) as unknown as HTMLCanvasElement,
+    captureStream: () => ({}) as MediaStream,
     isTypeSupported: (t) => supported.includes(t),
     createRecorder: () => recorder as unknown as MediaRecorder,
     loadImage: vi.fn(async () => undefined),
@@ -53,11 +54,32 @@ function deps(supported = ["video/webm"]): EncodeDeps {
   };
 }
 
-function renderButton(shots = SHOTS, d = deps()) {
+/** 소리 계획을 받아 적는 가짜 믹서 — 브라우저 오디오는 jsdom에 없다. */
+function mixDeps(): MixDeps & { starts: number[] } {
+  const starts: number[] = [];
+  return {
+    starts,
+    createContext: () => ({
+      currentTime: 0,
+      decodeAudioData: async () => ({}) as AudioBuffer,
+      createBufferSource: () => ({
+        buffer: null, loop: false, connect: () => {},
+        start: (when: number) => { starts.push(when); },
+      }),
+      createGain: () => ({ gain: { value: 1 }, connect: () => {} }),
+      createMediaStreamDestination: () => ({
+        stream: { getAudioTracks: () => [{} as MediaStreamTrack] } as unknown as MediaStream,
+      }),
+      close: async () => {},
+    }) as MixContext,
+  };
+}
+
+function renderButton(shots = SHOTS, d = deps(), m: MixDeps = mixDeps()) {
   const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <PublishReelButton work={WORK} shots={shots} byId={new Map()} deps={d} />
+      <PublishReelButton work={WORK} shots={shots} byId={new Map()} deps={d} mixDeps={m} />
     </QueryClientProvider>,
   );
 }
@@ -72,6 +94,9 @@ describe("쇼츠 발행 버튼", () => {
     await i18n.changeLanguage("ko");
     vi.restoreAllMocks();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200 }) as Response));
+    // 음성은 기본으로 켜져 있다 — 부르지 않는 시험에서도 길은 열어 둔다.
+    vi.mocked(apiBlob).mockResolvedValue(
+      { arrayBuffer: async () => new ArrayBuffer(8) } as unknown as Blob);
   });
 
   it("샷이 없으면 누를 수 없다", () => {
@@ -123,5 +148,67 @@ describe("쇼츠 발행 버튼", () => {
 
     expect(await screen.findByRole("alert"))
       .toHaveTextContent(i18n.t("reels.publishError.UNIVERSE_UPLOAD_MISSING"));
+  });
+});
+
+describe("쇼츠 음성", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("ko");
+    vi.restoreAllMocks();
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200 }) as Response));
+    vi.mocked(apiBlob).mockResolvedValue(
+      { arrayBuffer: async () => new ArrayBuffer(8) } as unknown as Blob);
+  });
+
+  it("누르기 전에 코인 값을 말한다 — 상한으로", () => {
+    // 캐시에 맞으면 덜 받는다. 덜 받는 것은 말해도 되지만 더 받는 것은 말하면 안 된다.
+    renderButton();
+    expect(screen.getByText(i18n.t("reels.voice", { coins: voiceCoins(SHOTS) })))
+      .toBeInTheDocument();
+  });
+
+  it("말이 있는 샷마다 음성을 청한다", async () => {
+    vi.mocked(api).mockImplementation(async (path: string) =>
+      path.includes("/uploads/") ? grant : { content_id: "reel_1", publish_no: 1 });
+    renderButton();
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
+
+    await screen.findByText(/universe/);
+    const calls = vi.mocked(apiBlob).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0]).toBe("/api/v1/audio/tts");
+    expect(JSON.parse(String(calls[0][1]?.body)).text).toBe("안녕");
+  });
+
+  it("음성을 끄면 코인을 쓰지 않는다", async () => {
+    vi.mocked(api).mockImplementation(async (path: string) =>
+      path.includes("/uploads/") ? grant : { content_id: "reel_1", publish_no: 1 });
+    renderButton();
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
+
+    await screen.findByText(/universe/);
+    expect(apiBlob).not.toHaveBeenCalled();
+  });
+
+  it("코인이 모자라면 어디서 막혔는지 말한다", async () => {
+    vi.mocked(apiBlob).mockRejectedValue(new ApiError("INSUFFICIENT_COINS", 402));
+    renderButton();
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
+
+    expect(await screen.findByRole("alert"))
+      .toHaveTextContent(i18n.t("reels.voiceInsufficientCoin"));
+  });
+
+  it("너무 긴 대사는 음성 없이 나간다고 미리 말한다", () => {
+    const long = [{ ...SHOTS[0], text: "가".repeat(501) }];
+    renderButton(long);
+    expect(screen.getByText(i18n.t("reels.voiceTooLong", { count: 1, max: 500 })))
+      .toBeInTheDocument();
+  });
+
+  it("말이 하나도 없으면 음성 고르개를 두지 않는다", () => {
+    renderButton([{ ...SHOTS[0], text: "" }]);
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });

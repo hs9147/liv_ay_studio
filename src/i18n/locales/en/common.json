@@ -634,9 +634,13 @@
     "publishFailed": "Could not send it.",
     "publishUnsupported": "This browser cannot produce a video. Try another one.",
     "publishHidden": "Recording stopped because the tab was hidden. Try again with this tab visible.",
+    "voice": "Add voice (up to {{coins}} coins)",
+    "voiceTooLong": "{{count}} shots exceed {{max}} characters and will go out without voice.",
+    "voiceInsufficientCoin": "Not enough coins to synthesize the voice.",
     "publishDone": "Sent (publish {{publishNo}}) — open it in the universe app.",
     "encodingTakes": "Recording runs in real time — about {{seconds}}s. Keep this tab visible (switching tabs stops it).",
     "publishPhase": {
+      "voicing": "Synthesizing voice…",
       "encoding": "Recording…",
       "uploading": "Uploading…",
       "publishing": "Publishing…"

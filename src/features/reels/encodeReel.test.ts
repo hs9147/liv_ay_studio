@@ -52,10 +52,8 @@ function fakeDeps(supported: string[], hidden: () => boolean = () => false) {
   return {
     started,
     deps: {
-      createCanvas: () => ({
-        getContext: () => fakeCtx().ctx,
-        captureStream: () => ({}) as MediaStream,
-      }) as unknown as HTMLCanvasElement,
+      createCanvas: () => ({ getContext: () => fakeCtx().ctx }) as unknown as HTMLCanvasElement,
+      captureStream: () => ({}) as MediaStream,
       isTypeSupported: (t: string) => supported.includes(t),
       createRecorder: (_s: MediaStream, type: string) => {
         started.push(type);

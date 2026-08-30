@@ -1257,6 +1257,16 @@ textarea {
   aspect-ratio: 9 / 16;
 }
 
+/* 음성 고르개 — 코인이 드는 선택이라 버튼 옆에 값과 함께 붙는다. */
+.reel-voice {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-left: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
 /* 길이 비율 막대 — 어느 샷이 화면을 오래 잡는지는 숫자보다 폭이 빠르다. */
 .reel-timeline {
   display: flex;

@@ -38,24 +38,30 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       ...init?.headers,
     },
   });
-  if (!res.ok) {
-    let detail: unknown;
-    try {
-      detail = (await res.json()).detail;
-    } catch {
-      detail = undefined;
-    }
-    if (detail && typeof detail === "object" && "code" in detail) {
-      const d = detail as { code: string; params?: Record<string, unknown> };
-      throw new ApiError(d.code, res.status, d.params ?? {}, requestId);
-    }
-    throw new ApiError("HTTP_ERROR", res.status, { detail }, requestId);
-  }
+  if (!res.ok) await throwFromResponse(res, requestId);
   return res.json() as Promise<T>;
 }
 
-/** 같은 인증·요청 id 규약으로 바이너리를 받는다 (PDF 등). 오류 처리는 api()와 동일. */
-export async function apiBlob(path: string): Promise<Blob> {
+/** 서버 규약 detail={code, params}를 ApiError로. 못 읽으면 HTTP_ERROR로 물러선다. */
+async function throwFromResponse(res: Response, requestId: string): Promise<never> {
+  let detail: unknown;
+  try {
+    detail = (await res.json()).detail;
+  } catch {
+    detail = undefined;
+  }
+  if (detail && typeof detail === "object" && "code" in detail) {
+    const d = detail as { code: string; params?: Record<string, unknown> };
+    throw new ApiError(d.code, res.status, d.params ?? {}, requestId);
+  }
+  throw new ApiError("HTTP_ERROR", res.status, { detail }, requestId);
+}
+
+/** 같은 인증·요청 id 규약으로 바이너리를 받는다 (PDF·음성 등).
+ *
+ *  오류를 api()와 **같은 규약으로** 푼다 — TTS는 코인이 모자라면 402에 코드를 실어
+ *  보내는데, 그것을 HTTP_ERROR로 뭉개면 화면이 "왜 안 되는지"를 말할 수 없다. */
+export async function apiBlob(path: string, init?: RequestInit): Promise<Blob> {
   const user = auth.currentUser;
   if (!user) {
     throw new ApiError("AUTH_REQUIRED", 401);
@@ -63,10 +69,14 @@ export async function apiBlob(path: string): Promise<Blob> {
   const token = await user.getIdToken();
   const requestId = newRequestId();
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { Authorization: `Bearer ${token}`, "X-Request-Id": requestId },
+    ...init,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "X-Request-Id": requestId,
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
   });
-  if (!res.ok) {
-    throw new ApiError("HTTP_ERROR", res.status, {}, requestId);
-  }
+  if (!res.ok) await throwFromResponse(res, requestId);
   return res.blob();
 }

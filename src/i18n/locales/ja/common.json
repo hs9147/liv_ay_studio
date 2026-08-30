@@ -634,9 +634,13 @@
     "publishFailed": "送れませんでした。",
     "publishUnsupported": "このブラウザでは動画を作れません。別のブラウザでお試しください。",
     "publishHidden": "タブが隠れたため録画を中止しました。このタブを表示したまま再試行してください。",
+    "voice": "音声を入れる (最大 {{coins}} コイン)",
+    "voiceTooLong": "{{max}} 文字を超えるショット {{count}} 件は音声なしで出ます。",
+    "voiceInsufficientCoin": "コインが不足して音声を作れませんでした。",
     "publishDone": "送りました（{{publishNo}}回目）— 公開は universe アプリで。",
     "encodingTakes": "録画はリアルタイムです — 約 {{seconds}} 秒かかります。このタブを表示したままにしてください（他のタブに移ると中断します）。",
     "publishPhase": {
+      "voicing": "音声を生成中…",
       "encoding": "録画中…",
       "uploading": "アップロード中…",
       "publishing": "発行中…"

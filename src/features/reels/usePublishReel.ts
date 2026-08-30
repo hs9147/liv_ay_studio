@@ -2,13 +2,15 @@
 // 산출물이 파일 하나일 뿐이다(업로드 스키마 v1 §2).
 import { useMutation } from "@tanstack/react-query";
 
-import { api } from "../../shared/api/client";
+import { api, apiBlob } from "../../shared/api/client";
+import { themeBgmOf } from "../nodes/AudioPanel";
 import { browserDeps as comicBrowserDeps } from "../comics/usePublishComic";
 import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps, ShotImages, encodeReel } from "./encodeReel";
+import { BGM_ID, MixContext, MixDeps, buildMix, canVoice, planMix } from "./mixReel";
 import { Shot } from "./shots";
 
-export type PublishPhase = "encoding" | "uploading" | "publishing";
+export type PublishPhase = "voicing" | "encoding" | "uploading" | "publishing";
 
 interface Grant {
   session: string;
@@ -47,25 +49,95 @@ export const browserEncodeDeps: EncodeDeps = {
   isTypeSupported: (type) => MediaRecorder.isTypeSupported(type),
   isHidden: () => document.hidden,
   createRecorder: (stream, mimeType) => new MediaRecorder(stream, { mimeType }),
+  captureStream: (canvas, fps, audio) => {
+    const stream = canvas.captureStream(fps);
+    if (audio) stream.addTrack(audio);
+    return stream;
+  },
   wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now: () => performance.now(),
 };
 
+export const browserMixDeps: MixDeps = {
+  createContext: () => new AudioContext() as unknown as MixContext,
+};
+
+/** 작품이 고른 테마 BGM의 바이트.
+ *
+ *  못 받으면 `undefined`다 — **소리 하나 때문에 발행을 멈추지 않는다.** 트랙 CDN에
+ *  CORS가 없으면 여기서 조용히 비고, 영상은 음성만 싣고 나간다. */
+async function fetchBgm(work: StudioNode): Promise<ArrayBuffer | undefined> {
+  const track = themeBgmOf(work);
+  if (!track?.url) return undefined;
+  try {
+    const res = await fetch(track.url);
+    return res.ok ? await res.arrayBuffer() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 작품의 언어 — TTS가 어느 말로 읽을지의 근거. */
+function localeOf(work: StudioNode): string {
+  return typeof work.primary_locale === "string" ? work.primary_locale : "ko";
+}
+
+/**
+ * 샷별 음성. **코인이 든다**(캐시에 맞으면 서버가 받지 않는다).
+ *
+ * 한 건씩 부른다 — 서버가 같은 키에 잠금을 걸어 중복 과금을 막고 있고, 실패했을 때
+ * 어느 대사에서 멈췄는지도 그래야 남는다. 굽기가 어차피 실시간이라 여기서 아끼는
+ * 몇 초는 큰 값이 아니다.
+ */
+async function synthesizeVoices(shots: Shot[], language: string): Promise<Map<string, ArrayBuffer>> {
+  const voices = new Map<string, ArrayBuffer>();
+  for (const shot of shots) {
+    if (!canVoice(shot)) continue;
+    const wav = await apiBlob("/api/v1/audio/tts", {
+      method: "POST",
+      body: JSON.stringify({ text: shot.text.trim(), language }),
+    });
+    voices.set(shot.shot_id, await wav.arrayBuffer());
+  }
+  return voices;
+}
+
 export interface PublishReelInput {
-  workNodeId: string;
+  work: StudioNode;
   shots: Shot[];
   byId: Map<string, StudioNode>;
+  /** 음성을 넣는가. 코인이 들기 때문에 **작가가 켠다**. */
+  voice: boolean;
 }
 
 export function usePublishReel(
   deps: EncodeDeps = browserEncodeDeps,
   onPhase?: (phase: PublishPhase) => void,
+  mixDeps: MixDeps = browserMixDeps,
 ) {
   return useMutation({
-    mutationFn: async ({ workNodeId, shots, byId }: PublishReelInput) => {
+    mutationFn: async ({ work, shots, byId, voice }: PublishReelInput) => {
+      const workNodeId = work.node_id;
+
+      // 소리를 먼저 모은다 — 녹화가 시작되면 기다릴 자리가 없다.
+      const bytes = new Map<string, ArrayBuffer>();
+      const bgm = await fetchBgm(work);
+      if (bgm) bytes.set(BGM_ID, bgm);
+      if (voice) {
+        onPhase?.("voicing");
+        for (const [id, wav] of await synthesizeVoices(shots, localeOf(work))) bytes.set(id, wav);
+      }
+      const mix = await buildMix(
+        planMix(shots, bytes.has(BGM_ID), [...bytes.keys()].filter((k) => k !== BGM_ID)),
+        bytes,
+        mixDeps,
+      );
+
       onPhase?.("encoding");
       // 굽는 데 실제 시간이 든다 — 샷 길이를 다 합친 만큼 화면 앞에서 기다린다.
-      const reel = await encodeReel(shots, (s) => imagesForShot(s, byId, deps.loadImage), deps);
+      const reel = await encodeReel(
+        shots, (s) => imagesForShot(s, byId, deps.loadImage), deps, mix,
+      ).finally(() => mix?.close());
 
       const grant = await api<Grant>(
         `/api/v1/studio/nodes/${workNodeId}/uploads/reel-video`,

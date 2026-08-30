@@ -634,9 +634,13 @@
     "publishFailed": "发送失败。",
     "publishUnsupported": "当前浏览器无法生成视频，请换一个浏览器。",
     "publishHidden": "标签页被隐藏，录制已中止。请保持本标签页可见后重试。",
+    "voice": "加入配音 (最多 {{coins}} 金币)",
+    "voiceTooLong": "超过 {{max}} 字的 {{count}} 个镜头将不带配音。",
+    "voiceInsufficientCoin": "金币不足，无法生成配音。",
     "publishDone": "已发送（第 {{publishNo}} 次）— 请在 universe 应用中公开。",
     "encodingTakes": "录制是实时的 — 约需 {{seconds}} 秒。请保持本标签页可见（切换标签会中断）。",
     "publishPhase": {
+      "voicing": "生成配音中…",
       "encoding": "录制中…",
       "uploading": "上传中…",
       "publishing": "发布中…"

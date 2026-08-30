@@ -634,9 +634,13 @@
     "publishFailed": "보내지 못했습니다.",
     "publishUnsupported": "이 브라우저는 영상을 만들지 못합니다. 다른 브라우저에서 시도해 주세요.",
     "publishHidden": "탭이 가려져 녹화를 멈췄습니다. 이 탭을 보이는 채로 다시 시도해 주세요.",
+    "voice": "음성 넣기 (최대 {{coins}} 코인)",
+    "voiceTooLong": "{{max}}자를 넘는 샷 {{count}}개는 음성 없이 나갑니다.",
+    "voiceInsufficientCoin": "코인이 부족해 음성을 만들지 못했습니다.",
     "publishDone": "보냈습니다({{publishNo}}회차) — 공개는 universe 앱에서 켜세요.",
     "encodingTakes": "녹화는 실시간입니다 — 약 {{seconds}}초 걸립니다. 이 탭을 보이는 채로 두세요(다른 탭으로 옮기면 끊깁니다).",
     "publishPhase": {
+      "voicing": "음성 만드는 중…",
       "encoding": "영상 굽는 중…",
       "uploading": "올리는 중…",
       "publishing": "발행 중…"

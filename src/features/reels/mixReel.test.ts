@@ -1,0 +1,172 @@
+// 소리 얹기 — 무엇이 몇 초에 어떤 크기로 놓이는가.
+//
+// 브라우저 오디오는 jsdom에 없다. 그래서 계획(planMix)은 값으로 보고, 걷는 일(buildMix)은
+// 가짜 컨텍스트가 받아 적은 것으로 본다.
+import { describe, expect, it } from "vitest";
+
+import {
+  BGM_GAIN,
+  BGM_ID,
+  MixContext,
+  MixSource,
+  VOICE_GAIN,
+  VOICE_MAX_CHARS,
+  buildMix,
+  canVoice,
+  planMix,
+  voiceCoins,
+} from "./mixReel";
+import { Shot } from "./shots";
+
+function shot(id: string, seconds: number, text = "대사"): Shot {
+  return {
+    shot_id: id, cut_id: null, background: null, characters: [],
+    camera: "still", seconds, speaker: null, text,
+  };
+}
+
+/** 부른 것을 받아 적는 가짜 오디오. */
+function fakeMix(decodable = true) {
+  const started: { when: number; loop: boolean; gain: number }[] = [];
+  let closed = false;
+  const gains: number[] = [];
+  const ctx = {
+    currentTime: 100,   // 0이 아니어야 «기준 시각 + 위치»가 검사된다
+    decodeAudioData: async () => {
+      if (!decodable) throw new Error("bad audio");
+      return {} as AudioBuffer;
+    },
+    createBufferSource: (): MixSource => {
+      const source = {
+        buffer: null, loop: false,
+        connect: () => {},
+        start: (when: number) => started.push({ when, loop: source.loop, gain: gains.at(-1) ?? 1 }),
+      };
+      return source;
+    },
+    createGain: () => {
+      const gain = { gain: { value: 1 }, connect: () => {} };
+      // gain은 source 뒤에 만들어지므로, 붙는 순간의 값을 적어 둔다.
+      return new Proxy(gain, {
+        set(target, key, value) {
+          if (key === "value") gains.push(value as number);
+          return Reflect.set(target, key, value);
+        },
+      });
+    },
+    createMediaStreamDestination: () => ({
+      stream: { getAudioTracks: () => [{ kind: "audio" } as MediaStreamTrack] } as unknown as MediaStream,
+    }),
+    close: async () => { closed = true; },
+  } as unknown as MixContext;
+  return { started, ctx, isClosed: () => closed };
+}
+
+describe("무엇을 언제 놓는가", () => {
+  it("BGM은 처음부터 반복해서 깔린다", () => {
+    const [bgm] = planMix([shot("s1", 3)], true, []);
+    expect(bgm).toEqual({ kind: "bgm", id: BGM_ID, atSeconds: 0, gain: BGM_GAIN, loop: true });
+  });
+
+  it("BGM은 대사보다 작다 — 같으면 무엇을 들으라는 것인지 알 수 없다", () => {
+    expect(BGM_GAIN).toBeLessThan(VOICE_GAIN);
+  });
+
+  it("음성은 그 샷이 시작하는 시각에 놓인다", () => {
+    const shots = [shot("s1", 3), shot("s2", 4), shot("s3", 2)];
+    const voices = planMix(shots, false, ["s1", "s2", "s3"]);
+    expect(voices.map((v) => v.atSeconds)).toEqual([0, 3, 7]);
+    expect(voices.every((v) => !v.loop)).toBe(true);
+  });
+
+  it("음성을 못 받은 샷은 자리를 잡지 않는다", () => {
+    const shots = [shot("s1", 3), shot("s2", 4)];
+    expect(planMix(shots, false, ["s2"]).map((v) => v.id)).toEqual(["s2"]);
+  });
+
+  it("BGM도 음성도 없으면 계획이 비어 있다", () => {
+    expect(planMix([shot("s1", 3)], false, [])).toEqual([]);
+  });
+});
+
+describe("음성을 붙일 수 있는 샷", () => {
+  it("말이 없으면 붙이지 않는다", () => {
+    expect(canVoice(shot("s1", 3, "   "))).toBe(false);
+  });
+
+  it("서버가 받는 길이를 넘으면 붙이지 않는다", () => {
+    expect(canVoice(shot("s1", 3, "가".repeat(VOICE_MAX_CHARS)))).toBe(true);
+    expect(canVoice(shot("s1", 3, "가".repeat(VOICE_MAX_CHARS + 1)))).toBe(false);
+  });
+
+  it("코인은 10자당 2 — 올림", () => {
+    expect(voiceCoins([{ text: "가".repeat(11) }])).toBe(4);
+    expect(voiceCoins([{ text: "" }])).toBe(0);
+  });
+});
+
+describe("소리 얹기", () => {
+  const bytes = () => new Map([[BGM_ID, new ArrayBuffer(8)], ["s1", new ArrayBuffer(8)]]);
+
+  it("기준 시각에 위치를 더해 울린다", async () => {
+    const { ctx, started } = fakeMix();
+    const mix = await buildMix(
+      [
+        { kind: "bgm", id: BGM_ID, atSeconds: 0, gain: BGM_GAIN, loop: true },
+        { kind: "voice", id: "s1", atSeconds: 3, gain: VOICE_GAIN, loop: false },
+      ],
+      bytes(),
+      { createContext: () => ctx },
+    );
+    mix!.play();
+
+    // 컨텍스트 시각이 100이므로 100과 103.
+    expect(started.map((s) => s.when)).toEqual([100, 103]);
+    expect(started[0].loop).toBe(true);
+    expect(started[1].loop).toBe(false);
+  });
+
+  it("못 읽는 소리 하나가 발행을 막지 않는다", async () => {
+    const { ctx } = fakeMix(false);
+    const mix = await buildMix(
+      [{ kind: "voice", id: "s1", atSeconds: 0, gain: 1, loop: false }],
+      bytes(),
+      { createContext: () => ctx },
+    );
+    expect(mix).toBeUndefined();   // 얹을 것이 없으면 무성으로 나간다
+  });
+
+  it("바이트가 없는 항목은 건너뛴다", async () => {
+    const { ctx, started } = fakeMix();
+    const mix = await buildMix(
+      [
+        { kind: "bgm", id: BGM_ID, atSeconds: 0, gain: BGM_GAIN, loop: true },
+        { kind: "voice", id: "s9", atSeconds: 5, gain: 1, loop: false },   // 없는 소리
+      ],
+      bytes(),
+      { createContext: () => ctx },
+    );
+    mix!.play();
+    expect(started).toHaveLength(1);
+  });
+
+  it("얹을 것이 없으면 컨텍스트를 닫는다 — 열어 둔 오디오는 남는다", async () => {
+    const { ctx, isClosed } = fakeMix();
+    const mix = await buildMix(
+      [{ kind: "voice", id: "없음", atSeconds: 0, gain: 1, loop: false }],
+      new Map(),
+      { createContext: () => ctx },
+    );
+    expect(mix).toBeUndefined();
+    expect(isClosed()).toBe(true);
+  });
+
+  it("계획이 비어 있으면 컨텍스트를 만들지도 않는다", async () => {
+    let made = false;
+    const mix = await buildMix([], new Map(), {
+      createContext: () => { made = true; return fakeMix().ctx; },
+    });
+    expect(mix).toBeUndefined();
+    expect(made).toBe(false);
+  });
+});

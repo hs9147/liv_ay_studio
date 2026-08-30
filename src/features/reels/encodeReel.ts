@@ -8,6 +8,7 @@
 // 고집하면 그걸 못 굽는 브라우저에서 발행 자체가 막히고, 서버에서 변환하면 컴퓨팅을
 // 클라이언트에 둔 결정이 무의미해진다.
 import { drawCover, wrapLines } from "../comics/renderPage";
+import { Mix } from "./mixReel";
 import { Camera, Shot } from "./shots";
 
 /** 9:16 — 쇼츠 규격. 세로가 기준이다. */
@@ -78,6 +79,8 @@ export interface EncodeDeps {
   /** 이 브라우저가 구울 수 있는가. */
   isTypeSupported: (type: string) => boolean;
   createRecorder: (stream: MediaStream, type: string) => MediaRecorder;
+  /** 캔버스와 (있으면) 소리를 한 스트림으로. 소리가 없으면 영상 트랙만 담긴다. */
+  captureStream: (canvas: HTMLCanvasElement, fps: number, audio?: MediaStreamTrack) => MediaStream;
   loadImage: (url: string) => Promise<CanvasImageSource | undefined>;
   /** 다음 프레임까지 기다린다. 테스트가 즉시 지나가게 바꾼다. */
   wait: (ms: number) => Promise<void>;
@@ -164,11 +167,12 @@ export interface EncodedReel {
   declaredDurationSeconds: number;
 }
 
-/** 샷 목록 → 영상 한 편. */
+/** 샷 목록 → 영상 한 편. `mix`를 주면 소리가 함께 실린다. */
 export async function encodeReel(
   shots: Shot[],
   imagesFor: (shot: Shot) => Promise<ShotImages>,
   deps: EncodeDeps,
+  mix?: Mix,
 ): Promise<EncodedReel> {
   if (shots.length === 0) throw new Error("EMPTY");
   const mimeType = pickType(deps.isTypeSupported);
@@ -181,12 +185,14 @@ export async function encodeReel(
   // 시작부터 숨어 있으면 굽지 않는다 — 첫 프레임부터 얼어붙은 파일을 만들 이유가 없다.
   if (deps.isHidden()) throw new Error("HIDDEN");
 
-  const recorder = deps.createRecorder(canvas.captureStream(FPS), mimeType);
+  const recorder = deps.createRecorder(deps.captureStream(canvas, FPS, mix?.track), mimeType);
   const chunks: Blob[] = [];
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
 
   const finished = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
   recorder.start();
+  // 녹화가 시작된 **뒤에** 울린다 — 먼저 울리면 그만큼이 영상에서 잘린다.
+  mix?.play();
 
   let seconds = 0;
   let hidden = false;

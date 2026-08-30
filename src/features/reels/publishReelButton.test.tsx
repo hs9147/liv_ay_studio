@@ -27,6 +27,7 @@ const SHOTS: Shot[] = [
 ];
 
 function deps(supported = ["video/webm"]): EncodeDeps {
+  let clock = 0;   // 가상 시계 — 기다린 만큼 흐른다
   const recorder = {
     ondataavailable: null as ((e: { data: Blob }) => void) | null,
     onstop: null as (() => void) | null,
@@ -37,6 +38,8 @@ function deps(supported = ["video/webm"]): EncodeDeps {
     createCanvas: () => ({
       getContext: () => ({
         fillRect: () => {}, drawImage: () => {}, fillText: () => {},
+        save: () => {}, restore: () => {}, translate: () => {}, scale: () => {},
+        measureText: (t: string) => ({ width: t.length * 20 }),
         fillStyle: "", font: "", textAlign: "start",
       }),
       captureStream: () => ({}) as MediaStream,
@@ -44,8 +47,9 @@ function deps(supported = ["video/webm"]): EncodeDeps {
     isTypeSupported: (t) => supported.includes(t),
     createRecorder: () => recorder as unknown as MediaRecorder,
     loadImage: vi.fn(async () => undefined),
-  isHidden: () => false,
-    wait: async () => {},
+    isHidden: () => false,
+    now: () => clock,
+    wait: async (ms: number) => { clock += ms; },
   };
 }
 

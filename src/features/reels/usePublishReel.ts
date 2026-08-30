@@ -48,6 +48,7 @@ export const browserEncodeDeps: EncodeDeps = {
   isHidden: () => document.hidden,
   createRecorder: (stream, mimeType) => new MediaRecorder(stream, { mimeType }),
   wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  now: () => performance.now(),
 };
 
 export interface PublishReelInput {

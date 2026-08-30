@@ -48,7 +48,7 @@
 | 문서 | 내용 |
 |------|------|
 | [git-model-review-v1.0.md](./docs/git-model-review-v1.0.md) | git 모델 검토 — 개념 차용 채택·실제 git 기각의 근거 |
-| [client-generation-review-v1.0.md](./docs/client-generation-review-v1.0.md) | 클라이언트 생성 검토 — 브라우저가 굽는 길의 구멍 일곱, 결정 둘 |
+| [client-generation-review-v1.0.md](./docs/client-generation-review-v1.0.md) | 클라이언트 생성 검토 — 브라우저가 굽는 길의 구멍 일곱, 권장안과 결정 둘 |
 | [client-export-draft-v1.0.md](./docs/client-export-draft-v1.0.md) · [repo-operations-draft-v1.0.md](./docs/repo-operations-draft-v1.0.md) · [boardgame-runtime-draft-v1.0.md](./docs/boardgame-runtime-draft-v1.0.md) · [unity-runtime-impl-draft-v1.0.md](./docs/unity-runtime-impl-draft-v1.0.md) · [export-targets.md](./docs/export-targets.md) · [osmu-multi-exporter-spec-v1.2.md](./docs/osmu-multi-exporter-spec-v1.2.md) · [osmu-tech-stack-v1.2.md](./docs/osmu-tech-stack-v1.2.md) · [source-content-schema-design-discussion-v1.md](./docs/source-content-schema-design-discussion-v1.md) | 초안·제안 원본 (확정본이 우선) |
 
 ## 개발 로드맵 요약

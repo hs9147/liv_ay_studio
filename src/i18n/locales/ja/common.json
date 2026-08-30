@@ -157,7 +157,8 @@
   },
   "graph": {
     "title": "キャラクター関係図",
-    "needCharacters": "関係図の表示にはキャラクターが2人以上必要です。"
+    "needCharacters": "関係図の表示にはキャラクターが2人以上必要です。",
+    "noWork": "作品なし"
   },
   "nodes": {
     "title": "ノード",

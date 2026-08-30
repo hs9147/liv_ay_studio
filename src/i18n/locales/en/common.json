@@ -157,7 +157,8 @@
   },
   "graph": {
     "title": "Character relationships",
-    "needCharacters": "Add at least two characters to see the graph."
+    "needCharacters": "Add at least two characters to see the graph.",
+    "noWork": "No work"
   },
   "nodes": {
     "title": "Nodes",

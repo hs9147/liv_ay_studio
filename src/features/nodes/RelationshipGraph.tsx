@@ -1,6 +1,11 @@
 // 캐릭터 관계도 — 각 캐릭터의 최초(min order) 관계를 SVG 그래프로 시각화.
+//
+// 인물은 **작품별 집합으로** 앉는다. 노드가 작가 전체 범위라 한 원에 늘어놓으면 다른
+// 작품 인물이 한자리에 섞이기 때문이다(배치 규칙은 graphLayout.ts). 집합을 가로지르는
+// 관계선은 지우지 않는다 — 작품을 넘어 쓰는 인물이 있다는 것 자체가 정보다.
 import { useTranslation } from "react-i18next";
 
+import { CLUSTER_RADIUS, groupByWork, placeGroups } from "./graphLayout";
 import { StudioNode, nodeLabel, useNodes } from "./useNodes";
 
 interface RelationVals {
@@ -22,6 +27,8 @@ function minRelations(node: StudioNode): Record<string, RelationVals> {
 export function RelationshipGraph() {
   const { t } = useTranslation();
   const { data, isPending } = useNodes("character");
+  // 귀속은 전체 목록에서만 나온다 — 거른 조회에는 work 노드가 없다.
+  const { data: allNodes } = useNodes();
 
   if (isPending) return <p>{t("common.loading")}</p>;
   const chars = data ?? [];
@@ -34,13 +41,9 @@ export function RelationshipGraph() {
     );
   }
 
-  const R = 150;
-  const C = 200;
-  const pos = new Map<string, { x: number; y: number }>();
-  chars.forEach((c, i) => {
-    const a = (2 * Math.PI * i) / chars.length - Math.PI / 2;
-    pos.set(c.node_id, { x: C + R * Math.cos(a), y: C + R * Math.sin(a) });
-  });
+  const { clusters, positions: pos, width, height } = placeGroups(
+    groupByWork(chars, allNodes ?? []),
+  );
 
   const edges = chars.flatMap((c) =>
     Object.entries(minRelations(c))
@@ -55,7 +58,18 @@ export function RelationshipGraph() {
   return (
     <section className="relationship-graph">
       <h2>{t("graph.title")}</h2>
-      <svg viewBox="0 0 400 400" role="img" aria-label={t("graph.title")}>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t("graph.title")}>
+        {/* 집합이 먼저다 — 테두리와 이름은 인물 뒤에 깔린다. */}
+        {clusters.map((cluster, i) => (
+          <g key={cluster.work?.node_id ?? `loose-${i}`} className="graph-cluster">
+            <circle cx={cluster.cx} cy={cluster.cy} r={CLUSTER_RADIUS} />
+            <text x={cluster.cx} y={cluster.cy - CLUSTER_RADIUS - 8} textAnchor="middle">
+              {cluster.work
+                ? nodeLabel(cluster.work) || t("nodes.untitled")
+                : t("graph.noWork")}
+            </text>
+          </g>
+        ))}
         {edges.map((e, i) => {
           const a = pos.get(e.from);
           const b = pos.get(e.to);

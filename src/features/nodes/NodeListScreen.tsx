@@ -18,6 +18,7 @@ import {
   useImportContent,
   useNodes,
   useSaveNode,
+  worksOf,
 } from "./useNodes";
 
 const TYPES: NodeType[] = ["work", "character", "event", "scene", "world", "asset"];
@@ -27,30 +28,6 @@ function formatUpdated(value: unknown, locale: string): string {
   if (typeof value !== "string") return "";
   const at = new Date(value);
   return Number.isNaN(at.getTime()) ? "" : at.toLocaleDateString(locale);
-}
-
-/** work 노드의 refs — `[{node_id}]` 꼴이다. */
-function refIds(node: StudioNode): string[] {
-  const refs = node.refs;
-  if (!Array.isArray(refs)) return [];
-  return refs
-    .map((r) => (typeof r === "string" ? r : (r as { node_id?: string })?.node_id))
-    .filter((id): id is string => typeof id === "string");
-}
-
-/** 노드 → 그것이 속한 작품 이름.
- *
- * 자식은 작품을 가리키지 않는다 — 작품이 refs로 자식을 가리킨다. 그래서 귀속을 알려면
- * 전체 목록이 필요하고, 타입으로 거른 목록만으로는 만들 수 없다. */
-function workTitles(all: StudioNode[] | undefined, untitled: string): Map<string, string> {
-  const byNode = new Map<string, string>();
-  for (const node of all ?? []) {
-    if (node.type !== "work") continue;
-    const title = nodeLabel(node) || untitled;
-    byNode.set(node.node_id, title); // 작품 자신도 자기 이름으로 묶인다
-    for (const id of refIds(node)) byNode.set(id, title);
-  }
-  return byNode;
 }
 
 function ExtractPanel() {
@@ -165,7 +142,13 @@ export function NodeListScreen() {
   const { data, isPending, error, refetch } = useNodes(filter);
   // 작품 귀속은 전체 목록에서만 나온다. 필터가 없을 때는 위와 같은 조회라 새 요청이 없다.
   const { data: allNodes } = useNodes();
-  const workOf = useMemo(() => workTitles(allNodes, t("nodes.untitled")), [allNodes, t]);
+  const workOf = useMemo(() => worksOf(allNodes), [allNodes]);
+  // 여러 작품에 걸친 노드는 **첫 작품**으로 적는다 — 관계도가 그 인물을 앉히는 집합과
+  // 같은 작품이어야 한다.
+  const workTitle = (nodeId: string) => {
+    const work = workOf.get(nodeId)?.[0];
+    return work ? nodeLabel(work) || t("nodes.untitled") : "";
+  };
   const createNode = useCreateNode();
   const deleteNode = useDeleteNode();
   const saveNode = useSaveNode();
@@ -270,7 +253,7 @@ export function NodeListScreen() {
                   onDrop={reorderable ? () => dropOn(node) : undefined}
                 >
                   <td className="node-type">{t(`editor.type.${node.type}`)}</td>
-                  <td className="node-work">{workOf.get(node.node_id) ?? ""}</td>
+                  <td className="node-work">{workTitle(node.node_id)}</td>
                   <th scope="row">
                     <button type="button" className="node-open" onClick={() => navigate(`/nodes/${node.node_id}`)}>
                       {nodeLabel(node) || t("nodes.untitled")}

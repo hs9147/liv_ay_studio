@@ -1816,6 +1816,44 @@ textarea {
   border-radius: var(--r-md);
 }
 
+/* 집합 — 작품 하나가 원 하나다. 읽는 것은 인물과 선이고 집합은 그 둘을 묶어 주기만
+   하면 되므로, 테두리는 배경보다 조금 진한 정도에서 멈춘다. */
+.graph-cluster circle {
+  fill: color-mix(in srgb, var(--accent) 6%, transparent);
+  stroke: color-mix(in srgb, var(--paper-fg) 18%, transparent);
+  stroke-dasharray: 4 4;
+}
+
+.graph-cluster text {
+  fill: color-mix(in srgb, var(--paper-fg) 70%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 관계선에 stroke가 없었다 — SVG 기본값은 «그리지 않음»이라 선이 통째로 안 보였다.
+   호의와 적의는 색만으로 나누지 않는다(색만으로 나누면 못 보는 사람이 있다). */
+.edge {
+  stroke-width: 1.5;
+}
+
+.edge-friendly {
+  stroke: color-mix(in srgb, var(--paper-fg) 45%, transparent);
+}
+
+.edge-hostile {
+  stroke: var(--danger);
+  stroke-dasharray: 5 3;
+}
+
+.graph-node {
+  fill: var(--accent);
+}
+
+.graph-label {
+  fill: var(--paper-fg);
+  font-size: 12px;
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    동작
 

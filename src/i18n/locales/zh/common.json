@@ -157,7 +157,8 @@
   },
   "graph": {
     "title": "角色关系图",
-    "needCharacters": "需要至少两个角色才能显示关系图。"
+    "needCharacters": "需要至少两个角色才能显示关系图。",
+    "noWork": "未归属作品"
   },
   "nodes": {
     "title": "节点",

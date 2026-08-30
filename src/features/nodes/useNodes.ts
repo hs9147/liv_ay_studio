@@ -59,6 +59,35 @@ export function workScenes(work: StudioNode, all: StudioNode[]): StudioNode[] {
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+/** work 노드의 refs → 자식 node_id. `[{node_id}]` 꼴이지만 문자열로 저장된 것도 받는다. */
+export function refIds(node: StudioNode): string[] {
+  const refs = node.refs;
+  if (!Array.isArray(refs)) return [];
+  return refs
+    .map((r) => (typeof r === "string" ? r : (r as { node_id?: string })?.node_id))
+    .filter((id): id is string => typeof id === "string");
+}
+
+/** 노드 → 그를 가리키는 작품들(order 순). 작품 자신도 자기 이름으로 묶인다.
+ *
+ *  자식은 작품을 가리키지 않는다 — 작품이 refs로 자식을 가리킨다. 그래서 귀속은
+ *  **전체 목록에서만** 나오고, 한 노드가 여러 작품에 걸칠 수 있다. 하나만 골라야 하는
+ *  쪽은 `[0]`을 본다 — 목록과 관계도가 같은 첫 작품을 말해야 하므로 고르는 규칙도
+ *  여기 한 곳에 둔다. */
+export function worksOf(all: StudioNode[] | undefined): Map<string, StudioNode[]> {
+  const map = new Map<string, StudioNode[]>();
+  const push = (id: string, work: StudioNode) => map.set(id, [...(map.get(id) ?? []), work]);
+
+  const works = (all ?? [])
+    .filter((n) => n.type === "work")
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  for (const work of works) {
+    push(work.node_id, work);
+    for (const id of refIds(work)) push(id, work);
+  }
+  return map;
+}
+
 export function useNodes(type?: NodeType) {
   return useQuery({
     queryKey: type ? [NODES, type] : [NODES],

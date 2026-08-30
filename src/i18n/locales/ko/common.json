@@ -157,7 +157,8 @@
   },
   "graph": {
     "title": "캐릭터 관계도",
-    "needCharacters": "관계도를 보려면 캐릭터가 2명 이상 필요합니다."
+    "needCharacters": "관계도를 보려면 캐릭터가 2명 이상 필요합니다.",
+    "noWork": "작품 없음"
   },
   "nodes": {
     "title": "노드",

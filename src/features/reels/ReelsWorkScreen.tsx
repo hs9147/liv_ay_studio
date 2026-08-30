@@ -3,8 +3,9 @@
 // 프레임은 컷 미리보기와 **같은 renderer**를 쓴다(CutFrame). 쇼츠 프레임을 따로
 // 그리면 같은 배경·같은 인물이 두 화면에서 다르게 앉는다.
 //
-// 여기도 미리보기까지다. 실제 영상은 Image-to-Video·TTS·FFmpeg가 붙는 워커(④)의
-// 일이고, 그건 D-f와 C9가 정해진 뒤다.
+// 미리보기와 발행이 같이 있다. 영상은 **브라우저가 굽는다**(D-f 해소) — 워커(④)는
+// 짓지 않는다(C9 유지). 카메라 워크와 소리(BGM·TTS 음성)까지 이 경로 안에 있다
+// (D-l 유지 · D-m · D-n, 2026-08-30).
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 

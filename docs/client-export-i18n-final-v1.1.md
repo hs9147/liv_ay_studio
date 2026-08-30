@@ -1,5 +1,8 @@
 # 클라이언트 익스포트 및 4개 국어 기본 전제 확정안 (v1.1)
 
+> **⚠️ 대체됨(2026-08):** 이 문서 §쇼츠의 «최종 인코딩 기본값 = 서버 FFmpeg»는 **D-f 해소로 대체되었다** — 인코딩은 브라우저가 한다(D-l에서 유지 재확인). 이 문서의 나머지(i18n 4개 국어 전제·과금 포인트)는 그대로 유효하다. [단일 참조](./studio-decisions-v1.0.md)
+
+
 > **문서 지위:** 총괄 지시 2건(4개 국어 기본 전제, 사용자 컴퓨팅 파워 활용)과 [client-export-draft-v1.0.md](./client-export-draft-v1.0.md)(외부 생성 기획안)를 총책임자 검토를 거쳐 확정한 문서.
 > **개정 대상:** 본 문서는 [studio-final-spec-v1.3](./studio-final-spec-v1.3.md) §6(④ export-workers)·D13, [분산 체제 v1.0](./server-decomposition-plan-v1.0.md) §2-④, [요구사항·Feasibility v1.0](./requirements-feasibility-v1.0.md) FR-1.4/1.5·NFR-5·Phase 1 스코프 컷을 개정한다. 해당 문서들에 개정 포인터를 병기했다.
 > 검토 결정 사항은 [§5 Decision Log](#5-검토-결정-사항-decision-log) 참조.

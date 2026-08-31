@@ -193,6 +193,8 @@
     "newEpisode": "新しい話",
     "addEpisode": "話を追加",
     "addEpisodeFailed": "話をつなげませんでした。作られたノードはノード一覧に残っています。",
+    "removeEpisode": "外す",
+    "removeConfirm": "この話を作品から外します。話ノードは削除されず、ノード一覧に残ります。",
     "episodeDefault": "第 {{no}} 話",
     "episodeNo": "第 {{no}} 話",
     "noEpisodes": "まだ話数がありません — 上で最初の話を作ってください。",
@@ -206,7 +208,7 @@
   },
   "scenePicker": {
     "title": "作る場所を選ぶ",
-    "description": "作品の中の出来事を選び、その出来事のシーンで絵と映像を作ります。",
+    "description": "中の出来事を選び、その出来事のシーンで絵と映像を作ります。",
     "empty": "この作品には出来事もシーンもありません。",
     "noEvent": "出来事なし",
     "sceneCount": "シーン {{count}} 件",

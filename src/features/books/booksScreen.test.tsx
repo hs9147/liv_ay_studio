@@ -16,6 +16,7 @@ vi.mock("../../shared/api/client", async (importOriginal) => {
 
 import { api } from "../../shared/api/client";
 import i18n from "../../i18n";
+import { EPISODE, EPISODE_LABEL, HIERARCHY, SERIES, SERIES_LABEL } from "../../test/hierarchy";
 import { BooksScreen } from "./BooksScreen";
 
 const SCENE = {
@@ -53,6 +54,22 @@ function renderScreen() {
     </QueryClientProvider>,
   );
 }
+
+describe("전자책 목록 — 작품과 회차", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("ko");
+    vi.restoreAllMocks();
+  });
+
+  it("담는 작품은 목록에 서지 않고, 회차가 작품 이름과 함께 선다", async () => {
+    server([WITH_SCENES, EMPTY_WORK, SERIES, EPISODE],
+           [WITH_SCENES, EMPTY_WORK, SCENE, CHARACTER, ...HIERARCHY]);
+    renderScreen();
+
+    expect(await screen.findByText(EPISODE_LABEL)).toBeInTheDocument();
+    expect(screen.queryByText(SERIES_LABEL)).toBeNull();
+  });
+});
 
 describe("전자책 목록", () => {
   beforeEach(async () => {

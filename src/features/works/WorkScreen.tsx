@@ -49,6 +49,24 @@ export function WorkScreen() {
     }
   };
 
+  /** 회차를 뺀다 — **지우는 것이 아니다.** refs에서만 내리고 노드는 남는다.
+   *  (부모가 참조하는 동안 서버는 삭제를 막는다. 빼야 지울 수 있다.) */
+  const removeEpisode = async (episodeId: string) => {
+    if (!window.confirm(t("works.removeConfirm"))) return;
+    setFailed(false);
+    try {
+      await saveNode.mutateAsync({
+        nodeId: work.node_id,
+        baseUpdatedAt: work.updated_at,
+        data: {
+          refs: refIds(work).filter((id) => id !== episodeId).map((node_id) => ({ node_id })),
+        },
+      });
+    } catch {
+      setFailed(true);
+    }
+  };
+
   const busy = createNode.isPending || saveNode.isPending;
 
   return (
@@ -86,6 +104,9 @@ export function WorkScreen() {
                 return scenes > 0 ? t("works.scenes", { count: scenes }) : t("works.noScenes");
               })()}
             </span>
+            <button type="button" disabled={busy} onClick={() => removeEpisode(episode.node_id)}>
+              {t("works.removeEpisode")}
+            </button>
           </li>
         ))}
       </ol>

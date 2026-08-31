@@ -12,6 +12,7 @@ vi.mock("../../shared/api/client", async (importOriginal) => {
 
 import { api } from "../../shared/api/client";
 import i18n from "../../i18n";
+import { EPISODE, EPISODE_LABEL, HIERARCHY, SERIES, SERIES_LABEL } from "../../test/hierarchy";
 import { ReelsScreen } from "./ReelsScreen";
 import { ReelsWorkScreen } from "./ReelsWorkScreen";
 import { SHORTS_LIMIT_SECONDS } from "./shots";
@@ -56,6 +57,24 @@ function renderScreen(ui: React.ReactElement, path = "/reels", route = "/reels")
     </QueryClientProvider>,
   );
 }
+
+describe("쇼츠 목록 — 작품과 회차", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("ko");
+    vi.restoreAllMocks();
+  });
+
+  it("담는 작품은 목록에 서지 않고, 회차가 작품 이름과 함께 선다", async () => {
+    vi.mocked(api).mockImplementation((path: string) =>
+      Promise.resolve(path.includes("type=work")
+        ? [WORK, NO_SHOTS, SERIES, EPISODE]
+        : [...ALL, ...HIERARCHY]));
+    renderScreen(<ReelsScreen />);
+
+    expect(await screen.findByText(EPISODE_LABEL)).toBeInTheDocument();
+    expect(screen.queryByText(SERIES_LABEL)).toBeNull();
+  });
+});
 
 describe("쇼츠 목록", () => {
   beforeEach(async () => {

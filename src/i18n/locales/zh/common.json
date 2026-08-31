@@ -193,6 +193,8 @@
     "newEpisode": "新的一话",
     "addEpisode": "添加一话",
     "addEpisodeFailed": "未能挂接该话。已创建的节点仍在节点列表中。",
+    "removeEpisode": "移出",
+    "removeConfirm": "将这一话从作品中移出。该节点不会被删除，仍留在节点列表中。",
     "episodeDefault": "第 {{no}} 话",
     "episodeNo": "第 {{no}} 话",
     "noEpisodes": "还没有话数 — 请在上方创建第一话。",
@@ -206,7 +208,7 @@
   },
   "scenePicker": {
     "title": "选择创作位置",
-    "description": "先选作品中的事件，再在该事件的场景里生成图像与视频。",
+    "description": "选择其中的事件，再在该事件的场景里生成图像与视频。",
     "empty": "这个作品既没有事件也没有场景。",
     "noEvent": "无事件",
     "sceneCount": "{{count}} 个场景",

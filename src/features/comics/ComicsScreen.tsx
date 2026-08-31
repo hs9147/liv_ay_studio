@@ -6,7 +6,9 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { StudioNode, nodeLabel, useNodes, useSaveNode, workScenes } from "../nodes/useNodes";
+import {
+  StudioNode, publishableWorks, useNodes, useSaveNode, workLabel, workPlaces, workScenes,
+} from "../nodes/useNodes";
 import { ComicLayout, Cut, LAYOUTS, layoutOf } from "./cuts";
 
 /** 이 작품의 컷 — 씬 순서대로 이어 붙인다. 씬 경계는 컷 경계이기도 하다. */
@@ -50,6 +52,8 @@ function LayoutPicker({ work }: { work: StudioNode }) {
 export function ComicsScreen() {
   const { t } = useTranslation();
   const { data: works, isPending, isError } = useNodes("work");
+  // 역할 판정을 화면마다 다시 하면 갈린다 — 한 곳에서 받는다.
+  const places = workPlaces(works);
   const { data: all } = useNodes();
 
   if (isPending) return <p>{t("common.loading")}</p>;
@@ -63,11 +67,15 @@ export function ComicsScreen() {
       {works && works.length === 0 && <p>{t("comics.none")}</p>}
 
       <ul>
-        {(works ?? []).map((work) => {
+        {/* 담는 작품(series)은 씬도 컷도 없다 — 목록에 서면 빈 줄이 된다.
+              낼 수 있는 것만 세운다: 회차와 홀로 선 작품. */}
+        {publishableWorks(works).map((work) => {
           const cuts = workCuts(work, all ?? []);
           return (
             <li key={work.node_id}>
-              <Link to={`/nodes/${work.node_id}`}>{nodeLabel(work) || work.node_id}</Link>
+              <Link to={`/nodes/${work.node_id}`}>
+                {workLabel(work, places, t("nodes.untitled"))}
+              </Link>
               <span className="comics-count">{t("comics.cuts", { count: cuts.length })}</span>
               {/* 컷이 없어도 연다 — 여는 곳이 **만들러 가는 길의 첫 걸음**이기 때문이다
                   (작품 → 사건 → 씬). 레이아웃은 컷이 있어야 고를 것이 생긴다. */}

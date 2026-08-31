@@ -193,6 +193,8 @@
     "newEpisode": "새 회차",
     "addEpisode": "회차 추가",
     "addEpisodeFailed": "회차를 잇지 못했습니다. 만든 노드는 노드 목록에 남아 있습니다.",
+    "removeEpisode": "빼기",
+    "removeConfirm": "이 회차를 작품에서 뺍니다. 회차 노드는 지워지지 않고 노드 목록에 남습니다.",
     "episodeDefault": "{{no}}화",
     "episodeNo": "{{no}}화",
     "noEpisodes": "아직 회차가 없습니다 — 위에서 첫 회차를 만드세요.",
@@ -206,7 +208,7 @@
   },
   "scenePicker": {
     "title": "만들 자리 고르기",
-    "description": "작품 안의 사건을 고르고, 그 사건의 씬에서 그림과 영상을 만듭니다.",
+    "description": "안에 있는 사건을 고르고, 그 사건의 씬에서 그림과 영상을 만듭니다.",
     "empty": "이 작품에 사건도 씬도 없습니다.",
     "noEvent": "사건 없음",
     "sceneCount": "씬 {{count}}개",

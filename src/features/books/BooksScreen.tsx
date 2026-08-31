@@ -10,12 +10,16 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { ExportButton } from "../nodes/ExportButton";
-import { nodeLabel, useNodes, workScenes } from "../nodes/useNodes";
+import {
+  publishableWorks, useNodes, workLabel, workPlaces, workScenes,
+} from "../nodes/useNodes";
 import { PublishToUniverseButton } from "./PublishToUniverseButton";
 
 export function BooksScreen() {
   const { t } = useTranslation();
   const { data: works, isPending, isError } = useNodes("work");
+  // 역할 판정을 화면마다 다시 하면 갈린다 — 한 곳에서 받는다.
+  const places = workPlaces(works);
   const { data: all } = useNodes();
 
   if (isPending) return <p>{t("common.loading")}</p>;
@@ -29,12 +33,16 @@ export function BooksScreen() {
       {works && works.length === 0 && <p>{t("books.none")}</p>}
 
       <ul>
-        {(works ?? []).map((work) => {
+        {/* 담는 작품(series)은 씬도 컷도 없다 — 목록에 서면 빈 줄이 된다.
+              낼 수 있는 것만 세운다: 회차와 홀로 선 작품. */}
+        {publishableWorks(works).map((work) => {
           // 씬이 없는 작품은 책이 되지 않는다 — 챕터가 씬에서 나온다.
           const scenes = workScenes(work, all ?? []).length;
           return (
             <li key={work.node_id}>
-              <Link to={`/nodes/${work.node_id}`}>{nodeLabel(work) || work.node_id}</Link>
+              <Link to={`/nodes/${work.node_id}`}>
+                {workLabel(work, places, t("nodes.untitled"))}
+              </Link>
               <span className="books-scenes">{t("books.scenes", { count: scenes })}</span>
               {/* 씬이 없으면 빈 책이 나온다. 만들 수 있는 척하지 않는다. */}
               {scenes === 0 ? (

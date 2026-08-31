@@ -67,20 +67,86 @@ export function episodesOf(work: StudioNode, all: StudioNode[]): StudioNode[] {
 
 /** 이 회차를 데리고 있는 작품. 없으면 null — 그 자신이 작품이다. */
 export function seriesOf(node: StudioNode, all: StudioNode[]): StudioNode | null {
-  return all.find(
-    (n) => n.type === "work" && n.node_id !== node.node_id && refIds(n).includes(node.node_id),
-  ) ?? null;
+  return workPlaces(all).get(node.node_id)?.series ?? null;
 }
 
-/** 작업 공간 목록 — 부모가 없는 work만. 회차는 자기 작품 안에서 보인다. */
+/**
+ * work의 **역할**.
+ *
+ * 회차를 work로 표현한 대가로 한 타입이 두 일을 한다 — 담는 쪽(작품)과 내는 쪽(회차).
+ * 그 구분을 각 화면이 그때그때 다시 판단하면 갈린다. 여기서 한 번에 매긴다.
+ *
+ * - `series`  회차를 데리고 있는 작품. **발행 단위가 아니다** — 담는 그릇이다
+ * - `episode` 어느 작품의 회차. 발행 단위
+ * - `solo`    회차가 없는 작품. 그 자신이 발행 단위다(계층을 쓰기 전의 모든 작품)
+ */
+export type WorkRole = "series" | "episode" | "solo";
+
+export interface WorkPlace {
+  role: WorkRole;
+  /** 이 회차를 데리고 있는 작품. `episode`일 때만 있다. */
+  series: StudioNode | null;
+}
+
+export function workPlaces(all: StudioNode[] | undefined): Map<string, WorkPlace> {
+  const works = (all ?? []).filter((n) => n.type === "work");
+  const parent = new Map<string, StudioNode>();
+  for (const work of works) {
+    for (const id of refIds(work)) {
+      // 자기를 가리키는 참조는 부모가 아니다.
+      if (id !== work.node_id && works.some((w) => w.node_id === id)) parent.set(id, work);
+    }
+  }
+  const places = new Map<string, WorkPlace>();
+  for (const work of works) {
+    const series = parent.get(work.node_id) ?? null;
+    const hasEpisodes = refIds(work).some((id) => parent.get(id)?.node_id === work.node_id);
+    places.set(work.node_id, {
+      role: series ? "episode" : hasEpisodes ? "series" : "solo",
+      series,
+    });
+  }
+  return places;
+}
+
+/** 작업 공간 목록 — 담는 쪽만. 회차는 자기 작품 안에서 보인다. */
 export function seriesList(all: StudioNode[] | undefined): StudioNode[] {
-  const nodes = all ?? [];
-  const episodes = new Set(
-    nodes.filter((n) => n.type === "work").flatMap((n) => refIds(n)),
-  );
-  return nodes
-    .filter((n) => n.type === "work" && !episodes.has(n.node_id))
+  const places = workPlaces(all);
+  return (all ?? [])
+    .filter((n) => n.type === "work" && places.get(n.node_id)?.role !== "episode")
     .sort(byOrder);
+}
+
+/**
+ * **낼 수 있는 것들** — 회차와 홀로 선 작품.
+ *
+ * 매체 목록(웹툰·쇼츠·전자책·굿즈)이 세는 것이 이것이다. 담는 그릇(series)은 씬도
+ * 컷도 없으므로 목록에 서면 「컷 0개」짜리 빈 줄이 된다.
+ *
+ * 순서는 작품 → 그 안의 회차다. 회차가 작품별로 모여야 「1화」가 둘일 때 구분된다.
+ */
+export function publishableWorks(all: StudioNode[] | undefined): StudioNode[] {
+  const places = workPlaces(all);
+  const works = (all ?? []).filter(
+    (n) => n.type === "work" && places.get(n.node_id)?.role !== "series",
+  );
+  return works.sort((a, b) => {
+    const sa = places.get(a.node_id)?.series;
+    const sb = places.get(b.node_id)?.series;
+    const ka = sa?.order ?? a.order ?? 0;
+    const kb = sb?.order ?? b.order ?? 0;
+    if (ka !== kb) return ka - kb;
+    return (a.order ?? 0) - (b.order ?? 0);
+  });
+}
+
+/** 목록에 적을 이름 — 회차면 「작품 · 회차」다. 「1화」만 적으면 어느 작품인지 모른다. */
+export function workLabel(
+  work: StudioNode, places: Map<string, WorkPlace>, untitled: string,
+): string {
+  const series = places.get(work.node_id)?.series;
+  const own = nodeLabel(work) || untitled;
+  return series ? `${nodeLabel(series) || untitled} · ${own}` : own;
 }
 
 export interface SceneGroup {
@@ -162,9 +228,12 @@ export function worksOf(all: StudioNode[] | undefined): Map<string, StudioNode[]
     .filter((n) => n.type === "work")
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   for (const work of works) {
-    push(work.node_id, work);
     for (const id of refIds(work)) push(id, work);
   }
+  // 어디에도 안 묶인 work만 자기 이름으로 선다. **회차는 부모가 대신한다** —
+  // 자기 자신도 함께 매핑하면 목록 표가 회차 행에 자기 이름을 쓸지 부모 이름을
+  // 쓸지가 정렬 순서에 달리게 된다(조용히 갈린다).
+  for (const work of works) if (!map.has(work.node_id)) push(work.node_id, work);
   return map;
 }
 

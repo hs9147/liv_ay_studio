@@ -166,6 +166,32 @@ describe("작품 화면", () => {
       .toHaveTextContent(i18n.t("works.addEpisodeFailed"));
   });
 
+  it("회차를 빼면 refs에서만 내린다 — 노드는 지우지 않는다", async () => {
+    server();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderAt(<WorkScreen />, "/works/nd_series", "/works/:workId");
+    await screen.findByText(/첫 만남/);
+
+    fireEvent.click(screen.getAllByRole("button", { name: i18n.t("works.removeEpisode") })[0]);
+
+    await waitFor(() => {
+      const patch = vi.mocked(api).mock.calls.find(([, i]) => i?.method === "PATCH");
+      expect(JSON.parse(String(patch?.[1]?.body)).data.refs).toEqual([{ node_id: "nd_ep2" }]);
+    });
+    // 삭제는 부르지 않는다.
+    expect(vi.mocked(api).mock.calls.some(([, i]) => i?.method === "DELETE")).toBe(false);
+  });
+
+  it("빼기를 물어보고, 아니라고 하면 그대로 둔다", async () => {
+    server();
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderAt(<WorkScreen />, "/works/nd_series", "/works/:workId");
+    await screen.findByText(/첫 만남/);
+
+    fireEvent.click(screen.getAllByRole("button", { name: i18n.t("works.removeEpisode") })[0]);
+    expect(vi.mocked(api).mock.calls.some(([, i]) => i?.method === "PATCH")).toBe(false);
+  });
+
   it("없는 작품이면 없다고 말한다", async () => {
     server();
     renderAt(<WorkScreen />, "/works/nd_none", "/works/:workId");

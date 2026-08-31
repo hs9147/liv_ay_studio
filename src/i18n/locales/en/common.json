@@ -193,6 +193,8 @@
     "newEpisode": "New episode",
     "addEpisode": "Add episode",
     "addEpisodeFailed": "Could not attach the episode. The node it created is still in the node list.",
+    "removeEpisode": "Remove",
+    "removeConfirm": "This detaches the episode from the work. The episode node is not deleted — it stays in the node list.",
     "episodeDefault": "Episode {{no}}",
     "episodeNo": "Ep. {{no}}",
     "noEpisodes": "No episodes yet — make the first one above.",
@@ -206,7 +208,7 @@
   },
   "scenePicker": {
     "title": "Pick where to work",
-    "description": "Pick an event in this work, then make images and video in one of its scenes.",
+    "description": "Pick an event inside it, then make images and video in one of its scenes.",
     "empty": "This work has no events and no scenes.",
     "noEvent": "No event",
     "sceneCount": "{{count}} scenes",

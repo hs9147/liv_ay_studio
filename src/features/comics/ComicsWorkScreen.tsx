@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { ScenePicker } from "../nodes/ScenePicker";
-import { StudioNode, nodeLabel, useNodes } from "../nodes/useNodes";
+import { StudioNode, useNodes, workLabel, workPlaces } from "../nodes/useNodes";
 import { ComicsPreview } from "./ComicsPreview";
 import { workCuts } from "./ComicsScreen";
 import { PublishComicButton } from "./PublishComicButton";
@@ -36,7 +36,9 @@ export function ComicsWorkScreen() {
   return (
     <section className="comics-work">
       <Link to="/comics">{t("comics.title")}</Link>
-      <h2>{nodeLabel(work) || work.node_id}</h2>
+      {/* 회차면 「작품 · 1화」다. 목록에서 그 이름으로 들어왔는데 안에서
+          이름이 바뀌면 같은 것을 두 이름으로 부르는 셈이 된다. */}
+      <h2>{workLabel(work, workPlaces(all), t("nodes.untitled"))}</h2>
 
       {/* 고르는 쪽이 위, 확인하는 쪽이 아래 — 만들러 왔다면 먼저 만날 것이 길이다. */}
       <ScenePicker work={work} all={all ?? []} countOf={cutCount} countKey="comics.cuts" />

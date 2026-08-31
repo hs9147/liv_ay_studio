@@ -141,6 +141,16 @@ describe("쇼츠 만들기 세 걸음", () => {
     expect(JSON.parse(String(grantCall?.[1]?.body)).bytes).toBe(4096);
   });
 
+  it("어느 길로 구웠는지 함께 알린다 — 폴백을 지울지의 근거다", async () => {
+    renderPipeline();
+    await makeThrough();
+    fireEvent.click(button("reels.publish"));
+
+    await screen.findByText(/3회차/);
+    const publishCall = vi.mocked(api).mock.calls.find(([p]) => p.includes("/publish/reel"));
+    expect(JSON.parse(String(publishCall?.[1]?.body)).encoder).toBe("webcodecs");
+  });
+
   it("소리를 다시 만들면 앞서 구운 영상을 버린다", async () => {
     // 새 소리로 만들지 않은 영상을 「이 소리가 든 영상」이라고 보여 주면 거짓말이다.
     renderPipeline();

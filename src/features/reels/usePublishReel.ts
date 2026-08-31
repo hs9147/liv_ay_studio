@@ -259,6 +259,8 @@ export async function publishBuilt(
             session: grant.session,
             content_type: reel.contentType,
             declared_duration_seconds: declaredDurationSeconds,
+            // 어느 길로 구웠는지 — 서버가 로그로만 센다. 폴백을 지울지의 근거다(D-o).
+            encoder: reel.fast ? "webcodecs" : "mediarecorder",
           }),
         },
       );

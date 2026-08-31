@@ -12,6 +12,7 @@ vi.mock("../../shared/api/client", async (importOriginal) => {
 
 import { api } from "../../shared/api/client";
 import i18n from "../../i18n";
+import { EPISODE, EPISODE_LABEL, HIERARCHY } from "../../test/hierarchy";
 import { ComicsWorkScreen } from "./ComicsWorkScreen";
 
 function scene(id: string, order: number, line: string) {
@@ -31,8 +32,8 @@ const WORK = {
 };
 const ALL = [WORK, scene("nd_s2", 2, "나중 씬"), scene("nd_s1", 1, "먼저 씬")];
 
-function renderAt(workId = "nd_w1") {
-  vi.mocked(api).mockResolvedValue(ALL);
+function renderAt(workId = "nd_w1", nodes: unknown[] = ALL) {
+  vi.mocked(api).mockResolvedValue(nodes);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -66,6 +67,11 @@ describe("작품 컷 미리보기", () => {
 
     expect(screen.getByText(i18n.t("comics.layoutPreviewOnly"))).toBeInTheDocument();
     expect(vi.mocked(api).mock.calls.some((c) => c[1]?.method === "PATCH")).toBe(false);
+  });
+
+  it("회차로 들어가면 제목이 「작품 · 회차」다 — 목록에서 부른 그 이름이다", async () => {
+    renderAt(EPISODE.node_id, [...ALL, ...HIERARCHY]);
+    expect(await screen.findByRole("heading", { name: EPISODE_LABEL })).toBeInTheDocument();
   });
 
   it("없는 작품이면 없다고 말한다", async () => {

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { ScenePicker } from "../nodes/ScenePicker";
-import { StudioNode, nodeLabel, useNodes, workScenes } from "../nodes/useNodes";
+import { StudioNode, nodeLabel, useNodes, workLabel, workPlaces, workScenes } from "../nodes/useNodes";
 import { Cut } from "../comics/cuts";
 import { Shot } from "../reels/shots";
 
@@ -34,7 +34,7 @@ export function EpisodeScreen() {
   return (
     <section className="episode-screen">
       <Link to={`/works/${work.node_id}`}>{nodeLabel(work) || t("nodes.untitled")}</Link>
-      <h2>{nodeLabel(episode) || t("nodes.untitled")}</h2>
+      <h2>{workLabel(episode, workPlaces(nodes), t("nodes.untitled"))}</h2>
 
       {/* 씬이 없으면 고를 것도 만들 것도 없다 — 어디서 씬이 생기는지 말한다. */}
       {scenes.length === 0 && <p>{t("works.episodeEmpty")}</p>}

@@ -11,7 +11,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { CutFrame } from "../comics/ComicsPreview";
 import { ScenePicker } from "../nodes/ScenePicker";
-import { StudioNode, nodeLabel, useNodes } from "../nodes/useNodes";
+import { StudioNode, useNodes, workLabel, workPlaces } from "../nodes/useNodes";
 import { ReelPipeline } from "./ReelPipeline";
 import { workShots } from "./ReelsScreen";
 import { SHORTS_LIMIT_SECONDS, Shot, timeline } from "./shots";
@@ -49,7 +49,9 @@ export function ReelsWorkScreen() {
   return (
     <section className="reels-work">
       <Link to="/reels">{t("reels.title")}</Link>
-      <h2>{nodeLabel(work) || work.node_id}</h2>
+      {/* 회차면 「작품 · 1화」다. 목록에서 그 이름으로 들어왔는데 안에서
+          이름이 바뀌면 같은 것을 두 이름으로 부르는 셈이 된다. */}
+      <h2>{workLabel(work, workPlaces(all), t("nodes.untitled"))}</h2>
 
       {/* 고르는 쪽이 위, 확인하는 쪽이 아래. */}
       <ScenePicker work={work} all={all ?? []} countOf={shotCount} countKey="reels.shots" />

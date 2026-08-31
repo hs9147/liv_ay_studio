@@ -147,6 +147,8 @@ export async function buildMix(
 
 export interface OfflineContext {
   sampleRate: number;
+  /** 소리가 모이는 곳. **컨텍스트 자신이 아니다** — `connect()`는 AudioNode만 받는다. */
+  destination: unknown;
   decodeAudioData(data: ArrayBuffer): Promise<AudioBuffer>;
   createBufferSource(): MixSource;
   createGain(): MixGain;
@@ -195,7 +197,7 @@ export async function renderMixdown(
     const gain = ctx.createGain();
     gain.gain.value = item.gain;
     source.connect(gain);
-    gain.connect(ctx);
+    gain.connect(ctx.destination);
     // 오프라인에는 «지금»이 없다. 시각이 곧 위치다.
     source.start(item.atSeconds);
     placed++;

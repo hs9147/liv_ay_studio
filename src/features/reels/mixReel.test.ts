@@ -173,12 +173,15 @@ describe("미리 섞어 두기 (프레임을 직접 넣는 길)", () => {
   function fakeOffline(decodable = true) {
     const placed: { at: number; gain: number; loop: boolean }[] = [];
     const opened: { channels: number; frames: number; rate: number }[] = [];
+    const connectedTo: unknown[] = [];
     let lastGain = 1;
     const deps = {
       createOfflineContext: (channels: number, frames: number, rate: number) => {
         opened.push({ channels, frames, rate });
+        const destination = { kind: "destination" };
         return {
           sampleRate: rate,
+          destination,
           decodeAudioData: async () => {
             if (!decodable) throw new Error("bad");
             return {} as AudioBuffer;
@@ -193,14 +196,16 @@ describe("미리 섞어 두기 (프레임을 직접 넣는 길)", () => {
           },
           createGain: () => ({
             gain: { set value(v: number) { lastGain = v; }, get value() { return lastGain; } },
-            connect: () => {},
+            // 브라우저의 connect()는 AudioNode만 받는다. 무엇에 이었는지 적어 둔다 —
+            // 아무 데나 이어도 통과하는 가짜는 실제로 던지는 코드를 통과시킨다.
+            connect: (target: unknown) => { connectedTo.push(target); },
           }),
           startRendering: async () =>
             ({ sampleRate: rate, numberOfChannels: channels, length: frames }) as AudioBuffer,
         };
       },
     };
-    return { placed, opened, deps };
+    return { placed, opened, connectedTo, deps };
   }
 
   const items = [
@@ -208,6 +213,17 @@ describe("미리 섞어 두기 (프레임을 직접 넣는 길)", () => {
     { kind: "voice" as const, id: "s1", atSeconds: 3, gain: VOICE_GAIN, loop: false },
   ];
   const bytes = () => new Map([[BGM_ID, new ArrayBuffer(8)], ["s1", new ArrayBuffer(8)]]);
+
+  it("소리를 컨텍스트의 종착지에 잇는다 — 컨텍스트 자신이 아니다", async () => {
+    // 실기에서 무성 파일이 나왔다. 컨텍스트에 이으면 브라우저가 던지는데, 가짜가
+    // 아무거나 받아 주어 검사는 초록이었다.
+    const { deps, connectedTo } = fakeOffline();
+    await renderMixdown(items, bytes(), 10, deps);
+    expect(connectedTo).toHaveLength(2);
+    for (const target of connectedTo) {
+      expect(target).toMatchObject({ kind: "destination" });
+    }
+  });
 
   it("시각이 곧 위치다 — 울릴 «지금»이 없다", async () => {
     const { deps, placed } = fakeOffline();

@@ -75,13 +75,8 @@ export const browserMixDeps: MixDeps = {
 };
 
 export const browserOfflineMixDeps: OfflineMixDeps = {
-  createOfflineContext: (channels, frames, sampleRate) => {
-    const ctx = new OfflineAudioContext(channels, frames, sampleRate);
-    // `gain.connect(ctx)`로 받으므로 컨텍스트 자신이 종착지 노릇을 한다.
-    return new Proxy(ctx, {
-      get: (target, key) => (key === "connect" ? undefined : Reflect.get(target, key)),
-    }) as unknown as OfflineContext;
-  },
+  createOfflineContext: (channels, frames, sampleRate) =>
+    new OfflineAudioContext(channels, frames, sampleRate) as unknown as OfflineContext,
 };
 
 /** 작품이 고른 테마 BGM의 바이트.

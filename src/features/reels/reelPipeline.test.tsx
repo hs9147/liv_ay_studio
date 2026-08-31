@@ -55,6 +55,7 @@ function fastDeps(body = "x".repeat(2048)): ReelDeps {
     offlineMix: {
       createOfflineContext: () => ({
         sampleRate: 48_000,
+        destination: { kind: "destination" },
         decodeAudioData: async () => ({}) as AudioBuffer,
         createBufferSource: () => ({ buffer: null, loop: false, connect: () => {}, start: () => {} }),
         createGain: () => ({ gain: { value: 1 }, connect: () => {} }),

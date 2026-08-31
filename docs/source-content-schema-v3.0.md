@@ -71,7 +71,7 @@ studio_assets/… · studio_versions/…   # 에셋 바이너리 · 노드 버�
 
 ### 2.3 `event` — 사건 = 영상·서사 구성 단위 (요구 ②)
 
-`participants[]`(character ref + 시점), `scene_refs[]`, `stage_range`(0~6), `triggers`, `priority`. **reel Work = event 노드들을 순서화 → 각 event의 scene = 샷 → 클립.** 등장 캐릭터 외형/감정 = E9 그 event 시점 상태.
+`participants[]`(character ref + 시점), `scene_refs[]`, `stage_range`(0~6), `triggers`, `priority`. **관계의 정본은 씬 쪽이다(실측 2026-08-31):** 앱 콘텐츠의 사건이 씬 목록을 들지 않아 이관·추출 모두 `scene_refs`가 빈 채로 남고, 대신 `scene.event_ref`가 채워진다(작가 계정 실측: 씬 123/123에 `event_ref`, 사건 47개 중 `scene_refs` 보유 0). **읽는 쪽은 양방향을 다 봐야 한다** — `scene_refs`가 있으면 그 순서를 쓰고, 없으면 `event_ref`로 모은다. **reel Work = event 노드들을 순서화 → 각 event의 scene = 샷 → 클립.** 등장 캐릭터 외형/감정 = E9 그 event 시점 상태.
 
 ### 2.4 `scene` — 원문 비트
 

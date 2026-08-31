@@ -6,9 +6,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { FPS } from "./encodeReel";
 import {
+  AUDIO_CHUNK_FRAMES,
   FRAME_US,
   KEYFRAME_EVERY,
   MAX_QUEUE,
+  audioChunks,
   encodeShotsToMp4,
   framesOf,
 } from "./encodeWebCodecs";
@@ -24,11 +26,14 @@ function shot(over: Partial<Shot> = {}): Shot {
 /** 넣은 것을 받아 적는 가짜 인코더. 큐 길이를 시험이 조종한다. */
 function fakeSink(queue: () => number = () => 0) {
   const added: { at: number; keyFrame: boolean }[] = [];
+  const audios: AudioBuffer[] = [];
   return {
     added,
+    audios,
     sink: {
       queued: queue,
-      add: (_c: HTMLCanvasElement, at: number, keyFrame: boolean) => added.push({ at, keyFrame }),
+      add: (_c: HTMLCanvasElement, at: number, keyFrame: boolean) => { added.push({ at, keyFrame }); },
+      addAudio: async (buffer: AudioBuffer) => { audios.push(buffer); },
       finish: async () => new Blob(["mp4"], { type: "video/mp4" }),
     },
   };
@@ -37,9 +42,11 @@ function fakeSink(queue: () => number = () => 0) {
 function fakeDeps(sink: ReturnType<typeof fakeSink>["sink"]) {
   const idles = { count: 0 };
   const drawn: number[] = [];
+  const sinkArgs: unknown[] = [];
   return {
     idles,
     drawn,
+    sinkArgs,
     deps: {
       createCanvas: () => ({
         getContext: () => ({
@@ -50,7 +57,7 @@ function fakeDeps(sink: ReturnType<typeof fakeSink>["sink"]) {
           fillStyle: "", font: "", textAlign: "start",
         }),
       }) as unknown as HTMLCanvasElement,
-      createSink: async () => sink,
+      createSink: async (...args: unknown[]) => { sinkArgs.push(args); return sink; },
       idle: async () => { idles.count++; },
     },
   };
@@ -154,5 +161,47 @@ describe("굽기", () => {
     const { deps } = fakeDeps(fakeSink().sink);
     deps.createSink = vi.fn(async () => { throw new Error("UNSUPPORTED"); });
     await expect(encodeShotsToMp4([shot()], noImages, deps)).rejects.toThrow("UNSUPPORTED");
+  });
+});
+
+describe("소리 조각내기", () => {
+  it("전부 덮고, 마지막은 남는 만큼이다", () => {
+    // 채워 넣으면 영상 끝에 없는 소리가 붙는다.
+    const chunks = audioChunks(AUDIO_CHUNK_FRAMES * 2 + 100, 48_000);
+    expect(chunks).toHaveLength(3);
+    expect(chunks.at(-1)!.frames).toBe(100);
+    expect(chunks.reduce((n, c) => n + c.frames, 0)).toBe(AUDIO_CHUNK_FRAMES * 2 + 100);
+  });
+
+  it("시각이 표본 위치에서 나온다", () => {
+    const [first, second] = audioChunks(AUDIO_CHUNK_FRAMES * 2, 48_000);
+    expect(first.timestampUs).toBe(0);
+    expect(second.timestampUs).toBe(Math.round((AUDIO_CHUNK_FRAMES / 48_000) * 1_000_000));
+  });
+
+  it("소리가 없으면 조각도 없다", () => {
+    expect(audioChunks(0, 48_000)).toEqual([]);
+  });
+});
+
+describe("소리 얹기", () => {
+  const buffer = { sampleRate: 48_000, numberOfChannels: 2, length: 4800 } as AudioBuffer;
+
+  it("소리가 있으면 먹서에 규격을 미리 말한다", async () => {
+    const { sink, audios } = fakeSink();
+    const { deps, sinkArgs } = fakeDeps(sink);
+    await encodeShotsToMp4([shot()], noImages, deps, buffer);
+
+    expect((sinkArgs[0] as unknown[])[3]).toEqual({ sampleRate: 48_000, numberOfChannels: 2 });
+    expect(audios).toEqual([buffer]);
+  });
+
+  it("소리가 없으면 트랙을 열지 않는다", async () => {
+    const { sink, audios } = fakeSink();
+    const { deps, sinkArgs } = fakeDeps(sink);
+    await encodeShotsToMp4([shot()], noImages, deps);
+
+    expect((sinkArgs[0] as unknown[])[3]).toBeUndefined();
+    expect(audios).toEqual([]);
   });
 });

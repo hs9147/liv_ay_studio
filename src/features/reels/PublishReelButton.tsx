@@ -7,9 +7,13 @@ import { useTranslation } from "react-i18next";
 import { ApiError } from "../../shared/api/client";
 import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps } from "./encodeReel";
-import { MixDeps, VOICE_MAX_CHARS, canVoice } from "./mixReel";
+import { WebCodecsDeps } from "./encodeWebCodecs";
+import { MixDeps, OfflineMixDeps, VOICE_MAX_CHARS, canVoice } from "./mixReel";
 import { Shot } from "./shots";
-import { PublishPhase, browserEncodeDeps, browserMixDeps, usePublishReel } from "./usePublishReel";
+import {
+  PublishPhase, browserEncodeDeps, browserMixDeps, browserOfflineMixDeps,
+  browserWebCodecsDeps, usePublishReel,
+} from "./usePublishReel";
 
 export function PublishReelButton({
   work,
@@ -17,19 +21,23 @@ export function PublishReelButton({
   byId,
   deps = browserEncodeDeps,
   mixDeps = browserMixDeps,
+  webCodecsDeps = browserWebCodecsDeps,
+  offlineMixDeps = browserOfflineMixDeps,
 }: {
   work: StudioNode;
   shots: Shot[];
   byId: Map<string, StudioNode>;
   deps?: EncodeDeps;
   mixDeps?: MixDeps;
+  webCodecsDeps?: WebCodecsDeps;
+  offlineMixDeps?: OfflineMixDeps;
 }) {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<PublishPhase | null>(null);
   // 음성은 과금하지 않는다(발행에 AI 영상 호출이 없다). 그래도 고르개는 남긴다 —
   // 자막만으로 내보내는 것도 작가가 고를 수 있는 모양이다.
   const [voice, setVoice] = useState(true);
-  const publish = usePublishReel(deps, setPhase, mixDeps);
+  const publish = usePublishReel(deps, setPhase, mixDeps, webCodecsDeps, offlineMixDeps);
 
   const voiceable = shots.filter(canVoice);
   const tooLong = shots.filter((s) => s.text.trim().length > VOICE_MAX_CHARS).length;

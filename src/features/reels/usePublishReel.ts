@@ -8,7 +8,10 @@ import { browserDeps as comicBrowserDeps } from "../comics/usePublishComic";
 import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps, EncodedReel, FPS, FRAME_HEIGHT, FRAME_WIDTH, ShotImages, encodeReel } from "./encodeReel";
 import { EncodedVideo, WebCodecsDeps, encodeShotsToMp4 } from "./encodeWebCodecs";
-import { BGM_ID, MixContext, MixDeps, buildMix, canVoice, planMix } from "./mixReel";
+import {
+  BGM_ID, MixContext, MixDeps, OfflineContext, OfflineMixDeps,
+  buildMix, canVoice, planMix, renderMixdown,
+} from "./mixReel";
 import { canUseWebCodecs, createBrowserSink } from "./webCodecsSink";
 import { Shot } from "./shots";
 
@@ -71,6 +74,16 @@ export const browserMixDeps: MixDeps = {
   createContext: () => new AudioContext() as unknown as MixContext,
 };
 
+export const browserOfflineMixDeps: OfflineMixDeps = {
+  createOfflineContext: (channels, frames, sampleRate) => {
+    const ctx = new OfflineAudioContext(channels, frames, sampleRate);
+    // `gain.connect(ctx)`로 받으므로 컨텍스트 자신이 종착지 노릇을 한다.
+    return new Proxy(ctx, {
+      get: (target, key) => (key === "connect" ? undefined : Reflect.get(target, key)),
+    }) as unknown as OfflineContext;
+  },
+};
+
 /** 작품이 고른 테마 BGM의 바이트.
  *
  *  못 받으면 `undefined`다 — **소리 하나 때문에 발행을 멈추지 않는다.** 트랙 CDN에
@@ -125,6 +138,7 @@ export function usePublishReel(
   onPhase?: (phase: PublishPhase) => void,
   mixDeps: MixDeps = browserMixDeps,
   webCodecsDeps: WebCodecsDeps = browserWebCodecsDeps,
+  offlineMixDeps: OfflineMixDeps = browserOfflineMixDeps,
 ) {
   return useMutation({
     mutationFn: async ({ work, shots, byId, voice }: PublishReelInput) => {
@@ -138,24 +152,23 @@ export function usePublishReel(
         onPhase?.("voicing");
         for (const [id, wav] of await synthesizeVoices(shots, localeOf(work))) bytes.set(id, wav);
       }
-      const mix = await buildMix(
-        planMix(shots, bytes.has(BGM_ID), [...bytes.keys()].filter((k) => k !== BGM_ID)),
-        bytes,
-        mixDeps,
-      );
+      const plan = planMix(shots, bytes.has(BGM_ID), [...bytes.keys()].filter((k) => k !== BGM_ID));
+      const seconds = shots.reduce((sum, s) => sum + s.seconds, 0);
 
       onPhase?.("encoding");
       // 프레임을 직접 넣는 길이 되는 브라우저면 그쪽으로 간다 — 실시간을 벗어난다.
-      //
-      // **다만 소리가 있으면 아직 옛 경로다.** 새 경로에 오디오를 얹는 것은 다음
-      // 걸음이고(오프라인 믹스다운 → AudioEncoder), 그전에 새 경로로 보내면 소리가
-      // 조용히 빠진다. 그 조건이 사라지면 이 분기도 사라진다.
-      const fast = !mix && (await canUseWebCodecs(FRAME_WIDTH, FRAME_HEIGHT, FPS));
-      const reel: EncodedReel | EncodedVideo = fast
-        ? await encodeShotsToMp4(shots, (s) => imagesForShot(s, byId, deps.loadImage), webCodecsDeps)
-        : await encodeReel(
-            shots, (s) => imagesForShot(s, byId, deps.loadImage), deps, mix,
-          ).finally(() => mix?.close());
+      // 소리도 그 길에서는 «제때 울리는» 것이 아니라 미리 섞어 둔 한 덩이다.
+      const images = (s: Shot) => imagesForShot(s, byId, deps.loadImage);
+      const fast = await canUseWebCodecs(FRAME_WIDTH, FRAME_HEIGHT, FPS);
+
+      let reel: EncodedReel | EncodedVideo;
+      if (fast) {
+        const sound = await renderMixdown(plan, bytes, seconds, offlineMixDeps);
+        reel = await encodeShotsToMp4(shots, images, webCodecsDeps, sound);
+      } else {
+        const mix = await buildMix(plan, bytes, mixDeps);
+        reel = await encodeReel(shots, images, deps, mix).finally(() => mix?.close());
+      }
       const declaredDurationSeconds =
         "durationSeconds" in reel ? reel.durationSeconds : reel.declaredDurationSeconds;
 

@@ -5,11 +5,14 @@
 // 여기 있는 것은 배선뿐이다.
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 
-import { FrameSink } from "./encodeWebCodecs";
+import { FrameSink, audioChunks } from "./encodeWebCodecs";
 
 /** H.264 baseline 3.1 — 720×1280@30이 이 레벨 안에 든다. 넓게 지원된다. */
 export const CODEC = "avc1.42001f";
 const BITRATE = 2_500_000;
+/** AAC-LC. mp4에 넣을 수 있는 소리 중 재생기가 가장 안 가리는 것. */
+export const AUDIO_CODEC = "mp4a.40.2";
+const AUDIO_BITRATE = 128_000;
 
 function configOf(width: number, height: number, fps: number): VideoEncoderConfig {
   return { codec: CODEC, width, height, framerate: fps, bitrate: BITRATE };
@@ -35,12 +38,15 @@ export async function canUseWebCodecs(
 
 export async function createBrowserSink(
   width: number, height: number, fps: number,
+  audio?: { sampleRate: number; numberOfChannels: number },
 ): Promise<FrameSink> {
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({
     target,
     // `avc`는 먹서 쪽 이름이다 — 인코더의 `avc1.42001f`와 같은 것을 가리킨다.
     video: { codec: "avc", width, height, frameRate: fps },
+    // 소리가 있을 때만 트랙을 연다. 비어 있는 트랙은 재생기가 싫어한다.
+    ...(audio ? { audio: { codec: "aac" as const, ...audio } } : {}),
     // 재생기가 파일 앞에서 색인을 찾는다. 뒤에 두면 통째로 받아야 재생이 시작된다.
     fastStart: "in-memory",
   });
@@ -55,6 +61,45 @@ export async function createBrowserSink(
 
   const durationUs = Math.round(1_000_000 / fps);
 
+  /** 섞어 둔 소리를 조각내 인코더에 넣는다. 평면(f32-planar)으로 채널을 이어 붙인다. */
+  const encodeAudio = async (buffer: AudioBuffer) => {
+    const channels = buffer.numberOfChannels;
+    const audioEncoder = new AudioEncoder({
+      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+      error: (e) => { failure = e instanceof Error ? e : new Error(String(e)); },
+    });
+    audioEncoder.configure({
+      codec: AUDIO_CODEC,
+      sampleRate: buffer.sampleRate,
+      numberOfChannels: channels,
+      bitrate: AUDIO_BITRATE,
+    });
+
+    const planes = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c));
+    for (const chunk of audioChunks(buffer.length, buffer.sampleRate)) {
+      if (failure) throw failure;
+      const data = new Float32Array(chunk.frames * channels);
+      for (let c = 0; c < channels; c++) {
+        data.set(planes[c].subarray(chunk.offset, chunk.offset + chunk.frames), c * chunk.frames);
+      }
+      const audioData = new AudioData({
+        format: "f32-planar",
+        sampleRate: buffer.sampleRate,
+        numberOfFrames: chunk.frames,
+        numberOfChannels: channels,
+        timestamp: chunk.timestampUs,
+        data,
+      });
+      try {
+        audioEncoder.encode(audioData);
+      } finally {
+        audioData.close();
+      }
+    }
+    await audioEncoder.flush();
+    audioEncoder.close();
+  };
+
   return {
     queued: () => encoder.encodeQueueSize,
     add: (canvas, timestampUs, keyFrame) => {
@@ -67,6 +112,7 @@ export async function createBrowserSink(
         frame.close();
       }
     },
+    addAudio: encodeAudio,
     finish: async () => {
       await encoder.flush();
       if (failure) throw failure;

@@ -13,7 +13,8 @@ import { ApiError, api, apiBlob } from "../../shared/api/client";
 import i18n from "../../i18n";
 import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps } from "./encodeReel";
-import { MixDeps, MixContext } from "./mixReel";
+import { WebCodecsDeps } from "./encodeWebCodecs";
+import { MixDeps, MixContext, OfflineMixDeps } from "./mixReel";
 import { PublishReelButton } from "./PublishReelButton";
 import { Shot } from "./shots";
 
@@ -221,5 +222,121 @@ describe("쇼츠 음성", () => {
   it("말이 하나도 없으면 음성 고르개를 두지 않는다", () => {
     renderButton([{ ...SHOTS[0], text: "" }]);
     expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+});
+
+describe("프레임을 직접 넣는 길", () => {
+  /** WebCodecs가 있는 브라우저 흉내 — jsdom에는 없다. */
+  function withVideoEncoder(supported: boolean) {
+    vi.stubGlobal("VideoEncoder", {
+      isConfigSupported: async () => ({ supported }),
+    });
+  }
+
+  function fastDeps() {
+    const added: number[] = [];
+    const sounds: unknown[] = [];
+    const webCodecsDeps: WebCodecsDeps = {
+      createCanvas: () => ({
+        getContext: () => ({
+          fillRect: () => {}, drawImage: () => {}, fillText: () => {},
+          save: () => {}, restore: () => {}, translate: () => {}, scale: () => {},
+          measureText: (t: string) => ({ width: t.length * 20 }),
+          fillStyle: "", font: "", textAlign: "start",
+        }),
+      }) as unknown as HTMLCanvasElement,
+      createSink: async () => ({
+        queued: () => 0,
+        add: (_c, at) => { added.push(at); },
+        addAudio: async (b) => { sounds.push(b); },
+        finish: async () => new Blob(["mp4"], { type: "video/mp4" }),
+      }),
+      idle: async () => {},
+    };
+    const offlineMixDeps: OfflineMixDeps = {
+      createOfflineContext: () => ({
+        sampleRate: 48_000,
+        decodeAudioData: async () => ({}) as AudioBuffer,
+        createBufferSource: () => ({ buffer: null, loop: false, connect: () => {}, start: () => {} }),
+        createGain: () => ({ gain: { value: 1 }, connect: () => {} }),
+        startRendering: async () =>
+          ({ sampleRate: 48_000, numberOfChannels: 2, length: 100 }) as AudioBuffer,
+      }),
+    };
+    return { added, sounds, webCodecsDeps, offlineMixDeps };
+  }
+
+  beforeEach(async () => {
+    await i18n.changeLanguage("ko");
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200 }) as Response));
+    vi.mocked(apiBlob).mockResolvedValue(
+      { arrayBuffer: async () => new ArrayBuffer(8) } as unknown as Blob);
+    vi.mocked(api).mockImplementation(async (path: string) =>
+      path.includes("/uploads/") ? grant : { content_id: "reel_1", publish_no: 1 });
+  });
+
+  it("구울 수 있는 브라우저면 프레임을 직접 넣고 mp4로 올린다", async () => {
+    withVideoEncoder(true);
+    const { added, webCodecsDeps, offlineMixDeps } = fastDeps();
+    const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <PublishReelButton
+          work={WORK} shots={SHOTS} byId={new Map()}
+          deps={deps()} mixDeps={mixDeps()}
+          webCodecsDeps={webCodecsDeps} offlineMixDeps={offlineMixDeps}
+        />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
+
+    await screen.findByText(/universe/);
+    // 5초짜리 샷 하나 = 150프레임. 실시간이라면 5초를 기다렸어야 한다.
+    expect(added).toHaveLength(150);
+
+    const publishCall = vi.mocked(api).mock.calls.find(([p]) => p.includes("/publish/reel"));
+    const body = JSON.parse(String(publishCall?.[1]?.body));
+    expect(body.content_type).toBe("video/mp4");
+    expect(body.declared_duration_seconds).toBe(5);
+  });
+
+  it("음성을 새 경로에도 싣는다 — 미리 섞어서", async () => {
+    withVideoEncoder(true);
+    const { sounds, webCodecsDeps, offlineMixDeps } = fastDeps();
+    const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <PublishReelButton
+          work={WORK} shots={SHOTS} byId={new Map()}
+          deps={deps()} mixDeps={mixDeps()}
+          webCodecsDeps={webCodecsDeps} offlineMixDeps={offlineMixDeps}
+        />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
+
+    await screen.findByText(/universe/);
+    expect(sounds).toHaveLength(1);
+  });
+
+  it("못 구우면 옛 경로로 간다 — 발행이 막히지 않는다", async () => {
+    withVideoEncoder(false);
+    const { added, webCodecsDeps, offlineMixDeps } = fastDeps();
+    const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <PublishReelButton
+          work={WORK} shots={SHOTS} byId={new Map()}
+          deps={deps()} mixDeps={mixDeps()}
+          webCodecsDeps={webCodecsDeps} offlineMixDeps={offlineMixDeps}
+        />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
+
+    await screen.findByText(/universe/);
+    expect(added).toHaveLength(0);
   });
 });

@@ -11,9 +11,12 @@ import {
   MixSource,
   VOICE_GAIN,
   VOICE_MAX_CHARS,
+  MIX_CHANNELS,
+  MIX_SAMPLE_RATE,
   buildMix,
   canVoice,
   planMix,
+  renderMixdown,
 } from "./mixReel";
 import { Shot } from "./shots";
 
@@ -162,5 +165,79 @@ describe("소리 얹기", () => {
     });
     expect(mix).toBeUndefined();
     expect(made).toBe(false);
+  });
+});
+
+describe("미리 섞어 두기 (프레임을 직접 넣는 길)", () => {
+  /** 오프라인 컨텍스트 흉내 — 무엇을 어디에 놓았는지 받아 적는다. */
+  function fakeOffline(decodable = true) {
+    const placed: { at: number; gain: number; loop: boolean }[] = [];
+    const opened: { channels: number; frames: number; rate: number }[] = [];
+    let lastGain = 1;
+    const deps = {
+      createOfflineContext: (channels: number, frames: number, rate: number) => {
+        opened.push({ channels, frames, rate });
+        return {
+          sampleRate: rate,
+          decodeAudioData: async () => {
+            if (!decodable) throw new Error("bad");
+            return {} as AudioBuffer;
+          },
+          createBufferSource: () => {
+            const source = {
+              buffer: null as AudioBuffer | null, loop: false,
+              connect: () => {},
+              start: (at: number) => placed.push({ at, gain: lastGain, loop: source.loop }),
+            };
+            return source;
+          },
+          createGain: () => ({
+            gain: { set value(v: number) { lastGain = v; }, get value() { return lastGain; } },
+            connect: () => {},
+          }),
+          startRendering: async () =>
+            ({ sampleRate: rate, numberOfChannels: channels, length: frames }) as AudioBuffer,
+        };
+      },
+    };
+    return { placed, opened, deps };
+  }
+
+  const items = [
+    { kind: "bgm" as const, id: BGM_ID, atSeconds: 0, gain: BGM_GAIN, loop: true },
+    { kind: "voice" as const, id: "s1", atSeconds: 3, gain: VOICE_GAIN, loop: false },
+  ];
+  const bytes = () => new Map([[BGM_ID, new ArrayBuffer(8)], ["s1", new ArrayBuffer(8)]]);
+
+  it("시각이 곧 위치다 — 울릴 «지금»이 없다", async () => {
+    const { deps, placed } = fakeOffline();
+    await renderMixdown(items, bytes(), 10, deps);
+    expect(placed.map((p) => p.at)).toEqual([0, 3]);
+    expect(placed[0].loop).toBe(true);
+  });
+
+  it("영상 길이만큼의 자리를 연다", async () => {
+    const { deps, opened } = fakeOffline();
+    await renderMixdown(items, bytes(), 10, deps);
+    expect(opened).toEqual([
+      { channels: MIX_CHANNELS, frames: 10 * MIX_SAMPLE_RATE, rate: MIX_SAMPLE_RATE },
+    ]);
+  });
+
+  it("얹을 것이 없으면 아무것도 만들지 않는다", async () => {
+    const { deps } = fakeOffline();
+    expect(await renderMixdown([], new Map(), 10, deps)).toBeUndefined();
+    expect(await renderMixdown(items, new Map(), 10, deps)).toBeUndefined();
+  });
+
+  it("길이가 0이면 만들지 않는다 — 빈 자리를 여는 것은 오류다", async () => {
+    const { deps } = fakeOffline();
+    expect(await renderMixdown(items, bytes(), 0, deps)).toBeUndefined();
+  });
+
+  it("못 읽는 소리가 있어도 나머지를 섞는다", async () => {
+    const { deps, placed } = fakeOffline(false);
+    expect(await renderMixdown(items, bytes(), 10, deps)).toBeUndefined();
+    expect(placed).toEqual([]);
   });
 });

@@ -16,18 +16,51 @@ export const FRAME_US = 1_000_000 / FPS;
 export const KEYFRAME_EVERY = FPS * 2;
 /** 인코더 큐가 이만큼 밀리면 프레임 공급을 멈춘다. 안 멈추면 메모리가 튄다. */
 export const MAX_QUEUE = 8;
+/** 오디오를 인코더에 넣는 단위(표본 수). 너무 잘게 넣으면 호출이, 크게 넣으면
+ *  메모리가 는다 — 한 조각이 대략 0.1초쯤 되는 자리. */
+export const AUDIO_CHUNK_FRAMES = 4096;
+
+export interface AudioChunkPlan {
+  /** 버퍼 안에서의 시작 표본. */
+  offset: number;
+  frames: number;
+  timestampUs: number;
+}
+
+/**
+ * 섞어 둔 소리를 인코더가 삼킬 크기로 자른다.
+ *
+ * 마지막 조각은 남는 만큼이다 — 채워 넣으면 영상 끝에 없는 소리가 붙는다.
+ */
+export function audioChunks(totalFrames: number, sampleRate: number): AudioChunkPlan[] {
+  const chunks: AudioChunkPlan[] = [];
+  for (let offset = 0; offset < totalFrames; offset += AUDIO_CHUNK_FRAMES) {
+    chunks.push({
+      offset,
+      frames: Math.min(AUDIO_CHUNK_FRAMES, totalFrames - offset),
+      timestampUs: Math.round((offset / sampleRate) * 1_000_000),
+    });
+  }
+  return chunks;
+}
 
 export interface FrameSink {
   /** 인코더가 아직 못 삼킨 프레임 수. */
   queued(): number;
   add(canvas: HTMLCanvasElement, timestampUs: number, keyFrame: boolean): void;
+  /** 미리 섞어 둔 소리를 통째로 넘긴다. 소리가 없으면 부르지 않는다. */
+  addAudio(buffer: AudioBuffer): Promise<void>;
   /** 남은 것을 다 밀어내고 파일로 만든다. */
   finish(): Promise<Blob>;
 }
 
 export interface WebCodecsDeps {
   createCanvas: (width: number, height: number) => HTMLCanvasElement;
-  createSink: (width: number, height: number, fps: number) => Promise<FrameSink>;
+  /** 소리가 있으면 그 규격을 미리 말해 준다 — 먹서가 트랙을 만들 때 알아야 한다. */
+  createSink: (
+    width: number, height: number, fps: number,
+    audio?: { sampleRate: number; numberOfChannels: number },
+  ) => Promise<FrameSink>;
   /** 큐가 찰 때 숨 돌리기. 시험은 즉시 지나간다. */
   idle: () => Promise<void>;
 }
@@ -55,6 +88,7 @@ export async function encodeShotsToMp4(
   shots: Shot[],
   imagesFor: (shot: Shot) => Promise<ShotImages>,
   deps: WebCodecsDeps,
+  audio?: AudioBuffer,
 ): Promise<EncodedVideo> {
   if (shots.length === 0) throw new Error("EMPTY");
 
@@ -67,7 +101,10 @@ export async function encodeShotsToMp4(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas 2d context unavailable");
 
-  const sink = await deps.createSink(FRAME_WIDTH, FRAME_HEIGHT, FPS);
+  const sink = await deps.createSink(
+    FRAME_WIDTH, FRAME_HEIGHT, FPS,
+    audio && { sampleRate: audio.sampleRate, numberOfChannels: audio.numberOfChannels },
+  );
   let frame = 0;
 
   for (const shot of shots) {
@@ -82,6 +119,9 @@ export async function encodeShotsToMp4(
       while (sink.queued() > MAX_QUEUE) await deps.idle();
     }
   }
+
+  // 소리는 프레임을 다 넣은 뒤에 한 번에. 먹서가 섞어 준다.
+  if (audio) await sink.addAudio(audio);
 
   return {
     blob: await sink.finish(),

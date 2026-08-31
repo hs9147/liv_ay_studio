@@ -140,3 +140,66 @@ export async function buildMix(
     close: () => ctx.close(),
   };
 }
+
+// ── 프레임을 직접 넣는 길의 소리 ──────────────────────────────────────────
+// 실시간 녹화에서는 소리를 «제때 울려» 섞었다. 프레임을 우리가 만들어 넣는 길에서는
+// 울릴 시각이 없다 — 대신 **미리 다 섞어 둔다.** 싱크가 타이밍이 아니라 계산이 된다.
+
+export interface OfflineContext {
+  sampleRate: number;
+  decodeAudioData(data: ArrayBuffer): Promise<AudioBuffer>;
+  createBufferSource(): MixSource;
+  createGain(): MixGain;
+  startRendering(): Promise<AudioBuffer>;
+}
+
+export interface OfflineMixDeps {
+  /** 채널 수·길이(프레임)·표본율로 오프라인 컨텍스트를 연다. */
+  createOfflineContext: (channels: number, frames: number, sampleRate: number) => OfflineContext;
+}
+
+/** 섞어 둘 표본율·채널. 스테레오 48k — TTS(모노)도 BGM(스테레오)도 여기로 맞춰진다. */
+export const MIX_SAMPLE_RATE = 48_000;
+export const MIX_CHANNELS = 2;
+
+/**
+ * 계획 + 소리 바이트 → 영상 길이만큼 미리 섞은 소리 한 덩이.
+ *
+ * 얹을 것이 없으면 `undefined`이고, 그때 영상은 무성으로 나간다. 못 읽는 소리 하나가
+ * 발행을 막지 않는 것은 실시간 쪽과 같다.
+ */
+export async function renderMixdown(
+  items: MixItem[],
+  bytes: Map<string, ArrayBuffer>,
+  seconds: number,
+  deps: OfflineMixDeps,
+): Promise<AudioBuffer | undefined> {
+  if (items.length === 0 || seconds <= 0) return undefined;
+
+  const frames = Math.ceil(seconds * MIX_SAMPLE_RATE);
+  const ctx = deps.createOfflineContext(MIX_CHANNELS, frames, MIX_SAMPLE_RATE);
+  let placed = 0;
+
+  for (const item of items) {
+    const data = bytes.get(item.id);
+    if (!data) continue;
+    let buffer: AudioBuffer;
+    try {
+      buffer = await ctx.decodeAudioData(data);
+    } catch {
+      continue;
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = item.loop;
+    const gain = ctx.createGain();
+    gain.gain.value = item.gain;
+    source.connect(gain);
+    gain.connect(ctx);
+    // 오프라인에는 «지금»이 없다. 시각이 곧 위치다.
+    source.start(item.atSeconds);
+    placed++;
+  }
+
+  return placed > 0 ? await ctx.startRendering() : undefined;
+}

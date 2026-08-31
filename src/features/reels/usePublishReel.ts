@@ -6,8 +6,10 @@ import { api, apiBlob } from "../../shared/api/client";
 import { themeBgmOf } from "../nodes/AudioPanel";
 import { browserDeps as comicBrowserDeps } from "../comics/usePublishComic";
 import { StudioNode } from "../nodes/useNodes";
-import { EncodeDeps, ShotImages, encodeReel } from "./encodeReel";
+import { EncodeDeps, EncodedReel, FPS, FRAME_HEIGHT, FRAME_WIDTH, ShotImages, encodeReel } from "./encodeReel";
+import { EncodedVideo, WebCodecsDeps, encodeShotsToMp4 } from "./encodeWebCodecs";
 import { BGM_ID, MixContext, MixDeps, buildMix, canVoice, planMix } from "./mixReel";
+import { canUseWebCodecs, createBrowserSink } from "./webCodecsSink";
 import { Shot } from "./shots";
 
 export type PublishPhase = "voicing" | "encoding" | "uploading" | "publishing";
@@ -56,6 +58,13 @@ export const browserEncodeDeps: EncodeDeps = {
   },
   wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now: () => performance.now(),
+};
+
+export const browserWebCodecsDeps: WebCodecsDeps = {
+  createCanvas: comicBrowserDeps.createCanvas,
+  createSink: createBrowserSink,
+  // 큐가 빌 틈을 준다. 다음 대기열까지 미루면 인코더가 그 사이에 삼킨다.
+  idle: () => new Promise((resolve) => setTimeout(resolve, 0)),
 };
 
 export const browserMixDeps: MixDeps = {
@@ -115,6 +124,7 @@ export function usePublishReel(
   deps: EncodeDeps = browserEncodeDeps,
   onPhase?: (phase: PublishPhase) => void,
   mixDeps: MixDeps = browserMixDeps,
+  webCodecsDeps: WebCodecsDeps = browserWebCodecsDeps,
 ) {
   return useMutation({
     mutationFn: async ({ work, shots, byId, voice }: PublishReelInput) => {
@@ -135,10 +145,19 @@ export function usePublishReel(
       );
 
       onPhase?.("encoding");
-      // 굽는 데 실제 시간이 든다 — 샷 길이를 다 합친 만큼 화면 앞에서 기다린다.
-      const reel = await encodeReel(
-        shots, (s) => imagesForShot(s, byId, deps.loadImage), deps, mix,
-      ).finally(() => mix?.close());
+      // 프레임을 직접 넣는 길이 되는 브라우저면 그쪽으로 간다 — 실시간을 벗어난다.
+      //
+      // **다만 소리가 있으면 아직 옛 경로다.** 새 경로에 오디오를 얹는 것은 다음
+      // 걸음이고(오프라인 믹스다운 → AudioEncoder), 그전에 새 경로로 보내면 소리가
+      // 조용히 빠진다. 그 조건이 사라지면 이 분기도 사라진다.
+      const fast = !mix && (await canUseWebCodecs(FRAME_WIDTH, FRAME_HEIGHT, FPS));
+      const reel: EncodedReel | EncodedVideo = fast
+        ? await encodeShotsToMp4(shots, (s) => imagesForShot(s, byId, deps.loadImage), webCodecsDeps)
+        : await encodeReel(
+            shots, (s) => imagesForShot(s, byId, deps.loadImage), deps, mix,
+          ).finally(() => mix?.close());
+      const declaredDurationSeconds =
+        "durationSeconds" in reel ? reel.durationSeconds : reel.declaredDurationSeconds;
 
       const grant = await api<Grant>(
         `/api/v1/studio/nodes/${workNodeId}/uploads/reel-video`,
@@ -167,7 +186,7 @@ export function usePublishReel(
           body: JSON.stringify({
             session: grant.session,
             content_type: reel.contentType,
-            declared_duration_seconds: reel.declaredDurationSeconds,
+            declared_duration_seconds: declaredDurationSeconds,
           }),
         },
       );

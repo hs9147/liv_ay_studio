@@ -41,6 +41,35 @@ const work = (refs: string[]) =>
   node({ node_id: "nd_w", type: "work", refs: refs.map((n) => ({ node_id: n })) }) as StudioNode;
 
 describe("sceneGroups", () => {
+  it("씬이 자기 사건을 가리키는 쪽도 읽는다 — 실데이터가 그 모양이다", () => {
+    // 실측: 이관해 온 작품에서 씬 123개 전부가 event_ref를 갖고 있었고, 사건 47개 중
+    // scene_refs를 가진 것은 하나도 없었다. 앱 콘텐츠의 사건이 씬 목록을 안 든다.
+    const s1 = node({ node_id: "nd_s1", type: "scene", order: 1, event_ref: "nd_e1" }) as StudioNode;
+    const s2 = node({ node_id: "nd_s2", type: "scene", order: 0, event_ref: "nd_e1" }) as StudioNode;
+    const e1 = node({ node_id: "nd_e1", type: "event", order: 0, name: "결전" }) as StudioNode;
+    const groups = sceneGroups(work(["nd_e1", "nd_s1", "nd_s2"]), [s1, s2, e1]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].event?.node_id).toBe("nd_e1");
+    // 사건이 순서를 안 적어 뒀으므로 씬 순서(order)로 선다.
+    expect(groups[0].scenes.map((s) => s.node_id)).toEqual(["nd_s2", "nd_s1"]);
+  });
+
+  it("사건이 순서를 적어 뒀으면 그 순서를 쓴다 — 작가가 정한 것이다", () => {
+    const s1 = node({ node_id: "nd_s1", type: "scene", order: 0, event_ref: "nd_e1" }) as StudioNode;
+    const s2 = node({ node_id: "nd_s2", type: "scene", order: 1, event_ref: "nd_e1" }) as StudioNode;
+    const e1 = event("nd_e1", 0, ["nd_s2", "nd_s1"]);
+    const groups = sceneGroups(work(["nd_e1", "nd_s1", "nd_s2"]), [s1, s2, e1]);
+    expect(groups[0].scenes.map((s) => s.node_id)).toEqual(["nd_s2", "nd_s1"]);
+  });
+
+  it("양쪽에 적혀 있어도 씬이 두 번 서지 않는다", () => {
+    const s1 = node({ node_id: "nd_s1", type: "scene", order: 0, event_ref: "nd_e1" }) as StudioNode;
+    const e1 = event("nd_e1", 0, ["nd_s1"]);
+    const groups = sceneGroups(work(["nd_e1", "nd_s1"]), [s1, e1]);
+    expect(groups[0].scenes).toHaveLength(1);
+  });
+
   it("사건이 데려온 씬을 그 사건 집합으로 묶는다", () => {
     const all = [scene("nd_s1", 0), scene("nd_s2", 1), event("nd_e1", 0, ["nd_s1", "nd_s2"])];
     const groups = sceneGroups(work(["nd_e1"]), all);

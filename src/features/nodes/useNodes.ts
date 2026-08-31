@@ -171,15 +171,34 @@ export function sceneGroups(work: StudioNode, all: StudioNode[]): SceneGroup[] {
   const children = refIds(work).map((id) => byId.get(id));
   const taken = new Set<string>();
 
+  // 관계가 **양쪽에 적힐 수 있다.** 사건이 씬 목록을 들거나(`event.scene_refs`),
+  // 씬이 자기 사건을 가리키거나(`scene.event_ref`). 실측에서는 뒤쪽이 정본이었다 —
+  // 이관해 온 작품 123개 씬 전부가 `event_ref`를 갖고 있었고, 사건 47개 중
+  // `scene_refs`를 가진 것은 하나도 없었다. 앱 콘텐츠의 사건이 씬 목록을 안 들기
+  // 때문이다. 한 방향만 읽으면 그 작품에서는 화면이 통째로 빈다.
+  const byEvent = new Map<string, StudioNode[]>();
+  for (const node of children) {
+    if (node?.type !== "scene") continue;
+    const eventId = typeof node.event_ref === "string" ? node.event_ref : "";
+    if (!eventId) continue;
+    byEvent.set(eventId, [...(byEvent.get(eventId) ?? []), node]);
+  }
+
   const groups = children
     .filter((n): n is StudioNode => n?.type === "event")
     .sort(byOrder)
     .map((event) => {
-      const scenes = idsIn(event.scene_refs)
+      // 사건이 순서를 적어 뒀으면 그 순서를 쓴다 — 작가가 정한 것이다.
+      const listed = idsIn(event.scene_refs)
         .map((id) => byId.get(id))
-        .filter((n): n is StudioNode => n?.type === "scene" && !taken.has(n.node_id))
-        .sort(byOrder);
-      for (const scene of scenes) taken.add(scene.node_id);
+        .filter((n): n is StudioNode => n?.type === "scene");
+      const pointed = (byEvent.get(event.node_id) ?? []).sort(byOrder);
+      const scenes: StudioNode[] = [];
+      for (const scene of [...listed, ...pointed]) {
+        if (taken.has(scene.node_id)) continue;   // 두 사건이 같은 씬을 가리키면 첫 사건에만
+        taken.add(scene.node_id);
+        scenes.push(scene);
+      }
       return { event, scenes };
     });
 

@@ -138,6 +138,18 @@ describe("컷 편집", () => {
       .toContain("비 내리는 골목");
   });
 
+  it("컷에 선 인물을 레퍼런스로 함께 보낸다 — 얼굴이 이어지게", async () => {
+    vi.mocked(api).mockResolvedValue({ node_id: "nd_new", kind: "illustration" });
+    renderEditor([{ ...CUT, prompt: "비 내리는 골목" }]);
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("cuts.generate") }));
+
+    await waitFor(() => {
+      const body = JSON.parse(String(vi.mocked(api).mock.calls[0][1]?.body));
+      expect(body.ref_node_ids).toEqual(["nd_c1"]);
+    });
+  });
+
   it("보석이 모자라면 그 컷 자리에서 말한다", async () => {
     vi.mocked(api).mockRejectedValue(new ApiError("STUDIO_GEM_INSUFFICIENT", 402));
     renderEditor([{ ...CUT, prompt: "비 내리는 골목" }]);

@@ -13,11 +13,18 @@ import { ComicLayout, Cut } from "./cuts";
 import { pagesOf, rowsOf } from "./panels";
 import { pageSize } from "./renderPage";
 
-/** 인물 노드 → 서 있는 그림 URL (base_image 에셋). 없으면 이름만 세운다. */
-function characterImage(character: StudioNode | undefined, byId: Map<string, StudioNode>): string {
-  const ref = (character?.static as { base_image?: string } | undefined)?.base_image;
-  const asset = ref ? byId.get(ref) : undefined;
-  return typeof asset?.gcs_url === "string" ? asset.gcs_url : "";
+/** 인물 노드 → 서 있는 그림 URL. 없으면 이름만 세운다.
+ *
+ *  그림이 있는 자리가 둘이다. 스튜디오에서 붙인 것은 `base_image`(asset 노드 id)이고,
+ *  **이관해 온 인물은 `base_image_url`(외부 URL)만 들고 온다** — 발행이 asset 노드를
+ *  되돌려 주지 않기 때문이다. 한쪽만 보면 이관한 작품에서 인물이 통째로 빠진다. */
+export function characterImage(
+  character: StudioNode | undefined, byId: Map<string, StudioNode>,
+): string {
+  const st = character?.static as { base_image?: string; base_image_url?: string } | undefined;
+  const asset = st?.base_image ? byId.get(st.base_image) : undefined;
+  if (typeof asset?.gcs_url === "string" && asset.gcs_url) return asset.gcs_url;
+  return typeof st?.base_image_url === "string" ? st.base_image_url : "";
 }
 
 function assetUrl(nodeId: string | null, byId: Map<string, StudioNode>): string {

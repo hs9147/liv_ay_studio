@@ -436,7 +436,11 @@ export function useImportContent() {
 export function useGenerateAsset() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { kind: string; prompt: string; style?: string }) =>
+    mutationFn: (body: {
+      kind: string; prompt: string; style?: string;
+      /** 이 그림에 서는 인물 노드들 — 같은 얼굴이 이어지게(서버가 그림 주소를 뽑는다). */
+      ref_node_ids?: string[];
+    }) =>
       api<StudioNode & { gem_balance: number }>("/api/v1/studio/nodes/assets/generate", {
         method: "POST",
         body: JSON.stringify(body),

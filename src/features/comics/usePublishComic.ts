@@ -6,6 +6,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { ApiError, api } from "../../shared/api/client";
+import { characterImage } from "./ComicsPreview";
 import { StudioNode } from "../nodes/useNodes";
 import { ComicLayout, Cut } from "./cuts";
 import { pagesOf } from "./panels";
@@ -49,9 +50,10 @@ export function imagesForCut(
     for (const placed of cut.characters) {
       const character = byId.get(placed.node_id);
       const name = (character?.static as { name?: string } | undefined)?.name ?? placed.node_id;
-      const ref = (character?.static as { base_image?: string } | undefined)?.base_image;
+      // 미리보기와 **같은 자리에서 같은 규칙으로** 고른다(이관해 온 URL까지).
+      const url = characterImage(character, byId);
       actors.set(placed.node_id, {
-        image: ref ? await loadImage(assetUrl(ref, byId)) : undefined,
+        image: url ? await loadImage(url) : undefined,
         name,
       });
     }

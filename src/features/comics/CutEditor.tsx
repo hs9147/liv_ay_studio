@@ -59,7 +59,10 @@ export function CutEditor({ text, value, characters, assets, onChange }: Props) 
     const prompt = (cut.prompt ?? "").trim();
     if (!prompt) return;
     setActive(cut.cut_id);
-    generate.mutate({ kind: "illustration", prompt }, {
+    // 이 컷에 선 인물을 레퍼런스로 — 컷마다 얼굴이 바뀌지 않게. 주소가 아니라 노드로
+    // 넘긴다(어느 그림이 그 인물의 것인지는 서버가 안다).
+    const refs = cut.characters.map((c) => c.node_id);
+    generate.mutate({ kind: "illustration", prompt, ref_node_ids: refs }, {
       onSuccess: (asset) =>
         onChange(latest.current.map((c) =>
           c.cut_id === cut.cut_id ? { ...c, background: asset.node_id } : c)),

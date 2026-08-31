@@ -110,6 +110,22 @@ describe("컷 미리보기", () => {
     expect(screen.getByAltText("리나")).toHaveAttribute("src", "https://x/rina.png");
   });
 
+  it("이관해 온 인물은 base_image_url로 선다 — asset 노드가 돌아오지 않는다", () => {
+    // 발행이 asset 노드를 되돌려 주지 않아, 이관한 인물은 URL만 들고 온다.
+    const imported = {
+      node_id: "nd_c3", type: "character", owner_uid: "u", version: 1, order: 0,
+      updated_at: "t", static: { name: "이관된 인물", base_image_url: "https://x/imported.png" },
+    } as StudioNode;
+    render(
+      <ComicsPreview
+        cuts={[cut(1, { characters: [{ node_id: "nd_c3", x: 0.5 }] })]}
+        layout="webtoon"
+        byId={new Map([...byId, [imported.node_id, imported]])}
+      />,
+    );
+    expect(screen.getByAltText("이관된 인물")).toHaveAttribute("src", "https://x/imported.png");
+  });
+
   it("그림이 없는 인물은 이름으로 세운다 — 조용히 빠지지 않는다", () => {
     render(
       <ComicsPreview cuts={[cut(1, { characters: [{ node_id: "nd_c2", x: 0.5 }] })]}

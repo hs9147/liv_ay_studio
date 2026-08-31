@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { api, apiBlob } from "../../shared/api/client";
 import { themeBgmOf } from "../nodes/AudioPanel";
+import { characterImage } from "../comics/ComicsPreview";
 import { browserDeps as comicBrowserDeps } from "../comics/usePublishComic";
 import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps, FPS, FRAME_HEIGHT, FRAME_WIDTH, ShotImages, encodeReel } from "./encodeReel";
@@ -38,9 +39,9 @@ export async function imagesForShot(
   for (const placed of shot.characters) {
     const character = byId.get(placed.node_id);
     const name = (character?.static as { name?: string } | undefined)?.name ?? placed.node_id;
-    const ref = (character?.static as { base_image?: string } | undefined)?.base_image;
+    const url = characterImage(character, byId);
     actors.set(placed.node_id, {
-      image: ref ? await loadImage(assetUrl(ref, byId)) : undefined,
+      image: url ? await loadImage(url) : undefined,
       name,
     });
   }

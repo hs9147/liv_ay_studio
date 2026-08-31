@@ -224,6 +224,28 @@ describe("회차 화면", () => {
       .toHaveAttribute("href", "/reels/nd_ep1");
   });
 
+  it("원문을 이 회차에 붙인다 — 새 작품을 만들지 않는다", async () => {
+    // 여태 추출은 언제나 새 작품을 만들었다. 그래서 백지 회차를 채우는 길이 없었다.
+    server();
+    renderAt(<EpisodeScreen />, "/works/nd_series/nd_ep2", "/works/:workId/:episodeId");
+    const box = await screen.findByPlaceholderText(i18n.t("extract.placeholder"));
+
+    fireEvent.change(box, { target: { value: "가".repeat(120) } });
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("works.extractRun") }));
+
+    await waitFor(() => {
+      const post = vi.mocked(api).mock.calls.find(([p]) => p.includes("/extract"));
+      expect(JSON.parse(String(post?.[1]?.body)).into_work_id).toBe("nd_ep2");
+    });
+  });
+
+  it("원문이 짧으면 넣을 수 없다", async () => {
+    server();
+    renderAt(<EpisodeScreen />, "/works/nd_series/nd_ep2", "/works/:workId/:episodeId");
+    await screen.findByPlaceholderText(i18n.t("extract.placeholder"));
+    expect(screen.getByRole("button", { name: i18n.t("works.extractRun") })).toBeDisabled();
+  });
+
   it("씬이 없는 회차는 어디서 씬이 생기는지 말한다", async () => {
     server();
     renderAt(<EpisodeScreen />, "/works/nd_series/nd_ep2", "/works/:workId/:episodeId");

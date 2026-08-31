@@ -353,7 +353,11 @@ export function useAudioCatalog() {
 export function useExtract() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { context: string; work_kind?: string }) =>
+    mutationFn: (body: {
+      context: string; work_kind?: string;
+      /** 채울 회차. 주면 새 작품을 만들지 않고 그 회차에 이어 붙인다. */
+      into_work_id?: string;
+    }) =>
       api<{ work_node_id: string; created: Record<string, number>; warnings: string[] }>(
         "/api/v1/studio/nodes/extract",
         { method: "POST", body: JSON.stringify(body) },

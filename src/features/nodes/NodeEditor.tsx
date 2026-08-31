@@ -138,6 +138,43 @@ function FormFields({
 }
 
 // 에셋 노드 참조 선택 (character base/closeup · world background — 발행 시 URL 치환 대상)
+/**
+ * 노드 하나를 가리키는 자리.
+ *
+ * 스튜디오는 노드 그래프인데 **그래프를 잇는 화면이 거의 없었다** — 추출과 이관이
+ * 관계를 다 만들어 줬기 때문에 안 드러났을 뿐이다. 씬이 자기 사건을 가리키는 것도,
+ * 인물이 그림을 가리키는 것도 같은 모양이므로 부품 하나로 둔다.
+ */
+function NodeRefField({
+  label,
+  value,
+  options,
+  empty,
+  describe,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: StudioNode[];
+  /** 「고르지 않음」을 뭐라 부르는가. */
+  empty: string;
+  describe: (node: StudioNode) => string;
+  onChange: (nodeId: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <label className="field field-asset">
+      <span>{t(`editor.field.${label}`)}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{empty}</option>
+        {options.map((n) => (
+          <option key={n.node_id} value={n.node_id}>{describe(n)}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function AssetRefField({
   label,
   value,
@@ -152,19 +189,15 @@ function AssetRefField({
   onChange: (nodeId: string) => void;
 }) {
   const { t } = useTranslation();
-  const options = assets.filter((a) => a.kind === kind);
   return (
-    <label className="field field-asset">
-      <span>{t(`editor.field.${label}`)}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{t("editor.field.noAsset")}</option>
-        {options.map((a) => (
-          <option key={a.node_id} value={a.node_id}>
-            {`${t(`assets.kind.${String(a.kind)}`)} · ${a.node_id.slice(-6)}`}
-          </option>
-        ))}
-      </select>
-    </label>
+    <NodeRefField
+      label={label}
+      value={value}
+      options={assets.filter((a) => a.kind === kind)}
+      empty={t("editor.field.noAsset")}
+      describe={(a) => `${t(`assets.kind.${String(a.kind)}`)} · ${a.node_id.slice(-6)}`}
+      onChange={onChange}
+    />
   );
 }
 
@@ -305,6 +338,8 @@ export function NodeEditor() {
   const { data: node, isPending, error } = useNode(nodeId);
   const { data: allCharacters } = useNodes("character");
   const { data: allAssets } = useNodes("asset");
+  // 씬이 고를 사건 — 추출·이관이 만들어 둔 것들이다.
+  const { data: allEvents } = useNodes("event");
   const saveNode = useSaveNode();
   const deleteNode = useDeleteNode();
 
@@ -423,6 +458,17 @@ export function NodeEditor() {
           )}
           {node.type === "scene" && (
             <>
+              {/* 이 씬이 어느 사건에 속하는가. **관계의 정본은 씬 쪽이다**(실측: 씬
+                  123/123이 event_ref를 갖고, 사건 47개 중 scene_refs 보유는 0).
+                  그래서 고르는 자리도 씬에 둔다. */}
+              <NodeRefField
+                label="event"
+                value={typeof draft.event_ref === "string" ? draft.event_ref : ""}
+                options={allEvents ?? []}
+                empty={t("editor.field.noEvent")}
+                describe={(e) => nodeLabel(e) || e.node_id.slice(-6)}
+                onChange={(id) => setDraft(setByPath(draft, "event_ref", id || undefined))}
+              />
               <SceneBodyEditor
                 key={node.node_id}
                 value={typeof draft.text === "string" ? draft.text : ""}

@@ -92,7 +92,9 @@
       "baseImage": "全身画像",
       "closeupImage": "クローズアップ画像",
       "backgroundImage": "背景画像",
-      "noAsset": "(未選択)"
+      "noAsset": "(未選択)",
+      "event": "所属する出来事",
+      "noEvent": "出来事なし"
     },
     "extract": {
       "title": "設定文から構造を生成",
@@ -200,7 +202,7 @@
     "noEpisodes": "まだ話数がありません — 上で最初の話を作ってください。",
     "scenes": "シーン {{count}} 件",
     "noScenes": "シーンなし",
-    "episodeEmpty": "この話にシーンがありません — 話を開いて原文を抽出するかシーンをつないでください。",
+    "episodeEmpty": "この話にシーンがありません — シーン編集画面でこの話の出来事を選んでつないでください。",
     "openComics": "ウェブトゥーンへ (コマ {{count}})",
     "openReels": "ショートへ (ショット {{count}})",
     "editWork": "作品情報を編集",

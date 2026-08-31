@@ -94,7 +94,9 @@
       "baseImage": "전신 이미지",
       "closeupImage": "클로즈업 이미지",
       "backgroundImage": "배경 이미지",
-      "noAsset": "(선택 안 함)"
+      "noAsset": "(선택 안 함)",
+      "event": "속한 사건",
+      "noEvent": "사건 없음"
     },
     "extract": {
       "title": "설정문에서 구조 생성",
@@ -200,7 +202,7 @@
     "noEpisodes": "아직 회차가 없습니다 — 위에서 첫 회차를 만드세요.",
     "scenes": "씬 {{count}}개",
     "noScenes": "씬 없음",
-    "episodeEmpty": "이 회차에 씬이 없습니다 — 회차를 열어 원문을 추출하거나 씬을 이어 주세요.",
+    "episodeEmpty": "이 회차에 씬이 없습니다 — 씬 편집 화면에서 이 회차의 사건을 골라 이어 주세요.",
     "openComics": "웹툰으로 (컷 {{count}}개)",
     "openReels": "쇼츠로 (샷 {{count}}개)",
     "editWork": "작품 정보 편집",

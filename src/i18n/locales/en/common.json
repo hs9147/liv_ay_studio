@@ -92,7 +92,9 @@
       "baseImage": "Base image",
       "closeupImage": "Close-up image",
       "backgroundImage": "Background image",
-      "noAsset": "(none)"
+      "noAsset": "(none)",
+      "event": "Event",
+      "noEvent": "No event"
     },
     "extract": {
       "title": "Generate structure from source text",
@@ -200,7 +202,7 @@
     "noEpisodes": "No episodes yet — make the first one above.",
     "scenes": "{{count}} scenes",
     "noScenes": "no scenes",
-    "episodeEmpty": "This episode has no scenes — open it to extract source text or attach scenes.",
+    "episodeEmpty": "This episode has no scenes — open a scene and point it at one of this episode's events.",
     "openComics": "As webtoon ({{count}} cuts)",
     "openReels": "As reel ({{count}} shots)",
     "editWork": "Edit work details",

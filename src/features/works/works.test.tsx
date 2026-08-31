@@ -135,7 +135,8 @@ describe("작품 화면", () => {
     expect(screen.getByText(i18n.t("works.noScenes"))).toBeInTheDocument();
   });
 
-  it("회차를 만들면 노드를 세우고 작품에 잇는다 — 매체는 물려받는다", async () => {
+  it("회차 추가는 한 요청이다 — 세우고 잇는 일을 서버가 함께 한다", async () => {
+    // 둘로 나눠 하면 사이에서 끊길 때 어느 작품도 가리키지 않는 노드가 남는다.
     server();
     renderAt(<WorkScreen />, "/works/nd_series", "/works/:workId");
     await screen.findByText(/첫 만남/);
@@ -144,18 +145,26 @@ describe("작품 화면", () => {
 
     await waitFor(() => {
       const post = vi.mocked(api).mock.calls.find(([, i]) => i?.method === "POST");
-      expect(JSON.parse(String(post?.[1]?.body)).data).toMatchObject({ kind: "reel" });
+      expect(post?.[0]).toBe("/api/v1/studio/nodes/nd_series/episodes");
     });
-    const patch = vi.mocked(api).mock.calls.find(([, i]) => i?.method === "PATCH");
-    // 있던 참조를 지우지 않고 뒤에 잇는다.
-    expect(JSON.parse(String(patch?.[1]?.body)).data.refs)
-      .toEqual([{ node_id: "nd_ep1" }, { node_id: "nd_ep2" }, { node_id: "nd_new" }]);
+    // refs를 클라이언트가 직접 고치지 않는다.
+    expect(vi.mocked(api).mock.calls.some(([, i]) => i?.method === "PATCH")).toBe(false);
   });
 
-  it("잇지 못하면 그렇다고 말한다 — 만든 노드가 미아가 된다", async () => {
+  it("제목을 적으면 그대로, 비우면 서버가 짓는다", async () => {
+    server();
+    renderAt(<WorkScreen />, "/works/nd_series", "/works/:workId");
+    await screen.findByText(/첫 만남/);
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("works.addEpisode") }));
+    await waitFor(() => expect(vi.mocked(api).mock.calls.some(([, i]) => i?.method === "POST")).toBe(true));
+    const post = vi.mocked(api).mock.calls.find(([, i]) => i?.method === "POST");
+    expect(JSON.parse(String(post?.[1]?.body)).title).toBeUndefined();
+  });
+
+  it("추가에 실패하면 그렇다고 말한다", async () => {
     vi.mocked(api).mockImplementation(async (_path: string, init?: RequestInit) => {
-      if (init?.method === "POST") return node({ node_id: "nd_new", type: "work" });
-      if (init?.method === "PATCH") throw new Error("nope");
+      if (init?.method === "POST") throw new Error("nope");
       return ALL;
     });
     renderAt(<WorkScreen />, "/works/nd_series", "/works/:workId");

@@ -1,21 +1,20 @@
 // 한 작품 — 회차가 서는 자리.
 //
-// 회차를 만드는 일은 두 걸음이다: work 노드를 세우고, 작품의 refs에 그것을 잇는다.
-// 두 걸음이 다 끝나야 회차이므로 **잇는 데 실패하면 만든 노드가 미아가 된다.** 그래서
-// 실패를 삼키지 않고 말한다 — 미아는 노드 목록에 남아 있으니 되찾을 수는 있다.
+// 회차를 더하는 것은 **한 요청이다.** 노드를 세우고 작품에 잇는 두 일을 서버가 함께
+// 하고, 잇지 못하면 세운 것도 도로 지운다 — 사이에서 끊겨 미아가 남던 자리다.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import {
-  episodesOf, nodeLabel, refIds, useCreateNode, useNodes, useSaveNode, workScenes,
+  episodesOf, nodeLabel, refIds, useAddEpisode, useNodes, useSaveNode, workScenes,
 } from "../nodes/useNodes";
 
 export function WorkScreen() {
   const { t } = useTranslation();
   const { workId = "" } = useParams();
   const { data: all, isPending, isError } = useNodes();
-  const createNode = useCreateNode();
+  const addEpisode = useAddEpisode();
   const saveNode = useSaveNode();
   const [title, setTitle] = useState("");
   const [failed, setFailed] = useState(false);
@@ -28,21 +27,11 @@ export function WorkScreen() {
 
   const episodes = episodesOf(work, all ?? []);
 
-  const addEpisode = async () => {
-    const name = title.trim() || t("works.episodeDefault", { no: episodes.length + 1 });
+  const runAddEpisode = async () => {
     setFailed(false);
     try {
-      const episode = await createNode.mutateAsync({
-        type: "work",
-        // 매체는 작품이 정한다 — 회차마다 다른 매체로 나가는 시리즈는 없다.
-        data: { title: name, ...(typeof work.kind === "string" ? { kind: work.kind } : {}) },
-        order: episodes.length,
-      });
-      await saveNode.mutateAsync({
-        nodeId: work.node_id,
-        baseUpdatedAt: work.updated_at,
-        data: { refs: [...refIds(work).map((node_id) => ({ node_id })), { node_id: episode.node_id }] },
-      });
+      // 매체(kind)와 「n화」 기본 제목은 서버가 정한다 — 작품이 아는 것이라서.
+      await addEpisode.mutateAsync({ workId: work.node_id, title: title.trim() || undefined });
       setTitle("");
     } catch {
       setFailed(true);
@@ -67,7 +56,7 @@ export function WorkScreen() {
     }
   };
 
-  const busy = createNode.isPending || saveNode.isPending;
+  const busy = addEpisode.isPending || saveNode.isPending;
 
   return (
     <section className="work-screen">
@@ -82,9 +71,9 @@ export function WorkScreen() {
           value={title}
           placeholder={t("works.episodeDefault", { no: episodes.length + 1 })}
           onChange={(e) => setTitle(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") addEpisode(); }}
+          onKeyDown={(e) => { if (e.key === "Enter") runAddEpisode(); }}
         />
-        <button type="button" disabled={busy} onClick={addEpisode}>
+        <button type="button" disabled={busy} onClick={runAddEpisode}>
           {t("works.addEpisode")}
         </button>
       </div>

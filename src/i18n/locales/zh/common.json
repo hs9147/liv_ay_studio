@@ -192,7 +192,7 @@
     "episodeDescription": "每一话单独发行。角色与世界由整部作品共用。",
     "newEpisode": "新的一话",
     "addEpisode": "添加一话",
-    "addEpisodeFailed": "未能挂接该话。已创建的节点仍在节点列表中。",
+    "addEpisodeFailed": "未能添加这一话。",
     "removeEpisode": "移出",
     "removeConfirm": "将这一话从作品中移出。该节点不会被删除，仍留在节点列表中。",
     "episodeDefault": "第 {{no}} 话",

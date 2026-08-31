@@ -266,6 +266,22 @@ export function useCreateNode() {
   });
 }
 
+/** 작품에 회차 하나 — **서버가 세우고 잇는다.**
+ *
+ *  전에는 클라이언트가 둘로 나눠 했고, 사이에서 끊기면 어느 작품도 가리키지 않는
+ *  노드가 남았다. 원자성은 서버에서만 온다. */
+export function useAddEpisode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ workId, title }: { workId: string; title?: string }) =>
+      api<StudioNode>(`/api/v1/studio/nodes/${workId}/episodes`, {
+        method: "POST",
+        body: JSON.stringify({ title }),
+      }),
+    onSuccess: () => invalidateNodes(qc),
+  });
+}
+
 export function useDeleteNode() {
   const qc = useQueryClient();
   return useMutation({

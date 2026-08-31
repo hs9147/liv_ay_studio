@@ -192,7 +192,7 @@
     "episodeDescription": "Each episode publishes on its own. Characters and world are shared across the work.",
     "newEpisode": "New episode",
     "addEpisode": "Add episode",
-    "addEpisodeFailed": "Could not attach the episode. The node it created is still in the node list.",
+    "addEpisodeFailed": "Could not add the episode.",
     "removeEpisode": "Remove",
     "removeConfirm": "This detaches the episode from the work. The episode node is not deleted — it stays in the node list.",
     "episodeDefault": "Episode {{no}}",

@@ -192,7 +192,7 @@
     "episodeDescription": "회차마다 따로 발행합니다. 캐릭터와 세계는 작품 전체가 함께 씁니다.",
     "newEpisode": "새 회차",
     "addEpisode": "회차 추가",
-    "addEpisodeFailed": "회차를 잇지 못했습니다. 만든 노드는 노드 목록에 남아 있습니다.",
+    "addEpisodeFailed": "회차를 더하지 못했습니다.",
     "removeEpisode": "빼기",
     "removeConfirm": "이 회차를 작품에서 뺍니다. 회차 노드는 지워지지 않고 노드 목록에 남습니다.",
     "episodeDefault": "{{no}}화",

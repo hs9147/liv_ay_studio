@@ -192,7 +192,7 @@
     "episodeDescription": "話数ごとに発行します。キャラクターと世界は作品全体で共有します。",
     "newEpisode": "新しい話",
     "addEpisode": "話を追加",
-    "addEpisodeFailed": "話をつなげませんでした。作られたノードはノード一覧に残っています。",
+    "addEpisodeFailed": "話を追加できませんでした。",
     "removeEpisode": "外す",
     "removeConfirm": "この話を作品から外します。話ノードは削除されず、ノード一覧に残ります。",
     "episodeDefault": "第 {{no}} 話",

@@ -9,7 +9,7 @@ import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps, FPS, FRAME_HEIGHT, FRAME_WIDTH, ShotImages, encodeReel } from "./encodeReel";
 import { WebCodecsDeps, encodeShotsToMp4 } from "./encodeWebCodecs";
 import {
-  BGM_ID, MixContext, MixDeps, OfflineContext, OfflineMixDeps,
+  BGM_ID, MixContext, MixDeps, MixItem, OfflineContext, OfflineMixDeps,
   buildMix, canVoice, planMix, renderMixdown,
 } from "./mixReel";
 import { canUseWebCodecs, createBrowserSink } from "./webCodecsSink";
@@ -156,40 +156,60 @@ export interface BuiltReel {
   fast: boolean;
 }
 
+export interface ReelSound {
+  /** 소리 바이트 — BGM은 `BGM_ID`, 음성은 `shot_id`. */
+  bytes: Map<string, ArrayBuffer>;
+  plan: MixItem[];
+  seconds: number;
+  hasBgm: boolean;
+  voices: number;
+}
+
 /**
- * 소리를 모으고 영상을 굽는다 — **여기까지가 «만들기»다.**
+ * ① 소리 모으기.
  *
- * 발행과 미리 만들어 보기가 이 함수를 나눠 쓴다. 굽는 자리가 둘이면 미리 본 것과
- * 올라간 것이 달라질 수 있고, 그건 이 저장소가 계속 없애 온 종류의 어긋남이다.
+ * 굽기와 나눠 둔 까닭은 **작가가 단계마다 확인하고 다음을 누르기** 때문이다. 한 번에
+ * 다 하면 소리가 틀렸는지 영상이 틀렸는지를 결과에서 되짚어야 한다.
  */
-export async function buildReel(
-  { work, shots, byId, voice }: PublishReelInput,
-  deps: ReelDeps,
-  onPhase?: (phase: PublishPhase) => void,
-): Promise<BuiltReel> {
-  // 소리를 먼저 모은다 — 굽기가 시작되면 기다릴 자리가 없다.
+export async function gatherSound(
+  work: StudioNode, shots: Shot[], voice: boolean,
+): Promise<ReelSound> {
   const bytes = new Map<string, ArrayBuffer>();
   const bgm = await fetchBgm(work);
   if (bgm) bytes.set(BGM_ID, bgm);
   if (voice) {
-    onPhase?.("voicing");
     for (const [id, wav] of await synthesizeVoices(shots, localeOf(work))) bytes.set(id, wav);
   }
-  const plan = planMix(shots, bytes.has(BGM_ID), [...bytes.keys()].filter((k) => k !== BGM_ID));
-  const seconds = shots.reduce((sum, s) => sum + s.seconds, 0);
+  const voiced = [...bytes.keys()].filter((k) => k !== BGM_ID);
+  return {
+    bytes,
+    plan: planMix(shots, bytes.has(BGM_ID), voiced),
+    seconds: shots.reduce((sum, s) => sum + s.seconds, 0),
+    hasBgm: bytes.has(BGM_ID),
+    voices: voiced.length,
+  };
+}
 
-  onPhase?.("encoding");
+/**
+ * ② 굽기. 소리는 ①이 만들어 둔 것을 받는다 — 여기서 다시 만들지 않는다.
+ */
+export async function encodeWithSound(
+  shots: Shot[],
+  byId: Map<string, StudioNode>,
+  sound: ReelSound,
+  deps: ReelDeps,
+): Promise<BuiltReel> {
   // 프레임을 직접 넣는 길이 되는 브라우저면 그쪽으로 간다 — 실시간을 벗어난다.
   // 소리도 그 길에서는 «제때 울리는» 것이 아니라 미리 섞어 둔 한 덩이다.
   const images = (s: Shot) => imagesForShot(s, byId, deps.encode.loadImage);
   const fast = await canUseWebCodecs(FRAME_WIDTH, FRAME_HEIGHT, FPS);
 
   if (fast) {
-    const sound = await renderMixdown(plan, bytes, seconds, deps.offlineMix);
-    const out = await encodeShotsToMp4(shots, images, deps.webCodecs, sound);
+    const mixed = await renderMixdown(sound.plan, sound.bytes, sound.seconds, deps.offlineMix);
+    const out = await encodeShotsToMp4(shots, images, deps.webCodecs, mixed);
     return { blob: out.blob, contentType: out.contentType, durationSeconds: out.durationSeconds, fast };
   }
-  const mix = await buildMix(plan, bytes, deps.mix);
+  const mix = await buildMix(sound.plan, sound.bytes, deps.mix);
   const out = await encodeReel(shots, images, deps.encode, mix).finally(() => mix?.close());
   return {
     blob: out.blob,
@@ -199,31 +219,18 @@ export async function buildReel(
   };
 }
 
-/** 만들어만 본다 — 올리지도 발행하지도 않는다. */
-export function useBuildReel(
-  deps: ReelDeps = browserReelDeps,
+/**
+ * ③ 올리고 알리기 — **②가 구운 그 파일을 그대로 올린다.**
+ *
+ * 발행할 때 다시 굽지 않는 것이 요점이다. 다시 구우면 작가가 본 영상과 올라간 영상이
+ * 다른 파일이 되고, 둘이 같다고 믿을 근거는 어디에도 없다.
+ */
+export async function publishBuilt(
+  workNodeId: string,
+  reel: BuiltReel,
   onPhase?: (phase: PublishPhase) => void,
-) {
-  return useMutation({ mutationFn: (input: PublishReelInput) => buildReel(input, deps, onPhase) });
-}
-
-export function usePublishReel(
-  deps: EncodeDeps = browserEncodeDeps,
-  onPhase?: (phase: PublishPhase) => void,
-  mixDeps: MixDeps = browserMixDeps,
-  webCodecsDeps: WebCodecsDeps = browserWebCodecsDeps,
-  offlineMixDeps: OfflineMixDeps = browserOfflineMixDeps,
-) {
-  return useMutation({
-    mutationFn: async (input: PublishReelInput) => {
-      const workNodeId = input.work.node_id;
-      const reel = await buildReel(
-        input,
-        { encode: deps, mix: mixDeps, webCodecs: webCodecsDeps, offlineMix: offlineMixDeps },
-        onPhase,
-      );
-      const declaredDurationSeconds = reel.durationSeconds;
-
+): Promise<{ content_id: string; publish_no: number }> {
+  const declaredDurationSeconds = reel.durationSeconds;
       const grant = await api<Grant>(
         `/api/v1/studio/nodes/${workNodeId}/uploads/reel-video`,
         {
@@ -255,6 +262,24 @@ export function usePublishReel(
           }),
         },
       );
-    },
+}
+
+export function useMakeSound() {
+  return useMutation({
+    mutationFn: ({ work, shots, voice }: PublishReelInput) => gatherSound(work, shots, voice),
+  });
+}
+
+export function useMakeVideo(deps: ReelDeps = browserReelDeps) {
+  return useMutation({
+    mutationFn: ({ shots, byId, sound }: PublishReelInput & { sound: ReelSound }) =>
+      encodeWithSound(shots, byId, sound, deps),
+  });
+}
+
+export function usePublishBuilt(onPhase?: (phase: PublishPhase) => void) {
+  return useMutation({
+    mutationFn: ({ work, reel }: { work: StudioNode; reel: BuiltReel }) =>
+      publishBuilt(work.node_id, reel, onPhase),
   });
 }

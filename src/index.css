@@ -1257,6 +1257,23 @@ textarea {
   aspect-ratio: 9 / 16;
 }
 
+/* 걸음 — 번호가 붙은 세 칸. 세로로 쌓고 왼쪽에 선을 둬서 «순서»로 읽히게 한다. */
+.reel-step {
+  padding: var(--sp-2) 0 var(--sp-3) var(--sp-3);
+  border-left: 2px solid var(--line);
+}
+
+.reel-step h4 {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+
+/* 아직 못 밟는 걸음은 흐리게 — 막힌 이유는 그 안에 적혀 있다. */
+.reel-step:has(button:disabled) h4 {
+  opacity: 0.6;
+}
+
 /* 만들어 본 영상 — 9:16이라 폭을 묶어 둔다. 세로 영상이 화면을 다 먹으면
    그 아래 발행 버튼이 스크롤 너머로 밀린다. */
 .made-reel {

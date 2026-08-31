@@ -104,7 +104,7 @@ describe("쇼츠 미리보기", () => {
     const { container } = renderScreen(
       <ReelsWorkScreen />, "/reels/nd_w1", "/reels/:workId");
 
-    await waitFor(() => expect(screen.getByText(/먼저/)).toBeInTheDocument());
+    await waitFor(() => expect(container.querySelector(".cut-lines")).toHaveTextContent("먼저"));
     expect([...container.querySelectorAll(".cut-lines")].map((n) => n.textContent))
       .toEqual(["먼저", "나중"]);
     // 첫 샷이 5초라 두 번째는 5초에 시작한다.
@@ -119,7 +119,7 @@ describe("쇼츠 미리보기", () => {
     const { container } = renderScreen(
       <ReelsWorkScreen />, "/reels/nd_w1", "/reels/:workId");
 
-    await waitFor(() => expect(screen.getByText(/먼저/)).toBeInTheDocument());
+    await waitFor(() => expect(container.querySelector(".cut-lines")).toHaveTextContent("먼저"));
     const slots = [...container.querySelectorAll<HTMLElement>(".reel-timeline-slot")];
     expect(slots.map((s) => s.style.flexGrow)).toEqual(["5", "3"]);
   });

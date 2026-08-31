@@ -12,8 +12,7 @@ import { Link, useParams } from "react-router-dom";
 import { CutFrame } from "../comics/ComicsPreview";
 import { ScenePicker } from "../nodes/ScenePicker";
 import { StudioNode, nodeLabel, useNodes } from "../nodes/useNodes";
-import { MakeReelButton } from "./MakeReelButton";
-import { PublishReelButton } from "./PublishReelButton";
+import { ReelPipeline } from "./ReelPipeline";
 import { workShots } from "./ReelsScreen";
 import { SHORTS_LIMIT_SECONDS, Shot, timeline } from "./shots";
 
@@ -65,9 +64,8 @@ export function ReelsWorkScreen() {
           )}
           <p className="shots-estimate">{t("shots.estimateNotice")}</p>
 
-          {/* 만들어 보고 → 보낸다. 확인하려고 발행할 이유가 없어졌다. */}
-          <MakeReelButton work={work} shots={shots} byId={byId} />
-          <PublishReelButton work={work} shots={shots} byId={byId} />
+          {/* 소리 → 영상 → 보내기. 걸음마다 확인하고 다음을 누른다. */}
+          <ReelPipeline work={work} shots={shots} byId={byId} />
 
           {/* 길이 비율을 막대로 — 어느 샷이 화면을 오래 잡는지는 숫자보다 폭이 빠르다. */}
           <div className="reel-timeline">

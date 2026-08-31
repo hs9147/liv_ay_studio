@@ -83,9 +83,15 @@ describe("컷 id", () => {
 });
 
 describe("구역 그림 설명", () => {
-  it("지문이 장면을 말하고 인물 이름이 뒤를 잇는다", () => {
+  it("지문이 장면을 말하고 인물 묘사가 뒤를 잇는다", () => {
     const [cut] = draftCuts("비가 내렸다.\n리나: 늦었어.", CHARS);
     expect(cut.prompt).toBe("비가 내렸다., 리나");
+  });
+
+  it("묘사가 있으면 이름 대신 묘사를 적는다 — 모델은 이름을 모른다", () => {
+    const described = [{ node_id: "nd_c1", name: "리나", describe: "리나(인간, 붉은 머리)" }];
+    const [cut] = draftCuts("리나: 늦었어.", described);
+    expect(cut.prompt).toBe("리나(인간, 붉은 머리)");
   });
 
   it("대사는 넣지 않는다 — 그림에 글자가 박혀 나온다", () => {

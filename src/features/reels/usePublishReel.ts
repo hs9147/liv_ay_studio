@@ -104,8 +104,10 @@ function localeOf(work: StudioNode): string {
  * `/studio/reels/tts`를 부른다. 과금은 AI 호출 비용에 붙는데 브라우저가 굽는 쇼츠에는
  * 영상 모델 호출이 없다.
  *
- * 한 건씩 부른다 — 실패했을 때 어느 대사에서 멈췄는지가 그래야 남는다. 굽기가 어차피
- * 실시간이라 여기서 아끼는 몇 초는 큰 값이 아니다.
+ * 한 건씩 부른다 — 실패했을 때 어느 대사에서 멈췄는지가 그래야 남는다.
+ *
+ * 말한 인물(`speaker`)을 함께 보내면 **그 인물의 목소리로** 읽는다. 목소리를 여기서
+ * 조립하지 않는 것이 요점이다 — 그 규칙은 VN이 이미 갖고 있고, 서버가 노드에서 읽는다.
  */
 async function synthesizeVoices(shots: Shot[], language: string): Promise<Map<string, ArrayBuffer>> {
   const voices = new Map<string, ArrayBuffer>();
@@ -113,7 +115,9 @@ async function synthesizeVoices(shots: Shot[], language: string): Promise<Map<st
     if (!canVoice(shot)) continue;
     const wav = await apiBlob("/api/v1/studio/reels/tts", {
       method: "POST",
-      body: JSON.stringify({ text: shot.text.trim(), language }),
+      body: JSON.stringify({
+        text: shot.text.trim(), language, speaker: shot.speaker ?? undefined,
+      }),
     });
     voices.set(shot.shot_id, await wav.arrayBuffer());
   }

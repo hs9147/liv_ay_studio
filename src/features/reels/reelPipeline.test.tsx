@@ -142,6 +142,29 @@ describe("쇼츠 만들기 세 걸음", () => {
     expect(JSON.parse(String(grantCall?.[1]?.body)).bytes).toBe(4096);
   });
 
+  it("말한 인물을 함께 보낸다 — 그 인물의 목소리로 읽게", async () => {
+    // 목소리 규칙은 서버가 노드에서 읽는다. 여기서는 누가 말했는지만 알려 준다.
+    renderPipeline(
+      [{ ...SHOTS[0], speaker: "nd_c1" }],
+      fastDeps(),
+    );
+    fireEvent.click(button("reels.makeSound"));
+    await screen.findByText(/준비됐습니다|무성으로/);
+
+    const call = vi.mocked(apiBlob).mock.calls[0];
+    expect(call[0]).toBe("/api/v1/studio/reels/tts");
+    expect(JSON.parse(String(call[1]?.body)).speaker).toBe("nd_c1");
+  });
+
+  it("말한 사람이 없는 샷은 화자를 안 보낸다 — 지문이 그렇다", async () => {
+    renderPipeline([{ ...SHOTS[0], speaker: null }], fastDeps());
+    fireEvent.click(button("reels.makeSound"));
+    await screen.findByText(/준비됐습니다|무성으로/);
+
+    const body = JSON.parse(String(vi.mocked(apiBlob).mock.calls[0][1]?.body));
+    expect(body.speaker).toBeUndefined();
+  });
+
   it("어느 길로 구웠는지 함께 알린다 — 폴백을 지울지의 근거다", async () => {
     renderPipeline();
     await makeThrough();

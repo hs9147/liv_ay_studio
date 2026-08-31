@@ -48,6 +48,8 @@ const QUOTED_LINE = /^["'“”「『](.+)["'“”」』]$/;
 export interface NamedCharacter {
   node_id: string;
   name: string;
+  /** 그림에 적을 묘사(`characterTraits`). 초벌 프롬프트가 이름 대신 이것을 쓴다. */
+  describe?: string;
 }
 
 /** `이름: 대사` — 이름이 **아는 인물일 때만** 대사로 본다.
@@ -82,16 +84,22 @@ function placeSpeakers(bubbles: CutBubble[]): CutCharacter[] {
 /**
  * 컷 → 그 구역 그림을 만들 설명(초벌).
  *
- * 지문이 장면을 말하고 인물 이름이 누가 서 있는지를 말한다. **대사는 넣지 않는다** —
- * 넣으면 그림 안에 글자가 박혀 나오고, 그 위에 말풍선이 또 얹힌다.
- * 접속사도 두지 않는다. 여기 들어가는 말은 작품의 언어이고, 우리가 끼워 넣는 단어는
- * 화면 언어다 — 섞이면 작가가 못 고친다. 쉼표로만 잇는다.
+ * 지문이 장면을 말하고 **인물 묘사가 누가 서 있는지**를 말한다. 전에는 이름만 적었는데
+ * 모델은 「리나」를 모른다 — 인물이 빈 채로 그려졌다. 묘사는 노드가 이미 갖고 있고,
+ * 무엇을 먹일지는 VN이 정해 뒀다(`characterTraits`).
+ *
+ * **대사는 넣지 않는다** — 넣으면 그림 안에 글자가 박혀 나오고, 그 위에 말풍선이 또
+ * 얹힌다. 접속사도 두지 않는다. 여기 들어가는 말은 작품의 언어이고, 우리가 끼워 넣는
+ * 단어는 화면 언어다 — 섞이면 작가가 못 고친다. 쉼표로만 잇는다.
  */
 export function cutPrompt(cut: Cut, characters: NamedCharacter[]): string {
   const scene = cut.bubbles.filter((b) => b.kind === "narration").map((b) => b.text);
   const who = cut.characters
-    .map((placed) => characters.find((c) => c.node_id === placed.node_id)?.name)
-    .filter((name): name is string => Boolean(name));
+    .map((placed) => {
+      const known = characters.find((c) => c.node_id === placed.node_id);
+      return known?.describe || known?.name;
+    })
+    .filter((text): text is string => Boolean(text));
   return [...scene, ...who].join(", ");
 }
 

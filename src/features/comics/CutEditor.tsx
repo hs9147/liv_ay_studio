@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ApiError } from "../../shared/api/client";
+import { describeCharacter } from "../nodes/characterTraits";
 import { StudioNode, nodeLabel, useGenerateAsset } from "../nodes/useNodes";
 import { Cut, CutBubble, draftCuts, nextCutId } from "./cuts";
 
@@ -33,7 +34,12 @@ export function CutEditor({ text, value, characters, assets, onChange }: Props) 
   const cuts = value ?? [];
   // 구역 그림으로 쓸 수 있는 것 — 골라 온 배경과 여기서 만든 삽화.
   const images = assets.filter((a) => a.kind === "background" || a.kind === "illustration");
-  const named = characters.map((c) => ({ node_id: c.node_id, name: nodeLabel(c) }));
+  // 이름과 «묘사»를 함께 싣는다 — 화면은 이름으로 부르고, 그림은 묘사로 그린다.
+  const named = characters.map((c) => ({
+    node_id: c.node_id,
+    name: nodeLabel(c),
+    describe: describeCharacter(c, nodeLabel(c)),
+  }));
 
   // 생성은 오래 걸린다 — 그 사이 작가가 다른 컷을 고칠 수 있다. 누른 순간의 목록으로
   // 덮으면 그 편집이 조용히 사라지므로, 돌아왔을 때의 최신 목록에 얹는다.

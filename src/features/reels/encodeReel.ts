@@ -182,6 +182,16 @@ export async function encodeReel(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas 2d context unavailable");
 
+  // 그림은 **녹화가 시작되기 전에** 다 받아 둔다.
+  //
+  // 샷마다 받으면 그 기다림이 녹화 안에 들어간다 — 캔버스는 앞 프레임을 그대로 들고
+  // 있고 녹화는 벽시계로 계속 도니까, 샷 경계마다 화면이 멎은 채 파일이 길어진다.
+  // 그 길이는 신고값(샷 초의 합)에 없고, 서버도 길이를 재지 않는다(스키마 §4).
+  const images = new Map<string, ShotImages>();
+  for (const shot of shots) {
+    if (!images.has(shot.shot_id)) images.set(shot.shot_id, await imagesFor(shot));
+  }
+
   // 시작부터 숨어 있으면 굽지 않는다 — 첫 프레임부터 얼어붙은 파일을 만들 이유가 없다.
   if (deps.isHidden()) throw new Error("HIDDEN");
 
@@ -197,7 +207,7 @@ export async function encodeReel(
   let seconds = 0;
   let hidden = false;
   for (const shot of shots) {
-    const images = await imagesFor(shot);
+    const shotImages = images.get(shot.shot_id)!;
     const span = shot.seconds * 1000;
     const until = deps.now() + span;
     // 폭주 막이 — 시계가 움직이지 않아도(멈춘 가상 시계, 정지한 시스템) 끝난다.
@@ -205,7 +215,7 @@ export async function encodeReel(
 
     for (;;) {
       const left = until - deps.now();
-      drawShot(ctx, shot, images, 1 - Math.max(0, left) / span);
+      drawShot(ctx, shot, shotImages, 1 - Math.max(0, left) / span);
       if (left <= 0 || --budget <= 0) break;
       await deps.wait(Math.min(FRAME_MS, left));
     }

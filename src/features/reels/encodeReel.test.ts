@@ -241,16 +241,31 @@ describe("카메라", () => {
 });
 
 describe("프레임 루프", () => {
-  it("샷 하나를 여러 프레임으로 그린다 — 카메라가 움직이려면", async () => {
-    const { deps } = fakeDeps(["video/mp4"]);
-    let drawn = 0;
-    const seconds = 2;
-    await encodeReel([shot({ seconds, camera: "zoom_in" })], async () => {
-      drawn++;
+  it("그림은 녹화가 시작되기 전에 다 받는다", async () => {
+    // 샷마다 받으면 그 기다림이 녹화 안에 들어가 파일이 신고값보다 길어진다.
+    const { deps, started } = fakeDeps(["video/mp4"]);
+    const order: string[] = [];
+    const recorderMade = () => order.push("record");
+    const inner = deps.createRecorder;
+    deps.createRecorder = (stream, type) => { recorderMade(); return inner(stream, type); };
+
+    await encodeReel([shot({ shot_id: "a" }), shot({ shot_id: "b" })], async () => {
+      order.push("load");
       return { actors: new Map() };
     }, deps);
-    // imagesFor는 샷마다 한 번, 그리기는 프레임마다.
-    expect(drawn).toBe(1);
+
+    expect(order).toEqual(["load", "load", "record"]);
+    expect(started).toHaveLength(1);
+  });
+
+  it("같은 샷 그림을 두 번 받지 않는다", async () => {
+    const { deps } = fakeDeps(["video/mp4"]);
+    let loads = 0;
+    await encodeReel([shot({ shot_id: "a" }), shot({ shot_id: "a" })], async () => {
+      loads++;
+      return { actors: new Map() };
+    }, deps);
+    expect(loads).toBe(1);
   });
 
   it("벽시계로 길이를 지킨다 — 프레임을 세지 않는다", async () => {

@@ -14,7 +14,6 @@ import {
   buildMix,
   canVoice,
   planMix,
-  voiceCoins,
 } from "./mixReel";
 import { Shot } from "./shots";
 
@@ -97,11 +96,6 @@ describe("음성을 붙일 수 있는 샷", () => {
   it("서버가 받는 길이를 넘으면 붙이지 않는다", () => {
     expect(canVoice(shot("s1", 3, "가".repeat(VOICE_MAX_CHARS)))).toBe(true);
     expect(canVoice(shot("s1", 3, "가".repeat(VOICE_MAX_CHARS + 1)))).toBe(false);
-  });
-
-  it("코인은 10자당 2 — 올림", () => {
-    expect(voiceCoins([{ text: "가".repeat(11) }])).toBe(4);
-    expect(voiceCoins([{ text: "" }])).toBe(0);
   });
 });
 

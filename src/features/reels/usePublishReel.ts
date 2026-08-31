@@ -83,17 +83,18 @@ function localeOf(work: StudioNode): string {
 }
 
 /**
- * 샷별 음성. **코인이 든다**(캐시에 맞으면 서버가 받지 않는다).
+ * 샷별 음성. **과금하지 않는 경로다** — `/audio/tts`(앱의 대사 듣기, 코인)가 아니라
+ * `/studio/reels/tts`를 부른다. 과금은 AI 호출 비용에 붙는데 브라우저가 굽는 쇼츠에는
+ * 영상 모델 호출이 없다.
  *
- * 한 건씩 부른다 — 서버가 같은 키에 잠금을 걸어 중복 과금을 막고 있고, 실패했을 때
- * 어느 대사에서 멈췄는지도 그래야 남는다. 굽기가 어차피 실시간이라 여기서 아끼는
- * 몇 초는 큰 값이 아니다.
+ * 한 건씩 부른다 — 실패했을 때 어느 대사에서 멈췄는지가 그래야 남는다. 굽기가 어차피
+ * 실시간이라 여기서 아끼는 몇 초는 큰 값이 아니다.
  */
 async function synthesizeVoices(shots: Shot[], language: string): Promise<Map<string, ArrayBuffer>> {
   const voices = new Map<string, ArrayBuffer>();
   for (const shot of shots) {
     if (!canVoice(shot)) continue;
-    const wav = await apiBlob("/api/v1/audio/tts", {
+    const wav = await apiBlob("/api/v1/studio/reels/tts", {
       method: "POST",
       body: JSON.stringify({ text: shot.text.trim(), language }),
     });

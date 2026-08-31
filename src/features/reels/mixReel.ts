@@ -13,19 +13,8 @@ export const BGM_GAIN = 0.25;
 export const VOICE_GAIN = 1;
 /** 계획 안에서 BGM을 가리키는 이름. 샷 id와 겹치지 않는다. */
 export const BGM_ID = "bgm";
-/** 서버 TTS가 한 번에 받는 글자 수(audio 라우터의 `TTSRequest`). */
+/** 서버 TTS가 한 번에 받는 글자 수. 과금이 아니라 합성기의 한계다. */
 export const VOICE_MAX_CHARS = 500;
-/** 서버의 과금식을 그대로 옮긴 값 — 10자당 2코인. **미리 말하기 위한 사본**이라
- *  서버가 바뀌면 여기도 바뀌어야 한다. 캐시에 맞으면 서버가 받지 않으므로 늘 상한이다. */
-export const VOICE_COIN_PER_10_CHARS = 2;
-
-/** 이 샷들의 음성에 드는 코인 — 상한. */
-export function voiceCoins(shots: { text: string }[]): number {
-  return shots.reduce((sum, s) => {
-    const n = s.text.trim().length;
-    return sum + Math.ceil(n / 10) * VOICE_COIN_PER_10_CHARS;
-  }, 0);
-}
 
 export interface MixItem {
   kind: "bgm" | "voice";

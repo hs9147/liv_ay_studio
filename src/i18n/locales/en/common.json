@@ -634,9 +634,8 @@
     "publishFailed": "Could not send it.",
     "publishUnsupported": "This browser cannot produce a video. Try another one.",
     "publishHidden": "Recording stopped because the tab was hidden. Try again with this tab visible.",
-    "voice": "Add voice (up to {{coins}} coins)",
+    "voice": "Add voice",
     "voiceTooLong": "{{count}} shots exceed {{max}} characters and will go out without voice.",
-    "voiceInsufficientCoin": "Not enough coins to synthesize the voice.",
     "publishDone": "Sent (publish {{publishNo}}) — open it in the universe app.",
     "encodingTakes": "Recording runs in real time — about {{seconds}}s. Keep this tab visible (switching tabs stops it).",
     "publishPhase": {
@@ -649,7 +648,8 @@
       "UNIVERSE_UPLOAD_MISSING": "The uploaded video was not found. Try again.",
       "UNIVERSE_UPLOAD_TOO_LARGE": "The video is too large.",
       "UNIVERSE_UPLOAD_TYPE": "The video format was not recognised.",
-      "STUDIO_PUBLISH_VALIDATION": "The title is empty."
+      "STUDIO_PUBLISH_VALIDATION": "The title is empty.",
+      "TTS_SYNTHESIS_FAILED": "Could not synthesize the voice."
     }
   },
   "goods": {

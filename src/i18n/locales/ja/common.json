@@ -634,9 +634,8 @@
     "publishFailed": "送れませんでした。",
     "publishUnsupported": "このブラウザでは動画を作れません。別のブラウザでお試しください。",
     "publishHidden": "タブが隠れたため録画を中止しました。このタブを表示したまま再試行してください。",
-    "voice": "音声を入れる (最大 {{coins}} コイン)",
+    "voice": "音声を入れる",
     "voiceTooLong": "{{max}} 文字を超えるショット {{count}} 件は音声なしで出ます。",
-    "voiceInsufficientCoin": "コインが不足して音声を作れませんでした。",
     "publishDone": "送りました（{{publishNo}}回目）— 公開は universe アプリで。",
     "encodingTakes": "録画はリアルタイムです — 約 {{seconds}} 秒かかります。このタブを表示したままにしてください（他のタブに移ると中断します）。",
     "publishPhase": {
@@ -649,7 +648,8 @@
       "UNIVERSE_UPLOAD_MISSING": "アップロードした動画が見つかりません。もう一度お試しください。",
       "UNIVERSE_UPLOAD_TOO_LARGE": "動画が大きすぎます。",
       "UNIVERSE_UPLOAD_TYPE": "動画の形式を判別できませんでした。",
-      "STUDIO_PUBLISH_VALIDATION": "タイトルが空です。"
+      "STUDIO_PUBLISH_VALIDATION": "タイトルが空です。",
+      "TTS_SYNTHESIS_FAILED": "音声を生成できませんでした。"
     }
   },
   "goods": {

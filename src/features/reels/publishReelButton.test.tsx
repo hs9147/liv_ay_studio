@@ -13,7 +13,7 @@ import { ApiError, api, apiBlob } from "../../shared/api/client";
 import i18n from "../../i18n";
 import { StudioNode } from "../nodes/useNodes";
 import { EncodeDeps } from "./encodeReel";
-import { MixDeps, MixContext, voiceCoins } from "./mixReel";
+import { MixDeps, MixContext } from "./mixReel";
 import { PublishReelButton } from "./PublishReelButton";
 import { Shot } from "./shots";
 
@@ -160,11 +160,22 @@ describe("쇼츠 음성", () => {
       { arrayBuffer: async () => new ArrayBuffer(8) } as unknown as Blob);
   });
 
-  it("누르기 전에 코인 값을 말한다 — 상한으로", () => {
-    // 캐시에 맞으면 덜 받는다. 덜 받는 것은 말해도 되지만 더 받는 것은 말하면 안 된다.
+  it("음성은 켜고 끌 수 있다 — 값은 붙지 않는다", () => {
+    // 과금이 없으므로 값을 말할 것이 없다. 고르개를 남긴 것은 자막만으로 내보내는
+    // 것도 작가가 고를 수 있는 모양이기 때문이다.
     renderButton();
-    expect(screen.getByText(i18n.t("reels.voice", { coins: voiceCoins(SHOTS) })))
-      .toBeInTheDocument();
+    expect(screen.getByText(i18n.t("reels.voice"))).toBeInTheDocument();
+    expect(screen.getByRole("checkbox")).toBeChecked();
+  });
+
+  it("과금하지 않는 경로로 청한다 — 앱의 코인 라우트가 아니다", async () => {
+    vi.mocked(api).mockImplementation(async (path: string) =>
+      path.includes("/uploads/") ? grant : { content_id: "reel_1", publish_no: 1 });
+    renderButton();
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
+
+    await screen.findByText(/universe/);
+    expect(vi.mocked(apiBlob).mock.calls[0][0]).toBe("/api/v1/studio/reels/tts");
   });
 
   it("말이 있는 샷마다 음성을 청한다", async () => {
@@ -176,7 +187,7 @@ describe("쇼츠 음성", () => {
     await screen.findByText(/universe/);
     const calls = vi.mocked(apiBlob).mock.calls;
     expect(calls).toHaveLength(1);
-    expect(calls[0][0]).toBe("/api/v1/audio/tts");
+    expect(calls[0][0]).toBe("/api/v1/studio/reels/tts");
     expect(JSON.parse(String(calls[0][1]?.body)).text).toBe("안녕");
   });
 
@@ -191,13 +202,13 @@ describe("쇼츠 음성", () => {
     expect(apiBlob).not.toHaveBeenCalled();
   });
 
-  it("코인이 모자라면 어디서 막혔는지 말한다", async () => {
-    vi.mocked(apiBlob).mockRejectedValue(new ApiError("INSUFFICIENT_COINS", 402));
+  it("합성이 실패하면 그 까닭을 옮긴다", async () => {
+    vi.mocked(apiBlob).mockRejectedValue(new ApiError("TTS_SYNTHESIS_FAILED", 503));
     renderButton();
     fireEvent.click(screen.getByRole("button", { name: i18n.t("reels.publish") }));
 
     expect(await screen.findByRole("alert"))
-      .toHaveTextContent(i18n.t("reels.voiceInsufficientCoin"));
+      .toHaveTextContent(i18n.t("reels.publishError.TTS_SYNTHESIS_FAILED"));
   });
 
   it("너무 긴 대사는 음성 없이 나간다고 미리 말한다", () => {

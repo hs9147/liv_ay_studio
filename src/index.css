@@ -1257,7 +1257,18 @@ textarea {
   aspect-ratio: 9 / 16;
 }
 
-/* 음성 고르개 — 코인이 드는 선택이라 버튼 옆에 값과 함께 붙는다. */
+/* 만들어 본 영상 — 9:16이라 폭을 묶어 둔다. 세로 영상이 화면을 다 먹으면
+   그 아래 발행 버튼이 스크롤 너머로 밀린다. */
+.made-reel {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  margin: var(--sp-2) 0;
+  border-radius: var(--r-md);
+  background: #000;
+}
+
+/* 음성 고르개 — 버튼 옆에 붙는다. */
 .reel-voice {
   display: inline-flex;
   gap: 0.4rem;

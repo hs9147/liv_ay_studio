@@ -6,8 +6,8 @@ import { api, apiBlob } from "../../shared/api/client";
 import { themeBgmOf } from "../nodes/AudioPanel";
 import { browserDeps as comicBrowserDeps } from "../comics/usePublishComic";
 import { StudioNode } from "../nodes/useNodes";
-import { EncodeDeps, EncodedReel, FPS, FRAME_HEIGHT, FRAME_WIDTH, ShotImages, encodeReel } from "./encodeReel";
-import { EncodedVideo, WebCodecsDeps, encodeShotsToMp4 } from "./encodeWebCodecs";
+import { EncodeDeps, FPS, FRAME_HEIGHT, FRAME_WIDTH, ShotImages, encodeReel } from "./encodeReel";
+import { WebCodecsDeps, encodeShotsToMp4 } from "./encodeWebCodecs";
 import {
   BGM_ID, MixContext, MixDeps, OfflineContext, OfflineMixDeps,
   buildMix, canVoice, planMix, renderMixdown,
@@ -133,6 +133,80 @@ export interface PublishReelInput {
   voice: boolean;
 }
 
+export interface ReelDeps {
+  encode: EncodeDeps;
+  mix: MixDeps;
+  webCodecs: WebCodecsDeps;
+  offlineMix: OfflineMixDeps;
+}
+
+export const browserReelDeps: ReelDeps = {
+  encode: browserEncodeDeps,
+  mix: browserMixDeps,
+  webCodecs: browserWebCodecsDeps,
+  offlineMix: browserOfflineMixDeps,
+};
+
+export interface BuiltReel {
+  blob: Blob;
+  contentType: "video/mp4" | "video/webm";
+  /** 새 경로에서는 잰 값이 아니라 만든 값이다(스키마 §4 개정). */
+  durationSeconds: number;
+  /** 프레임을 직접 넣는 길로 구웠는가 — 실기 확인이 이 값을 본다(D-o). */
+  fast: boolean;
+}
+
+/**
+ * 소리를 모으고 영상을 굽는다 — **여기까지가 «만들기»다.**
+ *
+ * 발행과 미리 만들어 보기가 이 함수를 나눠 쓴다. 굽는 자리가 둘이면 미리 본 것과
+ * 올라간 것이 달라질 수 있고, 그건 이 저장소가 계속 없애 온 종류의 어긋남이다.
+ */
+export async function buildReel(
+  { work, shots, byId, voice }: PublishReelInput,
+  deps: ReelDeps,
+  onPhase?: (phase: PublishPhase) => void,
+): Promise<BuiltReel> {
+  // 소리를 먼저 모은다 — 굽기가 시작되면 기다릴 자리가 없다.
+  const bytes = new Map<string, ArrayBuffer>();
+  const bgm = await fetchBgm(work);
+  if (bgm) bytes.set(BGM_ID, bgm);
+  if (voice) {
+    onPhase?.("voicing");
+    for (const [id, wav] of await synthesizeVoices(shots, localeOf(work))) bytes.set(id, wav);
+  }
+  const plan = planMix(shots, bytes.has(BGM_ID), [...bytes.keys()].filter((k) => k !== BGM_ID));
+  const seconds = shots.reduce((sum, s) => sum + s.seconds, 0);
+
+  onPhase?.("encoding");
+  // 프레임을 직접 넣는 길이 되는 브라우저면 그쪽으로 간다 — 실시간을 벗어난다.
+  // 소리도 그 길에서는 «제때 울리는» 것이 아니라 미리 섞어 둔 한 덩이다.
+  const images = (s: Shot) => imagesForShot(s, byId, deps.encode.loadImage);
+  const fast = await canUseWebCodecs(FRAME_WIDTH, FRAME_HEIGHT, FPS);
+
+  if (fast) {
+    const sound = await renderMixdown(plan, bytes, seconds, deps.offlineMix);
+    const out = await encodeShotsToMp4(shots, images, deps.webCodecs, sound);
+    return { blob: out.blob, contentType: out.contentType, durationSeconds: out.durationSeconds, fast };
+  }
+  const mix = await buildMix(plan, bytes, deps.mix);
+  const out = await encodeReel(shots, images, deps.encode, mix).finally(() => mix?.close());
+  return {
+    blob: out.blob,
+    contentType: out.contentType,
+    durationSeconds: out.declaredDurationSeconds,
+    fast,
+  };
+}
+
+/** 만들어만 본다 — 올리지도 발행하지도 않는다. */
+export function useBuildReel(
+  deps: ReelDeps = browserReelDeps,
+  onPhase?: (phase: PublishPhase) => void,
+) {
+  return useMutation({ mutationFn: (input: PublishReelInput) => buildReel(input, deps, onPhase) });
+}
+
 export function usePublishReel(
   deps: EncodeDeps = browserEncodeDeps,
   onPhase?: (phase: PublishPhase) => void,
@@ -141,36 +215,14 @@ export function usePublishReel(
   offlineMixDeps: OfflineMixDeps = browserOfflineMixDeps,
 ) {
   return useMutation({
-    mutationFn: async ({ work, shots, byId, voice }: PublishReelInput) => {
-      const workNodeId = work.node_id;
-
-      // 소리를 먼저 모은다 — 녹화가 시작되면 기다릴 자리가 없다.
-      const bytes = new Map<string, ArrayBuffer>();
-      const bgm = await fetchBgm(work);
-      if (bgm) bytes.set(BGM_ID, bgm);
-      if (voice) {
-        onPhase?.("voicing");
-        for (const [id, wav] of await synthesizeVoices(shots, localeOf(work))) bytes.set(id, wav);
-      }
-      const plan = planMix(shots, bytes.has(BGM_ID), [...bytes.keys()].filter((k) => k !== BGM_ID));
-      const seconds = shots.reduce((sum, s) => sum + s.seconds, 0);
-
-      onPhase?.("encoding");
-      // 프레임을 직접 넣는 길이 되는 브라우저면 그쪽으로 간다 — 실시간을 벗어난다.
-      // 소리도 그 길에서는 «제때 울리는» 것이 아니라 미리 섞어 둔 한 덩이다.
-      const images = (s: Shot) => imagesForShot(s, byId, deps.loadImage);
-      const fast = await canUseWebCodecs(FRAME_WIDTH, FRAME_HEIGHT, FPS);
-
-      let reel: EncodedReel | EncodedVideo;
-      if (fast) {
-        const sound = await renderMixdown(plan, bytes, seconds, offlineMixDeps);
-        reel = await encodeShotsToMp4(shots, images, webCodecsDeps, sound);
-      } else {
-        const mix = await buildMix(plan, bytes, mixDeps);
-        reel = await encodeReel(shots, images, deps, mix).finally(() => mix?.close());
-      }
-      const declaredDurationSeconds =
-        "durationSeconds" in reel ? reel.durationSeconds : reel.declaredDurationSeconds;
+    mutationFn: async (input: PublishReelInput) => {
+      const workNodeId = input.work.node_id;
+      const reel = await buildReel(
+        input,
+        { encode: deps, mix: mixDeps, webCodecs: webCodecsDeps, offlineMix: offlineMixDeps },
+        onPhase,
+      );
+      const declaredDurationSeconds = reel.durationSeconds;
 
       const grant = await api<Grant>(
         `/api/v1/studio/nodes/${workNodeId}/uploads/reel-video`,

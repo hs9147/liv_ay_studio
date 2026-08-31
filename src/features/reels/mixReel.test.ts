@@ -123,14 +123,29 @@ describe("소리 얹기", () => {
     expect(started[1].loop).toBe(false);
   });
 
-  it("못 읽는 소리 하나가 발행을 막지 않는다", async () => {
+  it("하나도 못 얹으면 던진다 — 무성으로 조용히 나가지 않는다", async () => {
+    // 실기에서 그렇게 나갔다: 배선이 틀려 decode가 전부 실패했는데 한 항목용 catch가
+    // 통째로 삼켰고, 작가는 「준비됐습니다」를 보고 무성 영상을 발행했다.
     const { ctx } = fakeMix(false);
-    const mix = await buildMix(
+    await expect(buildMix(
       [{ kind: "voice", id: "s1", atSeconds: 0, gain: 1, loop: false }],
       bytes(),
       { createContext: () => ctx },
+    )).rejects.toThrow("AUDIO_UNUSABLE");
+  });
+
+  it("하나가 빠지는 것은 막지 않는다 — 나머지를 얹는다", async () => {
+    const { ctx, started } = fakeMix();
+    const mix = await buildMix(
+      [
+        { kind: "bgm", id: BGM_ID, atSeconds: 0, gain: BGM_GAIN, loop: true },
+        { kind: "voice", id: "없는소리", atSeconds: 5, gain: 1, loop: false },
+      ],
+      bytes(),
+      { createContext: () => ctx },
     );
-    expect(mix).toBeUndefined();   // 얹을 것이 없으면 무성으로 나간다
+    mix!.play();
+    expect(started).toHaveLength(1);
   });
 
   it("바이트가 없는 항목은 건너뛴다", async () => {
@@ -147,14 +162,13 @@ describe("소리 얹기", () => {
     expect(started).toHaveLength(1);
   });
 
-  it("얹을 것이 없으면 컨텍스트를 닫는다 — 열어 둔 오디오는 남는다", async () => {
+  it("던지면서도 컨텍스트는 닫는다 — 열어 둔 오디오는 남는다", async () => {
     const { ctx, isClosed } = fakeMix();
-    const mix = await buildMix(
+    await expect(buildMix(
       [{ kind: "voice", id: "없음", atSeconds: 0, gain: 1, loop: false }],
       new Map(),
       { createContext: () => ctx },
-    );
-    expect(mix).toBeUndefined();
+    )).rejects.toThrow("AUDIO_UNUSABLE");
     expect(isClosed()).toBe(true);
   });
 
@@ -240,10 +254,14 @@ describe("미리 섞어 두기 (프레임을 직접 넣는 길)", () => {
     ]);
   });
 
-  it("얹을 것이 없으면 아무것도 만들지 않는다", async () => {
+  it("계획이 비어 있으면 아무것도 만들지 않는다 — 그건 진짜 무성이다", async () => {
     const { deps } = fakeOffline();
     expect(await renderMixdown([], new Map(), 10, deps)).toBeUndefined();
-    expect(await renderMixdown(items, new Map(), 10, deps)).toBeUndefined();
+  });
+
+  it("계획은 있는데 바이트가 하나도 없으면 던진다", async () => {
+    const { deps } = fakeOffline();
+    await expect(renderMixdown(items, new Map(), 10, deps)).rejects.toThrow("AUDIO_UNUSABLE");
   });
 
   it("길이가 0이면 만들지 않는다 — 빈 자리를 여는 것은 오류다", async () => {
@@ -251,9 +269,8 @@ describe("미리 섞어 두기 (프레임을 직접 넣는 길)", () => {
     expect(await renderMixdown(items, bytes(), 0, deps)).toBeUndefined();
   });
 
-  it("못 읽는 소리가 있어도 나머지를 섞는다", async () => {
-    const { deps, placed } = fakeOffline(false);
-    expect(await renderMixdown(items, bytes(), 10, deps)).toBeUndefined();
-    expect(placed).toEqual([]);
+  it("하나도 못 읽으면 던진다 — 배선이 틀린 것이지 소리가 없는 것이 아니다", async () => {
+    const { deps } = fakeOffline(false);
+    await expect(renderMixdown(items, bytes(), 10, deps)).rejects.toThrow("AUDIO_UNUSABLE");
   });
 });

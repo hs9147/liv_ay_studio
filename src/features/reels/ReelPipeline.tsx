@@ -139,7 +139,13 @@ export function ReelPipeline({
             : t(made ? "reels.remake" : "reels.make")}
         </button>
 
-        {makeVideo.isError && <p role="alert">{t("reels.makeFailed")}</p>}
+        {makeVideo.isError && (
+          <p role="alert">
+            {makeVideo.error instanceof Error && makeVideo.error.message === "AUDIO_UNUSABLE"
+              ? t("reels.audioUnusable")
+              : t("reels.makeFailed")}
+          </p>
+        )}
         {made && (
           <>
             {/* 무엇으로 얼마 만에 구웠는지를 남긴다 — 실기 확인이 볼 자리다(D-o). */}

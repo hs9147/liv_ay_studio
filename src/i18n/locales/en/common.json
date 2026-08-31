@@ -672,6 +672,7 @@
     "remake": "Make it again",
     "madeIn": "Encoded in {{took}}s · {{duration}}s video · {{type}} · {{mb}}MB",
     "makeFailed": "Could not make the video.",
+    "audioUnusable": "None of the prepared sound could be used — stopping instead of shipping a silent video.",
     "makeThenPublish": "If it looks right, send it to universe below. Making one is not publishing.",
     "workNotFound": "That work was not found.",
     "publish": "Send to universe",

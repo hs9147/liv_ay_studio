@@ -200,6 +200,25 @@ describe("쇼츠 만들기 세 걸음", () => {
       .toHaveTextContent(i18n.t("reels.publishError.UNIVERSE_UPLOAD_TOO_LARGE"));
   });
 
+  it("준비한 소리를 못 실으면 그렇다고 말한다 — 무성으로 나가지 않는다", async () => {
+    const broken = fastDeps();
+    broken.offlineMix.createOfflineContext = () => ({
+      sampleRate: 48_000,
+      destination: {},
+      decodeAudioData: async () => { throw new Error("bad"); },
+      createBufferSource: () => ({ buffer: null, loop: false, connect: () => {}, start: () => {} }),
+      createGain: () => ({ gain: { value: 1 }, connect: () => {} }),
+      startRendering: async () => ({}) as AudioBuffer,
+    });
+    renderPipeline(SHOTS, broken);
+    fireEvent.click(button("reels.makeSound"));
+    await screen.findByText(/준비됐습니다|무성으로/);
+    fireEvent.click(button("reels.make"));
+
+    expect(await screen.findByRole("alert"))
+      .toHaveTextContent(i18n.t("reels.audioUnusable"));
+  });
+
   it("샷이 없으면 첫 걸음부터 못 뗀다", () => {
     renderPipeline([]);
     expect(button("reels.makeSound")).toBeDisabled();

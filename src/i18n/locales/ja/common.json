@@ -672,6 +672,7 @@
     "remake": "作り直す",
     "madeIn": "{{took}} 秒で書き出しました · 映像 {{duration}} 秒 · {{type}} · {{mb}}MB",
     "makeFailed": "映像を作れませんでした。",
+    "audioUnusable": "用意した音を一つも載せられませんでした — 無音で出さずに止めます。",
     "makeThenPublish": "よければ下から universe に送ってください。作ってみることは発行ではありません。",
     "workNotFound": "その作品が見つかりませんでした。",
     "publish": "universe へ送る",

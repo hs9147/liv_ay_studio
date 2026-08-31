@@ -672,6 +672,7 @@
     "remake": "다시 만들기",
     "madeIn": "{{took}}초에 구웠습니다 · 영상 {{duration}}초 · {{type}} · {{mb}}MB",
     "makeFailed": "영상을 만들지 못했습니다.",
+    "audioUnusable": "준비한 소리를 하나도 못 실었습니다 — 무성으로 내보내지 않고 멈춥니다.",
     "makeThenPublish": "마음에 들면 아래에서 universe로 보내세요. 만들어 보는 것은 발행이 아닙니다.",
     "workNotFound": "그 작품을 찾지 못했습니다.",
     "publish": "universe로 보내기",

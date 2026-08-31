@@ -672,6 +672,7 @@
     "remake": "重新制作",
     "madeIn": "{{took}} 秒完成 · 视频 {{duration}} 秒 · {{type}} · {{mb}}MB",
     "makeFailed": "未能生成视频。",
+    "audioUnusable": "准备好的声音一个也没能加入 — 不会输出无声视频，先停下。",
     "makeThenPublish": "满意的话请在下方发送到 universe。制作不等于发行。",
     "workNotFound": "未找到该作品。",
     "publish": "发送到 universe",

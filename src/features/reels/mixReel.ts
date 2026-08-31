@@ -126,8 +126,9 @@ export async function buildMix(
   }
 
   if (scheduled.length === 0) {
+    // 실시간 경로도 같은 규칙이다 — 얹을 것이 있었는데 하나도 못 얹었으면 배선 문제다.
     await ctx.close();
-    return undefined;
+    throw new Error("AUDIO_UNUSABLE");
   }
 
   return {
@@ -203,5 +204,12 @@ export async function renderMixdown(
     placed++;
   }
 
-  return placed > 0 ? await ctx.startRendering() : undefined;
+  // **하나도 못 얹었으면 던진다.** 「못 읽는 소리 하나가 발행을 막지 않는다」는
+  // 하나가 빠지는 경우를 위한 것이지, 전부 빠지는 경우를 위한 것이 아니다 — 전부
+  // 빠졌다면 소리가 아니라 배선이 틀린 것이고, 그때 무성으로 조용히 나가면 작가는
+  // 「BGM 1 · 음성 12개 준비됐습니다」를 보고도 무성인 영상을 발행하게 된다.
+  // (실기에서 그렇게 나갔다: 컨텍스트를 감싼 Proxy 때문에 decode가 전부 실패했는데,
+  //  한 항목용 catch가 그것을 통째로 삼켰다.)
+  if (placed === 0) throw new Error("AUDIO_UNUSABLE");
+  return await ctx.startRendering();
 }

@@ -29,6 +29,15 @@ const GoodsScreen = lazy(() => import("../features/goods/GoodsScreen").then((m) 
 const CommunityScreen = lazy(() =>
   import("../features/community/CommunityScreen").then((m) => ({ default: m.CommunityScreen })),
 );
+const WorkspaceScreen = lazy(() =>
+  import("../features/works/WorkspaceScreen").then((m) => ({ default: m.WorkspaceScreen })),
+);
+const WorkScreen = lazy(() =>
+  import("../features/works/WorkScreen").then((m) => ({ default: m.WorkScreen })),
+);
+const EpisodeScreen = lazy(() =>
+  import("../features/works/EpisodeScreen").then((m) => ({ default: m.EpisodeScreen })),
+);
 const RelationshipGraph = lazy(() =>
   import("../features/nodes/RelationshipGraph").then((m) => ({ default: m.RelationshipGraph })),
 );
@@ -55,6 +64,7 @@ function StudioHome() {
  * 버튼·포커스 링·패널 머리선·트리 선택이 전부 그 매체의 색이 된다(index.css).
  */
 function sectionOf(pathname: string): string | undefined {
+  if (pathname.startsWith("/works")) return "works";
   if (pathname.startsWith("/books")) return "books";
   if (pathname.startsWith("/comics")) return "comics";
   if (pathname.startsWith("/reels")) return "reels";
@@ -115,6 +125,7 @@ export default function App() {
         <nav>
           {/* 순서는 저작 흐름이다: 설정(관계도) → 매체별 산출물 → 발행 후 관리.
               커뮤니티는 이미 낸 것을 돌보는 자리라 끝에 선다. */}
+          <NavLink to="/works" data-section="works">{t("works.title")}</NavLink>
           <NavLink to="/relations" data-section="graph">{t("graph.title")}</NavLink>
           <NavLink to="/books" data-section="books">{t("books.title")}</NavLink>
           <NavLink to="/comics" data-section="comics">{t("comics.title")}</NavLink>
@@ -135,6 +146,9 @@ export default function App() {
         <Suspense fallback={<p>{t("common.loading")}</p>}>
         <Routes>
           <Route path="/" element={<StudioHome />} />
+          <Route path="/works" element={<WorkspaceScreen />} />
+          <Route path="/works/:workId" element={<WorkScreen />} />
+          <Route path="/works/:workId/:episodeId" element={<EpisodeScreen />} />
           <Route path="/nodes/:nodeId" element={<NodeEditor />} />
           <Route path="/books" element={<BooksScreen />} />
           <Route path="/comics" element={<ComicsScreen />} />

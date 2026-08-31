@@ -177,6 +177,33 @@
       "actions": "Actions"
     }
   },
+  "works": {
+    "title": "Workspace",
+    "description": "Set up a work, add episodes under it, and do the actual work in an episode.",
+    "newTitle": "New work",
+    "newPlaceholder": "Work title",
+    "create": "Create work",
+    "createFailed": "Could not create the work.",
+    "none": "No works yet.",
+    "loadFailed": "Could not load.",
+    "notFound": "That work was not found.",
+    "episodes": "{{count}} episodes",
+    "noEpisodesYet": "no episodes yet",
+    "episodeDescription": "Each episode publishes on its own. Characters and world are shared across the work.",
+    "newEpisode": "New episode",
+    "addEpisode": "Add episode",
+    "addEpisodeFailed": "Could not attach the episode. The node it created is still in the node list.",
+    "episodeDefault": "Episode {{no}}",
+    "episodeNo": "Ep. {{no}}",
+    "noEpisodes": "No episodes yet — make the first one above.",
+    "scenes": "{{count}} scenes",
+    "noScenes": "no scenes",
+    "episodeEmpty": "This episode has no scenes — open it to extract source text or attach scenes.",
+    "openComics": "As webtoon ({{count}} cuts)",
+    "openReels": "As reel ({{count}} shots)",
+    "editWork": "Edit work details",
+    "editEpisode": "Edit episode node"
+  },
   "scenePicker": {
     "title": "Pick where to work",
     "description": "Pick an event in this work, then make images and video in one of its scenes.",

@@ -177,6 +177,33 @@
       "actions": "操作"
     }
   },
+  "works": {
+    "title": "工作区",
+    "description": "先建立作品，在其下创建话数，再在话数里进行实际创作。",
+    "newTitle": "新作品",
+    "newPlaceholder": "作品名称",
+    "create": "创建作品",
+    "createFailed": "未能创建作品。",
+    "none": "还没有作品。",
+    "loadFailed": "加载失败。",
+    "notFound": "未找到该作品。",
+    "episodes": "{{count}} 话",
+    "noEpisodesYet": "尚无话数",
+    "episodeDescription": "每一话单独发行。角色与世界由整部作品共用。",
+    "newEpisode": "新的一话",
+    "addEpisode": "添加一话",
+    "addEpisodeFailed": "未能挂接该话。已创建的节点仍在节点列表中。",
+    "episodeDefault": "第 {{no}} 话",
+    "episodeNo": "第 {{no}} 话",
+    "noEpisodes": "还没有话数 — 请在上方创建第一话。",
+    "scenes": "{{count}} 个场景",
+    "noScenes": "无场景",
+    "episodeEmpty": "这一话还没有场景 — 打开它来提取原文或挂接场景。",
+    "openComics": "去看网漫 (分格 {{count}})",
+    "openReels": "去看短片 (镜头 {{count}})",
+    "editWork": "编辑作品信息",
+    "editEpisode": "编辑话节点"
+  },
   "scenePicker": {
     "title": "选择创作位置",
     "description": "先选作品中的事件，再在该事件的场景里生成图像与视频。",

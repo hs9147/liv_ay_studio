@@ -1050,6 +1050,46 @@ textarea {
   white-space: nowrap;
 }
 
+/* ── 작업 공간 (작품 → 회차) ─────────────────────────────────
+   창작 도구의 첫 화면은 「무엇을 갖고 있나」가 아니라 「무슨 작품을 하고 있나」다. */
+.new-work,
+.new-episode {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+  margin: var(--sp-3) 0;
+}
+
+.work-cards,
+.episode-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.work-cards li,
+.episode-list li {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+/* 몇 화까지 갔는지·씬이 몇인지는 제목 읽기를 방해하지 않을 만큼만. */
+.work-count {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+.episode-media {
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+
 /* ── 만들 자리 고르기 (작품 → 사건 → 씬) ─────────────────────
    사건은 탭처럼 가로로, 고른 사건의 씬은 그 아래 줄로. 두 단이 세로로 쌓이면
    씬이 어느 사건에 속하는지가 스크롤 너머로 밀려난다. */

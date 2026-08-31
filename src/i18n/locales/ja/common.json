@@ -177,6 +177,33 @@
       "actions": "操作"
     }
   },
+  "works": {
+    "title": "作業スペース",
+    "description": "作品を立て、その下に話数を作り、話数で実作業をします。",
+    "newTitle": "新しい作品",
+    "newPlaceholder": "作品名",
+    "create": "作品を作る",
+    "createFailed": "作品を作れませんでした。",
+    "none": "まだ作品がありません。",
+    "loadFailed": "読み込めませんでした。",
+    "notFound": "その作品が見つかりません。",
+    "episodes": "{{count}} 話",
+    "noEpisodesYet": "話数はまだありません",
+    "episodeDescription": "話数ごとに発行します。キャラクターと世界は作品全体で共有します。",
+    "newEpisode": "新しい話",
+    "addEpisode": "話を追加",
+    "addEpisodeFailed": "話をつなげませんでした。作られたノードはノード一覧に残っています。",
+    "episodeDefault": "第 {{no}} 話",
+    "episodeNo": "第 {{no}} 話",
+    "noEpisodes": "まだ話数がありません — 上で最初の話を作ってください。",
+    "scenes": "シーン {{count}} 件",
+    "noScenes": "シーンなし",
+    "episodeEmpty": "この話にシーンがありません — 話を開いて原文を抽出するかシーンをつないでください。",
+    "openComics": "ウェブトゥーンへ (コマ {{count}})",
+    "openReels": "ショートへ (ショット {{count}})",
+    "editWork": "作品情報を編集",
+    "editEpisode": "話ノードを編集"
+  },
   "scenePicker": {
     "title": "作る場所を選ぶ",
     "description": "作品の中の出来事を選び、その出来事のシーンで絵と映像を作ります。",

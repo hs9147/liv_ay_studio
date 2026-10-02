@@ -1,12 +1,13 @@
 // VN 프리뷰 플레이어 — 초안 노드를 발행 전 씬 단위로 플레이-테스트 (결정 27 Phase 1).
 // 씬 순서대로 진행하며 배경·본문·등장인물(그 시점 E9 상태/관계)을 보여준다.
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { api } from "../../shared/api/client";
 import { deriveStateAt } from "./preview";
-import { StudioNode, nodeLabel } from "./useNodes";
+import { StudioNode, idsIn, nodeLabel, refIds, workScenes } from "./useNodes";
 
 interface RelVals {
   affection?: number;
@@ -15,46 +16,46 @@ interface RelVals {
   fear?: number;
 }
 
+// 목록은 참조 관계를 찾는 데 쓰고, 선택된 노드의 본문은 개별 GET으로 읽는다.
+async function loadPreview(workId: string) {
+  const [work, all] = await Promise.all([
+    api<StudioNode>(`/api/v1/studio/nodes/${workId}`),
+    api<StudioNode[]>("/api/v1/studio/nodes"),
+  ]);
+  const scenes = workScenes(work, all);
+  const ids = new Set([
+    ...refIds(work), ...scenes.map((scene) => scene.node_id),
+    ...scenes.flatMap((scene) => idsIn(scene.character_refs)),
+  ]);
+  const nodes = await Promise.all([...ids].map((id) => api<StudioNode>(`/api/v1/studio/nodes/${id}`)));
+  return { work, nodes };
+}
+
 export function PreviewPlayer() {
+  const { workId = "" } = useParams();
+  return <WorkPreview key={workId} workId={workId} />;
+}
+
+function WorkPreview({ workId }: { workId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { workId = "" } = useParams();
-  const [nodes, setNodes] = useState<StudioNode[] | null>(null);
-  const [work, setWork] = useState<StudioNode | null>(null);
-  const [error, setError] = useState(false);
   const [idx, setIdx] = useState(0);
+  const preview = useQuery({
+    queryKey: ["preview", workId], queryFn: () => loadPreview(workId), retry: false,
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const w = await api<StudioNode>(`/api/v1/studio/nodes/${workId}`);
-        const refs = (w.refs as { node_id: string }[] | undefined) ?? [];
-        const fetched = await Promise.all(refs.map((r) => api<StudioNode>(`/api/v1/studio/nodes/${r.node_id}`)));
-        if (!cancelled) {
-          setWork(w);
-          setNodes(fetched);
-        }
-      } catch {
-        if (!cancelled) setError(true);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [workId]);
-
-  if (error) {
+  if (preview.isError) {
     return (
       <div className="centered-screen">
         <p role="alert">{t("preview.loadError")}</p>
-        <button type="button" onClick={() => navigate(`/nodes/${workId}`)}>{t("common.retry")}</button>
+        <button type="button" onClick={() => void preview.refetch()}>{t("common.retry")}</button>
       </div>
     );
   }
-  if (!nodes || !work) return <p>{t("common.loading")}</p>;
+  if (!preview.data) return <p>{t("common.loading")}</p>;
+  const { nodes, work } = preview.data;
 
-  const scenes = nodes.filter((n) => n.type === "scene").sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const scenes = workScenes(work, nodes);
   const charById = new Map(nodes.filter((n) => n.type === "character").map((c) => [c.node_id, c]));
   const world = nodes.find((n) => n.type === "world");
 
@@ -69,7 +70,7 @@ export function PreviewPlayer() {
 
   const scene = scenes[Math.min(idx, scenes.length - 1)];
   const sceneOrder = scene.order ?? idx;
-  const present = ((scene.character_refs as string[] | undefined) ?? [])
+  const present = idsIn(scene.character_refs)
     .map((id) => charById.get(id))
     .filter((c): c is StudioNode => Boolean(c));
 

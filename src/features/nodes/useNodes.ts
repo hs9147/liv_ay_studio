@@ -221,7 +221,7 @@ export function workScenes(work: StudioNode, all: StudioNode[]): StudioNode[] {
 }
 
 /** 참조 목록 → node_id. `[{node_id}]` 꼴이지만 문자열로 저장된 것도 받는다. */
-function idsIn(value: unknown): string[] {
+export function idsIn(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
     .map((r) => (typeof r === "string" ? r : (r as { node_id?: string })?.node_id))

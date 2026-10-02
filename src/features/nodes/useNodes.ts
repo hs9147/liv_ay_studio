@@ -221,7 +221,7 @@ export function workScenes(work: StudioNode, all: StudioNode[]): StudioNode[] {
 }
 
 /** 참조 목록 → node_id. `[{node_id}]` 꼴이지만 문자열로 저장된 것도 받는다. */
-function idsIn(value: unknown): string[] {
+export function idsIn(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
     .map((r) => (typeof r === "string" ? r : (r as { node_id?: string })?.node_id))
@@ -514,6 +514,27 @@ export interface RefUpdate {
   latest_version: number;
 }
 
+export interface RefUpdateDiff {
+  node_id: string;
+  from: number | null;
+  to: number;
+  diff: {
+    added: Record<string, unknown>;
+    removed: Record<string, unknown>;
+    changed: Record<string, { from: unknown; to: unknown }>;
+  };
+}
+
+export function useRefUpdateDiff(workNodeId: string, refNodeId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["ref-update-diff", workNodeId, refNodeId],
+    queryFn: () => api<RefUpdateDiff>(
+      `/api/v1/studio/nodes/${workNodeId}/ref-updates/${refNodeId}/diff`),
+    enabled,
+    retry: false,
+  });
+}
+
 export function useRefUpdates(workNodeId: string) {
   return useQuery({
     queryKey: ["ref-updates", workNodeId],
@@ -529,6 +550,7 @@ export function useApplyRefUpdate() {
       api(`/api/v1/studio/nodes/${workNodeId}/ref-updates/${refNodeId}/apply`, { method: "POST" }),
     onSuccess: (_res, { workNodeId }) => {
       qc.invalidateQueries({ queryKey: ["ref-updates", workNodeId] });
+      qc.invalidateQueries({ queryKey: ["ref-update-diff", workNodeId] });
       qc.invalidateQueries({ queryKey: nodeKey(workNodeId) });
     },
   });

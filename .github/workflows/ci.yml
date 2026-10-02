@@ -23,7 +23,13 @@ jobs:
       # i18n 하드코딩 문자열 lint 포함 (I2)
       - run: npm run lint
       # locale 4종 키 정합성 테스트 포함 (NFR-7)
-      - run: npm run test
+      - run: npm run test -- --reporter=default --reporter=junit --outputFile=artifacts/studio-tests.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-test-results
+          path: artifacts/studio-tests.xml
+          retention-days: 7
       - run: npm run build
 
   # Preview 배포 (Firebase Hosting 채널) — 저장소 변수 ENABLE_PREVIEW_DEPLOY=true 설정 +

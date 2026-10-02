@@ -37,6 +37,13 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "jsdom",
       setupFiles: "./src/test/setup.ts",
+      // 실제 Firebase 설정 없이도 모듈을 초기화할 수 있는 테스트 전용 값.
+      env: {
+        VITE_FIREBASE_API_KEY: "studio-test-api-key",
+        VITE_FIREBASE_AUTH_DOMAIN: "studio-test.firebaseapp.com",
+        VITE_FIREBASE_PROJECT_ID: "studio-test",
+        VITE_STUDIO_API_URL: "",
+      },
     },
   };
 });

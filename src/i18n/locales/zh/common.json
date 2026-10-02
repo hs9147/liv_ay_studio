@@ -752,5 +752,20 @@
     "restore": "恢复",
     "restoring": "恢复中…",
     "restoreFailed": "未能恢复。"
+  },
+  "refs": {
+    "versions": "版本 {{from}} → {{to}}",
+    "unpinned": "未固定",
+    "close": "关闭",
+    "review": "查看更改",
+    "loadFailed": "无法加载引用更改。",
+    "changed": "查看期间版本已更改。请查看新更改后再次应用。",
+    "added": "新增：{{field}}",
+    "removed": "删除：{{field}}",
+    "fieldChanged": "更改：{{field}}",
+    "before": "之前",
+    "after": "之后",
+    "applying": "正在应用…",
+    "applyFailed": "无法应用引用更新。"
   }
 }

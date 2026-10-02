@@ -752,5 +752,20 @@
     "restore": "Restore",
     "restoring": "Restoring…",
     "restoreFailed": "Could not restore."
+  },
+  "refs": {
+    "versions": "Version {{from}} → {{to}}",
+    "unpinned": "Unpinned",
+    "close": "Close",
+    "review": "Review changes",
+    "loadFailed": "Could not load reference changes.",
+    "changed": "The version changed while you were reviewing. Review the new changes before applying again.",
+    "added": "Added: {{field}}",
+    "removed": "Removed: {{field}}",
+    "fieldChanged": "Changed: {{field}}",
+    "before": "Before",
+    "after": "After",
+    "applying": "Applying…",
+    "applyFailed": "Could not apply the reference update."
   }
 }

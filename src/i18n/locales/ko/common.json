@@ -752,5 +752,20 @@
     "restore": "되살리기",
     "restoring": "되살리는 중…",
     "restoreFailed": "되살리지 못했습니다."
+  },
+  "refs": {
+    "versions": "버전 {{from}} → {{to}}",
+    "unpinned": "고정 없음",
+    "close": "닫기",
+    "review": "변경 내용 확인",
+    "loadFailed": "참조 변경 내용을 불러오지 못했습니다.",
+    "changed": "검토 중 버전이 바뀌었습니다. 새 변경 내용을 확인한 뒤 다시 적용하세요.",
+    "added": "추가: {{field}}",
+    "removed": "삭제: {{field}}",
+    "fieldChanged": "변경: {{field}}",
+    "before": "이전",
+    "after": "이후",
+    "applying": "적용 중…",
+    "applyFailed": "참조 업데이트를 적용하지 못했습니다."
   }
 }

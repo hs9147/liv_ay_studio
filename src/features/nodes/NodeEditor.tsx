@@ -17,18 +17,17 @@ import { EvalPanel, PublishDiff } from "./EvalPanel";
 import { ExportButton } from "./ExportButton";
 import { GlossaryEditor, GlossaryTerm } from "./GlossaryEditor";
 import { MultiplayerPanel } from "./MultiplayerPanel";
+import { RefUpdatesPanel } from "./RefUpdatesPanel";
 import { SceneBodyEditor } from "./SceneBodyEditor";
 import {
   NodeType,
   StudioNode,
   nodeContent,
   nodeLabel,
-  useApplyRefUpdate,
   useDeleteNode,
   useNode,
   useNodes,
   usePublishVn,
-  useRefUpdates,
   useRestoreVersion,
   useSaveNode,
   useTranslate,
@@ -209,8 +208,6 @@ function WorkActions({ node }: { node: StudioNode }) {
   const saveNode = useSaveNode();
   const publish = usePublishVn();
   const translate = useTranslate();
-  const applyRef = useApplyRefUpdate();
-  const { data: refUpdates } = useRefUpdates(node.node_id);
 
   return (
     <section className="panel work-actions">
@@ -268,25 +265,7 @@ function WorkActions({ node }: { node: StudioNode }) {
 
       <EvalPanel node={node} />
 
-      <div className="ref-updates">
-        <h4>{t("work.refTitle")}</h4>
-        {(!refUpdates || refUpdates.length === 0) && <p>{t("work.refNone")}</p>}
-        {refUpdates && refUpdates.length > 0 && (
-          <ul>
-            {refUpdates.map((ru) => (
-              <li key={ru.node_id}>
-                <code>{ru.node_id}</code>
-                <button
-                  type="button"
-                  onClick={() => applyRef.mutate({ workNodeId: node.node_id, refNodeId: ru.node_id })}
-                >
-                  {t("work.refApply")}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <RefUpdatesPanel workId={node.node_id} />
     </section>
   );
 }

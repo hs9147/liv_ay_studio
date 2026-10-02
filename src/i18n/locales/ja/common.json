@@ -752,5 +752,20 @@
     "restore": "復元する",
     "restoring": "復元中…",
     "restoreFailed": "復元できませんでした。"
+  },
+  "refs": {
+    "versions": "バージョン {{from}} → {{to}}",
+    "unpinned": "未固定",
+    "close": "閉じる",
+    "review": "変更内容を確認",
+    "loadFailed": "参照の変更内容を読み込めませんでした。",
+    "changed": "確認中にバージョンが変わりました。新しい変更内容を確認してから再度適用してください。",
+    "added": "追加: {{field}}",
+    "removed": "削除: {{field}}",
+    "fieldChanged": "変更: {{field}}",
+    "before": "変更前",
+    "after": "変更後",
+    "applying": "適用中…",
+    "applyFailed": "参照の更新を適用できませんでした。"
   }
 }

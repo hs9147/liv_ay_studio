@@ -514,6 +514,27 @@ export interface RefUpdate {
   latest_version: number;
 }
 
+export interface RefUpdateDiff {
+  node_id: string;
+  from: number | null;
+  to: number;
+  diff: {
+    added: Record<string, unknown>;
+    removed: Record<string, unknown>;
+    changed: Record<string, { from: unknown; to: unknown }>;
+  };
+}
+
+export function useRefUpdateDiff(workNodeId: string, refNodeId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["ref-update-diff", workNodeId, refNodeId],
+    queryFn: () => api<RefUpdateDiff>(
+      `/api/v1/studio/nodes/${workNodeId}/ref-updates/${refNodeId}/diff`),
+    enabled,
+    retry: false,
+  });
+}
+
 export function useRefUpdates(workNodeId: string) {
   return useQuery({
     queryKey: ["ref-updates", workNodeId],
@@ -529,6 +550,7 @@ export function useApplyRefUpdate() {
       api(`/api/v1/studio/nodes/${workNodeId}/ref-updates/${refNodeId}/apply`, { method: "POST" }),
     onSuccess: (_res, { workNodeId }) => {
       qc.invalidateQueries({ queryKey: ["ref-updates", workNodeId] });
+      qc.invalidateQueries({ queryKey: ["ref-update-diff", workNodeId] });
       qc.invalidateQueries({ queryKey: nodeKey(workNodeId) });
     },
   });

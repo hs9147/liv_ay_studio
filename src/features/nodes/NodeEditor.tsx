@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
+import { useEditorStatus } from "../../shared/ui/EditorStatus";
 import { ApiError } from "../../shared/api/client";
 import { CutEditor } from "../comics/CutEditor";
 import { Cut } from "../comics/cuts";
@@ -25,6 +26,7 @@ import {
   nodeContent,
   nodeLabel,
   useDeleteNode,
+  useForkNode,
   useNode,
   useNodes,
   usePublishVn,
@@ -321,6 +323,7 @@ export function NodeEditor() {
   const { data: allEvents } = useNodes("event");
   const saveNode = useSaveNode();
   const deleteNode = useDeleteNode();
+  const fork = useForkNode();
 
   const [mode, setMode] = useState<"form" | "json">("form");
   const [draft, setDraft] = useState<Record<string, unknown>>({});
@@ -333,6 +336,12 @@ export function NodeEditor() {
     setJson(JSON.stringify(serverContent, null, 2));
   }, [serverContent]);
 
+  const conflict = saveNode.error instanceof ApiError && saveNode.error.code === "STUDIO_NODE_CONFLICT";
+  const serverJson = JSON.stringify(serverContent, null, 2);
+  const dirty = !!node && (mode === "form" ? JSON.stringify(draft) !== JSON.stringify(serverContent) : json !== serverJson);
+  useEditorStatus(!node ? null : saveNode.isPending ? "saving" : conflict ? "conflict" : saveNode.isError || parseError
+    ? "error" : dirty ? "dirty" : "saved", node?.version);
+
   if (isPending) return <p>{t("common.loading")}</p>;
   if (error || !node) {
     return (
@@ -344,9 +353,7 @@ export function NodeEditor() {
   }
 
   const fields = SCHEMA[node.type] ?? [];
-  const conflict = saveNode.error instanceof ApiError && saveNode.error.code === "STUDIO_NODE_CONFLICT";
-  const serverJson = JSON.stringify(serverContent, null, 2);
-  const dirty = mode === "form" ? JSON.stringify(draft) !== JSON.stringify(serverContent) : json !== serverJson;
+
 
   const save = () => {
     let data: Record<string, unknown>;
@@ -528,6 +535,20 @@ export function NodeEditor() {
           {t("editor.deleteNode")}
         </button>
       </div>
+
+      <section className="panel">
+        <button type="button" disabled={dirty || saveNode.isPending || fork.isPending}
+          onClick={() => {
+            if (!window.confirm(t("fork.confirm"))) return;
+            fork.mutate({ nodeId: node.node_id, baseUpdatedAt: node.updated_at }, {
+              onSuccess: (created) => navigate(`/nodes/${created.node_id}`),
+            });
+          }}>
+          {fork.isPending ? t("fork.running") : t("fork.run")}
+        </button>
+        {dirty && <p>{t("fork.saveFirst")}</p>}
+        {fork.isError && <p role="alert">{t("fork.failed")}</p>}
+      </section>
 
       <VersionPanel node={node} />
 

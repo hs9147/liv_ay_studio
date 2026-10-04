@@ -767,5 +767,55 @@
     "after": "之后",
     "applying": "正在应用…",
     "applyFailed": "无法应用引用更新。"
+  },
+  "status": {
+    "saved": "已保存",
+    "dirty": "未保存更改",
+    "saving": "保存中…",
+    "error": "保存错误",
+    "conflict": "版本冲突",
+    "faults": "{{count}}个验证错误"
+  },
+  "fork": {
+    "run": "复制我的节点",
+    "running": "复制中…",
+    "confirm": "将已保存节点复制为新的私有节点？引用保持连接。",
+    "saveFirst": "请先保存更改再复制。",
+    "failed": "复制失败。请刷新后重试。"
+  },
+  "playtest": {
+    "title": "VN引擎测试",
+    "costNotice": "运行已保存草稿。首个场景计入每日AI限额，后续行动使用正常游戏的金币费用和限额。",
+    "start": "开始测试",
+    "running": "生成场景中…",
+    "failed": "运行失败：{{code}}",
+    "balance": "金币余额 {{count}}",
+    "custom": "输入行动",
+    "send": "执行行动",
+    "reload": "重新读取当前场景",
+    "stop": "结束测试",
+    "cost": {
+      "choice": "选项费用",
+      "custom_text": "自定义行动费用",
+      "hint": "提示费用"
+    }
+  },
+  "unity": {
+    "title": "Unity WebGL测试",
+    "notice": "在Unity中运行当前草稿。作者视角包含隐藏信息，棋子使用基本图形。",
+    "start": "启动Unity",
+    "stop": "结束Unity",
+    "loading": "Unity加载中…",
+    "ready": "Unity已就绪",
+    "error": "Unity运行失败",
+    "quit": "Unity已结束",
+    "canvas": "Unity游戏画面",
+    "reason": {
+      "BUILD_MISSING": "此部署中没有Unity构建。",
+      "INVALID_BUILD": "Unity构建配置无效。",
+      "LOADER_FAILED": "Unity加载器加载失败。",
+      "BOOT_TIMEOUT": "Unity启动超时。",
+      "BOOT_FAILED": "Unity启动失败。"
+    }
   }
 }

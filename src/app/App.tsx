@@ -8,6 +8,7 @@ import { logout, useAuth } from "../features/auth/useAuth";
 import { NodeListScreen } from "../features/nodes/NodeListScreen";
 import { useNodes } from "../features/nodes/useNodes";
 import { ApiError } from "../shared/api/client";
+import { EditorStatusProvider, EditorStatusReadout } from "../shared/ui/EditorStatus";
 import { LanguageSwitcher } from "../shared/ui/LanguageSwitcher";
 import { ThemeSwitcher } from "../shared/ui/ThemeSwitcher";
 
@@ -77,6 +78,10 @@ function sectionOf(pathname: string): string | undefined {
 }
 
 export default function App() {
+  return <EditorStatusProvider><StudioApp /></EditorStatusProvider>;
+}
+
+function StudioApp() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const section = sectionOf(useLocation().pathname);
@@ -169,21 +174,11 @@ export default function App() {
   );
 }
 
-/**
- * 상태줄 — 창 아래에 **항상** 붙어 있는 한 줄.
- *
- * 전에는 저장 상태·결함 수 같은 것이 화면 중간에 흩어져 있어서, "저장됐나"를
- * 확인하려면 스크롤해야 했다. 도구에서 그건 확인이 아니라 탐색이다.
- *
- * 지금은 자리와 골격만 세운다. 각 화면이 여기에 자기 상태를 실어 보내는 통로
- * (저장 상태·결함 수·판 번호)는 다음 단계다 — 지금 지어 두면 부르는 곳이
- * 없는 API가 된다.
- */
 function StatusBar() {
   const { t } = useTranslation();
   return (
     <footer className="status-bar">
-      <span>{t("common.ready")}</span>
+      <EditorStatusReadout />
       <span className="spacer" />
       <span>{t("app.title")}</span>
     </footer>

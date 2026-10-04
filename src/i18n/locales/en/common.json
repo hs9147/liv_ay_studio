@@ -767,5 +767,55 @@
     "after": "After",
     "applying": "Applying…",
     "applyFailed": "Could not apply the reference update."
+  },
+  "status": {
+    "saved": "Saved",
+    "dirty": "Unsaved changes",
+    "saving": "Saving…",
+    "error": "Save error",
+    "conflict": "Version conflict",
+    "faults": "{{count}} validation errors"
+  },
+  "fork": {
+    "run": "Copy my node",
+    "running": "Copying…",
+    "confirm": "Copy the saved node into a new private node? References remain linked.",
+    "saveFirst": "Save changes before copying.",
+    "failed": "Copy failed. Refresh and retry."
+  },
+  "playtest": {
+    "title": "VN engine test",
+    "costNotice": "Runs the saved draft. The first scene counts toward your daily AI limit; subsequent actions use normal play coin costs and limits.",
+    "start": "Start test",
+    "running": "Generating scene…",
+    "failed": "Test failed: {{code}}",
+    "balance": "Coins: {{count}}",
+    "custom": "Custom action",
+    "send": "Perform action",
+    "reload": "Reload current scene",
+    "stop": "Stop test",
+    "cost": {
+      "choice": "Choice cost",
+      "custom_text": "Custom action cost",
+      "hint": "Hint cost"
+    }
+  },
+  "unity": {
+    "title": "Unity WebGL test",
+    "notice": "Runs the current draft in Unity. This author view includes hidden information and uses primitive pieces.",
+    "start": "Start Unity",
+    "stop": "Stop Unity",
+    "loading": "Loading Unity…",
+    "ready": "Unity ready",
+    "error": "Unity failed",
+    "quit": "Unity stopped",
+    "canvas": "Unity game view",
+    "reason": {
+      "BUILD_MISSING": "This deployment has no Unity build.",
+      "INVALID_BUILD": "Invalid Unity build configuration.",
+      "LOADER_FAILED": "Unity loader failed.",
+      "BOOT_TIMEOUT": "Unity startup timed out.",
+      "BOOT_FAILED": "Unity failed to start."
+    }
   }
 }

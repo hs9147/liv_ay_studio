@@ -10,7 +10,7 @@ async function load(factory: () => Promise<UnityInstance>) {
 }
 describe("Unity draft host lifecycle", () => {
   beforeEach(() => { vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => manifest })); });
-  afterEach(() => { vi.unstubAllGlobals(); delete window.createUnityInstance; document.head.querySelectorAll("script").forEach((s) => s.remove()); });
+  afterEach(() => { vi.unstubAllGlobals(); window.createUnityInstance = undefined; document.head.querySelectorAll("script").forEach((s) => s.remove()); });
   it("accepts only same deployment build paths", () => {
     expect(validateUnityManifest(manifest)).toEqual(manifest);
     for (const path of ["https://evil.test/loader.js", "//evil.test/x", "/unity/../x", "/other/x", "/unity/x?token=secret"]) {
@@ -28,6 +28,15 @@ describe("Unity draft host lifecycle", () => {
     dispose(); expect(instance.Quit).toHaveBeenCalledTimes(1);
     window.dispatchEvent(new CustomEvent("livay-runtime", { detail: { type: "ready" } }));
     expect(states).toHaveBeenCalledTimes(2);
+  });
+  it("cleans up the non-configurable global declared by Unity's classic loader", async () => {
+    const instance = { SendMessage: vi.fn(), Quit: vi.fn().mockResolvedValue(undefined) };
+    const dispose = mountUnityDraft(document.createElement("canvas"), {}, vi.fn());
+    await load(async () => instance);
+    Object.defineProperty(window, "createUnityInstance", { configurable: false, writable: true });
+    expect(() => dispose()).not.toThrow();
+    expect(window.createUnityInstance).toBeUndefined();
+    expect(instance.Quit).toHaveBeenCalledTimes(1);
   });
   it("quits a late instance after the panel has been removed", async () => {
     let resolve!: (i: UnityInstance) => void;

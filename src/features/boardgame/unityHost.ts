@@ -91,6 +91,7 @@ export function mountUnityDraft(canvas: HTMLCanvasElement, definition: unknown,
     disposed = true; abort.abort(); clearTimeout(timeout);
     window.removeEventListener("livay-runtime", event);
     quit(); script?.remove();
-    if (factory && window.createUnityInstance === factory) delete window.createUnityInstance;
+    // Unity's classic loader declares a non-configurable global var.
+    if (factory && window.createUnityInstance === factory) window.createUnityInstance = undefined;
   };
 }

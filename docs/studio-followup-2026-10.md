@@ -31,6 +31,13 @@ manifest의 경로는 같은 배포의 `/unity/` 아래로 제한한다.
 빌드가 없는 배포는 「이 배포에 Unity 빌드가 없습니다」를 표시한다. 소스 변경만
 GitHub에 푸시해도 Unity 바이너리가 생성되는 것은 아니므로 빌드와 import 단계가 필요하다.
 
-이 실행 환경에는 Unity Editor가 없어 C# 컴파일·WebGL 빌드·실제 브라우저 플레이는
-검증하지 못했다. JS 브리지, manifest/import, 호스트 준비·오류·종료·지연 종료는
-자동 테스트로 확인한다.
+2026-10-05 검증: Unity 6000.3.20f1에서 `LaunchDraft`와 WebGL 이벤트 브리지를
+구현하고 새 WebGL을 빌드·import했다. MCP로 기존 실패였던 TableReadout 테스트
+6개 통과를 확인했고, 별도 batchmode XML 결과는 전체 56개 통과다.
+Studio lint·531개 테스트·프로덕션 빌드도 통과했다.
+
+실제 Studio 호스트 모듈과 새 WebGL을 사용하는 로컬 브라우저 하네스에서
+틱택토 착수/턴 전환, ludo-mini roll/trackMove/턴 전환, splendor-mini 보드 없는
+화면, 초안 교체를 확인했다. Unity loader가 선언한 전역 함수는 삭제할 수 없으므로
+종료 시 undefined를 대입하도록 수정하고 회귀 테스트를 추가했다.
+로그인한 운영 편집기부터 시작하는 전체 E2E는 별도 검증 범위다.

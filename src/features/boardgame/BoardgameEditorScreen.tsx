@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useEditorStatus } from "../../shared/ui/EditorStatus";
 import { CONTRACT_VERSION } from "../../contract/VERSION";
 import type { GameDefinition } from "../../contract/engine/index";
 import { api, ApiError } from "../../shared/api/client";
@@ -15,6 +16,7 @@ import { jsonLineIndex, lineOfPath, lineRange } from "./jsonLines";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { ImportPanel } from "./ImportPanel";
 import { PlayPanel } from "./PlayPanel";
+import { UnityPreviewPanel } from "./UnityPreviewPanel";
 import { RulebookPanel } from "./RulebookPanel";
 import { StructurePanel } from "./StructurePanel";
 import {
@@ -151,6 +153,8 @@ interface Attached {
   gameId: string;
   name: string;
   baseUpdatedAt: string;
+  definitionJson: string;
+  version?: number;
 }
 
 function ProjectBar({
@@ -158,11 +162,13 @@ function ProjectBar({
   setAttached,
   text,
   setText,
+  faults,
 }: {
   attached: Attached | null;
   setAttached: (a: Attached | null) => void;
   text: string;
   setText: (t: string) => void;
+  faults: number;
 }) {
   const { t, i18n } = useTranslation();
   const [name, setName] = useState("");
@@ -176,7 +182,7 @@ function ProjectBar({
   const attachedGame = games.data?.find((g) => g.game_id === attached?.gameId);
   const isPublic = attachedGame?.visibility === "public";
 
-  const attach = (g: Boardgame) => setAttached({ gameId: g.game_id, name: g.name, baseUpdatedAt: g.updated_at });
+  const attach = (g: Boardgame) => setAttached({ gameId: g.game_id, name: g.name, baseUpdatedAt: g.updated_at, definitionJson: JSON.stringify(g.definition), version: g.published_version });
   const parsedOrNull = (): unknown | null => {
     try {
       return JSON.parse(text);
@@ -208,6 +214,9 @@ function ProjectBar({
 
   const error = create.error ?? update.error ?? remove.error;
   const saving = create.isPending || update.isPending;
+  const dirty = !attached || JSON.stringify(parsedOrNull()) !== attached.definitionJson || (name || attached.name) !== attached.name;
+  useEditorStatus(saving ? "saving" : error instanceof ApiError && error.code === "STUDIO_BOARDGAME_CONFLICT"
+    ? "conflict" : error ? "error" : dirty ? "dirty" : "saved", attached?.version, faults);
 
   return (
     <section style={{ marginBottom: "0.8em" }}>
@@ -358,7 +367,8 @@ export function BoardgameEditorScreen() {
       </header>
       <section className="bg-edit">
         <div className="bg-toolbar">
-        <ProjectBar attached={attached} setAttached={setAttached} text={text} setText={setText} />
+        <ProjectBar attached={attached} setAttached={setAttached} text={text} setText={setText}
+          faults={lint.kind === "valid" ? 0 : lint.kind === "invalid" ? lint.issues.length : 1} />
         <span>
           <label>
             {t("boardgame.examples")}{" "}
@@ -471,6 +481,7 @@ export function BoardgameEditorScreen() {
                 같은 key를 나눠 쓰면 React가 둘 중 하나를 빠뜨릴 수 있다. */}
             <AnalysisPanel key={`analysis:${text}`} def={lint.def} />
             <PlayPanel key={`play:${text}`} def={lint.def} />
+            <UnityPreviewPanel key={`unity:${text}`} def={lint.def} />
           </>
         )}
       </section>

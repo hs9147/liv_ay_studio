@@ -767,5 +767,55 @@
     "after": "変更後",
     "applying": "適用中…",
     "applyFailed": "参照の更新を適用できませんでした。"
+  },
+  "status": {
+    "saved": "保存済み",
+    "dirty": "未保存の変更",
+    "saving": "保存中…",
+    "error": "保存エラー",
+    "conflict": "バージョン競合",
+    "faults": "検証エラー {{count}}件"
+  },
+  "fork": {
+    "run": "自分のノードをコピー",
+    "running": "コピー中…",
+    "confirm": "保存済みノードを新しい非公開ノードにコピーしますか？参照先は維持されます。",
+    "saveFirst": "変更を保存してからコピーしてください。",
+    "failed": "コピーに失敗しました。更新して再試行してください。"
+  },
+  "playtest": {
+    "title": "VNエンジンテスト",
+    "costNotice": "保存済みの下書きを実行します。最初のシーンは1日のAI上限に含まれ、以降の行動は通常プレイと同じコイン費用と上限を使用します。",
+    "start": "テスト開始",
+    "running": "シーン生成中…",
+    "failed": "実行失敗: {{code}}",
+    "balance": "コイン残高 {{count}}",
+    "custom": "行動を入力",
+    "send": "行動を実行",
+    "reload": "現在のシーンを再読込",
+    "stop": "テスト終了",
+    "cost": {
+      "choice": "選択肢の費用",
+      "custom_text": "直接入力の費用",
+      "hint": "ヒントの費用"
+    }
+  },
+  "unity": {
+    "title": "Unity WebGLテスト",
+    "notice": "現在の下書きをUnityで実行します。非公開情報を含む著者視点で、駒は基本図形で表示されます。",
+    "start": "Unity開始",
+    "stop": "Unity終了",
+    "loading": "Unity読込中…",
+    "ready": "Unity準備完了",
+    "error": "Unity実行失敗",
+    "quit": "Unity終了",
+    "canvas": "Unityゲーム画面",
+    "reason": {
+      "BUILD_MISSING": "この環境にUnityビルドがありません。",
+      "INVALID_BUILD": "Unityビルド設定が無効です。",
+      "LOADER_FAILED": "Unityローダーを読み込めませんでした。",
+      "BOOT_TIMEOUT": "Unityの準備がタイムアウトしました。",
+      "BOOT_FAILED": "Unityの起動に失敗しました。"
+    }
   }
 }

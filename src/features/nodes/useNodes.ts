@@ -310,6 +310,21 @@ export function useDeleteNode() {
   });
 }
 
+export function useForkNode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ nodeId, baseUpdatedAt, versionNo }: {
+      nodeId: string; baseUpdatedAt: string; versionNo?: number;
+    }) => api<StudioNode>(`/api/v1/studio/nodes/${nodeId}/fork`, {
+      method: "POST", body: JSON.stringify({ base_updated_at: baseUpdatedAt, version_no: versionNo }),
+    }),
+    onSuccess: (node) => {
+      qc.setQueryData(nodeKey(node.node_id), node);
+      invalidateNodes(qc);
+    },
+  });
+}
+
 // 자동 저장 (AD5): base_updated_at 조건부 쓰기 — 409 STUDIO_NODE_CONFLICT는 호출측 처리.
 export function useSaveNode() {
   const qc = useQueryClient();

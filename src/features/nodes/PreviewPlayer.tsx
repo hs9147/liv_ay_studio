@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { api } from "../../shared/api/client";
 import { deriveStateAt } from "./preview";
+import { VnPlaytestPanel } from "./VnPlaytestPanel";
 import { StudioNode, idsIn, nodeLabel, refIds, workScenes } from "./useNodes";
 
 interface RelVals {
@@ -64,6 +65,7 @@ function WorkPreview({ workId }: { workId: string }) {
       <section className="preview-player">
         <button type="button" onClick={() => navigate(`/nodes/${workId}`)}>{nodeLabel(work) || t("nodes.untitled")}</button>
         <p>{t("preview.noScenes")}</p>
+        <VnPlaytestPanel workId={workId} />
       </section>
     );
   }
@@ -124,6 +126,7 @@ function WorkPreview({ workId }: { workId: string }) {
           {t("preview.next")}
         </button>
       </nav>
+      <VnPlaytestPanel workId={workId} />
     </section>
   );
 }

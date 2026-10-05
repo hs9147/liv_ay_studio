@@ -41,3 +41,21 @@ Studio lint·531개 테스트·프로덕션 빌드도 통과했다.
 화면, 초안 교체를 확인했다. Unity loader가 선언한 전역 함수는 삭제할 수 없으므로
 종료 시 undefined를 대입하도록 수정하고 회귀 테스트를 추가했다.
 로그인한 운영 편집기부터 시작하는 전체 E2E는 별도 검증 범위다.
+
+### 원격 Runtime 통합 재검증 (2026-10-05)
+
+Runtime `9cd26dc`에서 원격 `2c7e322`와 로컬 `9290fa0`을 병합했다.
+초안 초기화는 `DraftBoot`, WebGL 이벤트는 `StudioBridge.jslib` 한 벌로 통합하고
+즉시 루트 비활성화·보드 없는 게임의 카메라·trackMove 수정을 유지했다.
+
+- Unity MCP 확장 초안 회귀 테스트 통과, 전체 EditMode XML 56/56 통과.
+- Studio lint·531/531 테스트·프로덕션 빌드 통과, Runtime JS 브리지 1/1 통과.
+- 새 WebGL의 실제 호스트 브라우저 검증: 틱택토 착수, Ludo roll/trackMove/턴 전환,
+  splendor-mini 화면, 초안 교체, 잘못된 정의 오류, 오류 후 정상 재실행.
+- Unity 빌드는 Succeeded(1:53.31). batchmode 중 MCP 재연결 실패가 반복돼
+  오류 60/경고 20 집계가 기록됐다. 무진단 빌드로 보지 않으며 Runtime README에도 기록했다.
+- Hosting 재배포 후 loader/data/framework/wasm 모두 HTTP 200 및 SHA-256 일치 확인.
+  WASM: `427bbcff993bd3eeaaaf11d34991b26127f5edf0f84fbc2fd04c185b4a5dc1e9`.
+
+실제 브라우저 검증은 로컬 하네스에서 Studio 호스트 모듈과 배포할 바이너리를 사용했다.
+로그인된 운영 편집기의 저장·발행부터 시작하는 E2E는 이번 검증에 포함하지 않았다.

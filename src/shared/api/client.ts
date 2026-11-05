@@ -43,7 +43,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** 서버 규약 detail={code, params}를 ApiError로. 못 읽으면 HTTP_ERROR로 물러선다. */
-async function throwFromResponse(res: Response, requestId: string): Promise<never> {
+export async function throwFromResponse(res: Response, requestId: string): Promise<never> {
   let detail: unknown;
   try {
     detail = (await res.json()).detail;

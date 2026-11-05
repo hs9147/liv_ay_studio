@@ -35,6 +35,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
+      exclude: ["tests/browser/**", "node_modules/**", "dist/**"],
       environment: "jsdom",
       setupFiles: "./src/test/setup.ts",
       // 실제 Firebase 설정 없이도 모듈을 초기화할 수 있는 테스트 전용 값.

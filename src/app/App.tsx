@@ -30,6 +30,9 @@ const GoodsScreen = lazy(() => import("../features/goods/GoodsScreen").then((m) 
 const CommunityScreen = lazy(() =>
   import("../features/community/CommunityScreen").then((m) => ({ default: m.CommunityScreen })),
 );
+const Model3DScreen = lazy(() =>
+  import("../features/model3d/Model3DScreen").then((m) => ({ default: m.Model3DScreen })),
+);
 const WorkspaceScreen = lazy(() =>
   import("../features/works/WorkspaceScreen").then((m) => ({ default: m.WorkspaceScreen })),
 );
@@ -137,6 +140,7 @@ function StudioApp() {
           <NavLink to="/reels" data-section="reels">{t("reels.title")}</NavLink>
           <NavLink to="/goods" data-section="goods">{t("goods.title")}</NavLink>
           <NavLink to="/boardgame" data-section="boardgame">{t("boardgame.title")}</NavLink>
+          <NavLink to="/model3d">{t("model3d.title")}</NavLink>
           <NavLink to="/community" data-section="community">{t("community.title")}</NavLink>
           <div className="app-bar-right">
             <ThemeSwitcher />
@@ -162,6 +166,7 @@ function StudioApp() {
           <Route path="/reels/:workId" element={<ReelsWorkScreen />} />
           <Route path="/goods" element={<GoodsScreen />} />
           <Route path="/community" element={<CommunityScreen />} />
+          <Route path="/model3d" element={<Model3DScreen />} />
           <Route path="/relations" element={<RelationshipGraph />} />
           <Route path="/boardgame" element={<BoardgameEditorScreen />} />
           <Route path="/print/:workId" element={<PrintPage />} />

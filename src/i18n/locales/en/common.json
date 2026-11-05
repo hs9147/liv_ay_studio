@@ -1,4 +1,62 @@
 {
+  "model3d": {
+    "title": "Character 3D",
+    "description": "Render an existing content character’s GLB on your GPU and save references for image and video AI.",
+    "notConfigured": "Configure the media API URL first.",
+    "open": "Continue an existing job",
+    "jobId": "Job ID",
+    "load": "Load status",
+    "createTitle": "Admin: generate a 3D model",
+    "paidNotice": "Use platform content and character IDs, not Studio node IDs. External API charges apply. Identical inputs reuse the job; changing the seed creates a new paid generation.",
+    "contentId": "Content ID",
+    "characterId": "Character ID",
+    "seed": "Seed",
+    "paidConfirm": "I acknowledge external generation charges.",
+    "create": "Request paid model generation",
+    "advance": "Check generation and continue",
+    "foregroundNotice": "Keep this tab visible during rendering. After interruption, load the same job ID to continue.",
+    "render": "Render and save 8 views locally",
+    "progress": "Processing · rendered {{count}} / 8",
+    "cancel": "Cancel",
+    "review": "Review and choose the actual front",
+    "reviewNotice": "Check all 8 views against the source character. Client uploads are format-validated, not automatically approved.",
+    "apply": "Apply as AI generation references",
+    "applied": "References applied",
+    "stale": "The source or owner changed. This job cannot be applied.",
+    "status": {
+      "pending": "Pending",
+      "submitting": "Submitting",
+      "generating": "Generating the model externally",
+      "rendering": "Preparing model",
+      "awaiting_client_render": "Ready for browser rendering",
+      "ready": "Ready for review",
+      "failed": "Generation failed",
+      "render_failed": "Rendering failed",
+      "stale": "Source changed",
+      "submission_unknown": "Submission uncertain: admin recovery required",
+      "deleting": "Deleting",
+      "deleted": "Deleted"
+    },
+    "views": {
+      "front": "Front candidate",
+      "left": "Left candidate",
+      "back": "Back candidate",
+      "right": "Right candidate",
+      "front_closeup": "Front close-up",
+      "left_closeup": "Left close-up",
+      "back_closeup": "Back close-up",
+      "right_closeup": "Right close-up"
+    },
+    "errors": {
+      "MODEL3D_TAB_HIDDEN": "Rendering stopped because the tab was hidden. Show it and retry.",
+      "MODEL3D_API_NOT_CONFIGURED": "The media API URL is not configured.",
+      "MODEL3D_DISABLED": "3D generation is not enabled on the server yet.",
+      "ACCESS_DENIED": "Access denied. Generation requires an admin; review and apply require the author or an admin.",
+      "MODEL3D_RENDER_PROFILE_MISMATCH": "Render profiles differ. Check the frontend and server versions.",
+      "MODEL3D_CONTEXT_LOST": "The GPU context was lost. Close other GPU workloads and retry.",
+      "MODEL3D_IN_PROGRESS": "This job is already processing. Reload its status shortly."
+    }
+  },
   "app": {
     "title": "Liv-ay Studio",
     "tagline": "One source, every medium"

@@ -2255,3 +2255,8 @@ button[aria-pressed="true"] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* 참조 이미지는 늘리지 않고 실제 종횡비로 검수한다. */
+.model3d-screen fieldset { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: 1rem; }
+.model3d-previews { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.model3d-previews figure { margin: 0; }
+.model3d-previews img { object-fit: contain; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 / 16px 16px; }

@@ -1,4 +1,62 @@
 {
+  "model3d": {
+    "title": "캐릭터 3D",
+    "description": "기존 콘텐츠의 캐릭터 GLB를 브라우저 GPU로 렌더링하고 이미지·비디오 AI용 참조로 저장합니다.",
+    "notConfigured": "미디어 API 주소를 설정해야 합니다.",
+    "open": "기존 작업 이어서 진행",
+    "jobId": "작업 ID",
+    "load": "상태 불러오기",
+    "createTitle": "관리자: 3D 모델 생성",
+    "paidNotice": "실제 콘텐츠·캐릭터 ID를 입력하세요. Studio 노드 ID와 다릅니다. 외부 생성 API 비용이 발생하며, 같은 입력은 재사용하지만 seed 변경은 새 유료 생성입니다.",
+    "contentId": "콘텐츠 ID",
+    "characterId": "캐릭터 ID",
+    "seed": "시드",
+    "paidConfirm": "외부 생성 비용을 확인했습니다.",
+    "create": "유료 모델 생성 요청",
+    "advance": "생성 상태 확인·계속",
+    "foregroundNotice": "렌더링 중에는 탭을 열어 두세요. 중단되면 같은 작업 ID를 불러와 계속할 수 있습니다.",
+    "render": "브라우저에서 8장 렌더·저장",
+    "progress": "처리 중 · 렌더 {{count}} / 8",
+    "cancel": "중단",
+    "review": "검수 후 실제 정면 선택",
+    "reviewNotice": "전신·상반신 8장이 원본 캐릭터와 일치하는지 확인하세요. 클라이언트 업로드는 형식만 검증되며 자동 승인되지 않습니다.",
+    "apply": "AI 생성용 참조로 적용",
+    "applied": "참조 적용 완료",
+    "stale": "원본 또는 소유자가 변경되어 이 작업을 적용할 수 없습니다.",
+    "status": {
+      "pending": "접수 대기",
+      "submitting": "접수 중",
+      "generating": "외부 API에서 모델 생성 중",
+      "rendering": "모델 보관 중",
+      "awaiting_client_render": "브라우저 렌더링 준비 완료",
+      "ready": "검수 가능",
+      "failed": "생성 실패",
+      "render_failed": "렌더 실패",
+      "stale": "원본 변경됨",
+      "submission_unknown": "접수 불확실: 관리자 복구 필요",
+      "deleting": "삭제 중",
+      "deleted": "삭제됨"
+    },
+    "views": {
+      "front": "정면 후보",
+      "left": "좌측 후보",
+      "back": "후면 후보",
+      "right": "우측 후보",
+      "front_closeup": "정면 상반신",
+      "left_closeup": "좌측 상반신",
+      "back_closeup": "후면 상반신",
+      "right_closeup": "우측 상반신"
+    },
+    "errors": {
+      "MODEL3D_TAB_HIDDEN": "탭이 숨겨져 중단했습니다. 탭을 표시한 뒤 다시 렌더하세요.",
+      "MODEL3D_API_NOT_CONFIGURED": "미디어 API 주소가 설정되지 않았습니다.",
+      "MODEL3D_DISABLED": "서버에서 3D 기능이 아직 활성화되지 않았습니다.",
+      "ACCESS_DENIED": "권한이 없습니다. 생성은 관리자, 검수·적용은 작가 또는 관리자만 가능합니다.",
+      "MODEL3D_RENDER_PROFILE_MISMATCH": "렌더 규격이 다릅니다. 최신 화면과 서버 버전을 확인하세요.",
+      "MODEL3D_CONTEXT_LOST": "GPU 연결이 끊겼습니다. 다른 GPU 작업을 닫고 재시도하세요.",
+      "MODEL3D_IN_PROGRESS": "같은 작업이 처리 중입니다. 잠시 후 상태를 다시 불러오세요."
+    }
+  },
   "app": {
     "title": "Liv-ay Studio",
     "tagline": "하나의 소스, 모든 미디어"

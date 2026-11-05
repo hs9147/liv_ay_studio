@@ -1,4 +1,62 @@
 {
+  "model3d": {
+    "title": "角色3D",
+    "description": "使用浏览器GPU渲染已有内容的角色GLB，保存为图像和视频AI参考。",
+    "notConfigured": "请先配置媒体API地址。",
+    "open": "继续已有任务",
+    "jobId": "任务ID",
+    "load": "加载状态",
+    "createTitle": "管理员：生成3D模型",
+    "paidNotice": "请使用平台内容和角色ID，而非Studio节点ID。外部API会收费；相同输入复用任务，修改seed会产生新的付费生成。",
+    "contentId": "内容ID",
+    "characterId": "角色ID",
+    "seed": "种子",
+    "paidConfirm": "我已确认外部生成费用。",
+    "create": "请求付费模型生成",
+    "advance": "检查生成并继续",
+    "foregroundNotice": "渲染时请保持此标签页可见。中断后可用相同任务ID继续。",
+    "render": "在浏览器渲染并保存8张视图",
+    "progress": "处理中 · 已渲染 {{count}} / 8",
+    "cancel": "取消",
+    "review": "审核并选择实际正面",
+    "reviewNotice": "请将8张视图与原角色对照。客户端上传仅验证格式，不会自动批准。",
+    "apply": "应用为AI生成参考",
+    "applied": "参考已应用",
+    "stale": "原图或所有者已变更，无法应用此任务。",
+    "status": {
+      "pending": "等待提交",
+      "submitting": "提交中",
+      "generating": "外部API正在生成模型",
+      "rendering": "准备模型中",
+      "awaiting_client_render": "已可进行浏览器渲染",
+      "ready": "可以审核",
+      "failed": "生成失败",
+      "render_failed": "渲染失败",
+      "stale": "原图已变更",
+      "submission_unknown": "提交状态不明：需管理员恢复",
+      "deleting": "正在删除",
+      "deleted": "已删除"
+    },
+    "views": {
+      "front": "正面候选",
+      "left": "左侧候选",
+      "back": "背面候选",
+      "right": "右侧候选",
+      "front_closeup": "正面上半身",
+      "left_closeup": "左侧上半身",
+      "back_closeup": "背面上半身",
+      "right_closeup": "右侧上半身"
+    },
+    "errors": {
+      "MODEL3D_TAB_HIDDEN": "标签页隐藏，渲染已停止。显示后请重试。",
+      "MODEL3D_API_NOT_CONFIGURED": "尚未配置媒体API地址。",
+      "MODEL3D_DISABLED": "服务器尚未启用3D功能。",
+      "ACCESS_DENIED": "权限不足。生成仅限管理员，审核和应用限作者或管理员。",
+      "MODEL3D_RENDER_PROFILE_MISMATCH": "渲染规范不匹配，请检查前端和服务器版本。",
+      "MODEL3D_CONTEXT_LOST": "GPU上下文已丢失，请关闭其他GPU任务后重试。",
+      "MODEL3D_IN_PROGRESS": "此任务正在处理中，请稍后重新加载状态。"
+    }
+  },
   "app": {
     "title": "Liv-ay Studio",
     "tagline": "一个源头，全媒体呈现"

@@ -169,6 +169,8 @@
 | 7 | persona-play | 인물별 내보내기 허락 축(`export:` 설정) | 소 |
 | 8 | universe | 세계 페이지(community 확장): 세계·궤도·지금 열린 연결 | 중 |
 
+**구현 메모 (#4·#5 최소판):** 앱바 「세계에서 거두기」(`/harvest`, `src/features/harvest/`)가 society `GET /api/worlds`·`/api/events`를 읽어 §4.1대로 초벌 노드를 만든다(씬 본문은 행동 문장을 이은 것, AI 다듬기 자리는 `draftSceneText`). 출처 `{source, world, event_ids, harvested_at}`는 서버 허용 필드에 자리가 없어 **담는 작품의 `publish_settings.harvest`에 노드별로** 적고, 같은 작품에 다시 거두면 이미 거둔 사건을 diff로 빼고 세계·인물 노드를 재사용한다.
+
 첫 걸음으로 권하는 것은 **3 → 4(최소판)** 이다. 이미 `main`에 쌓인 사건으로 바로 한 회차를 뽑아 볼 수 있어서, 구조가 맞는지 가장 싸게 확인한다. 1·2(시계)는 소설 세계를 처음 붙일 때 같이 한다.
 
 ---

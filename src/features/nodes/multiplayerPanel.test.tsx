@@ -1,4 +1,4 @@
-// 멀티플레이 설정 — 1인이면 접히고, 바꾼 항목만 발행 매핑이 읽는 자리에 저장된다.
+// 멀티플레이 설정 — 1인이면 접히고, 고른 값이 발행 매핑이 읽는 자리에 저장된다.
 //
 // 저장 모양이 중요한 이유는 오디오와 같다: 서버가 `publish_settings.multiplayer`에서
 // 그 이름 그대로 읽어 발행 요청에 싣는다. 어긋나면 4인용으로 만든 작품이 1인용으로
@@ -114,8 +114,8 @@ describe("멀티플레이 설정", () => {
       const patch = calls.find((c) => c.method === "PATCH");
       expect(patch?.body).toEqual({
         base_updated_at: WORK.updated_at,
-        // 바뀐 항목만 간다 — 서버가 깊은 병합을 한다.
-        data: { publish_settings: { multiplayer: { game_mode: "async" } } },
+        // 서버는 publish_settings를 통째로 덮는다 — 기존 값을 들고 간다.
+        data: { publish_settings: { multiplayer: { max_players: 4, game_mode: "async" } } },
         order: undefined,
       });
     });

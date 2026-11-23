@@ -53,8 +53,13 @@ export function MultiplayerPanel({ node }: { node: StudioNode }) {
     saveNode.mutate({
       nodeId: node.node_id,
       baseUpdatedAt: node.updated_at,
-      // 서버가 깊은 병합을 하므로 바뀐 항목만 보낸다.
-      data: { publish_settings: { multiplayer: { [key]: value } } },
+      // publish_settings는 통째로 덮인다(서버는 병합하지 않는다) — 나머지 설정을 들고 간다.
+      data: {
+        publish_settings: {
+          ...((node.publish_settings as Record<string, unknown> | undefined) ?? {}),
+          multiplayer: { ...current, [key]: value },
+        },
+      },
     });
 
   const field = (s: Setting) => {

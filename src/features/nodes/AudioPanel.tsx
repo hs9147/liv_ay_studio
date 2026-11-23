@@ -51,15 +51,25 @@ export function AudioPanel({ node, characters = [] }: { node: StudioNode; charac
     saveNode.mutate({
       nodeId: node.node_id,
       baseUpdatedAt: node.updated_at,
-      // 서버가 깊은 병합을 하므로 바뀐 부분만 보낸다. 해제는 null — 발행 매핑이
-      // 빈 값을 "고르지 않음"으로 읽는다.
-      data: { publish_settings: { audio: settings } },
+      // publish_settings는 통째로 덮인다(서버는 병합하지 않는다) — 나머지 설정과
+      // 기존 audio를 들고 간다. 해제는 null — 발행 매핑이 빈 값을 "고르지 않음"으로 읽는다.
+      data: {
+        publish_settings: {
+          ...((node.publish_settings as Record<string, unknown> | undefined) ?? {}),
+          audio: { ...audio, ...settings },
+        },
+      },
     });
 
   const pick = (track: AudioTrack | null) => save({ theme_bgm: track });
 
   const pickForCharacter = (charNodeId: string, emotion: string, url: string) =>
-    save({ character_bgm: { [charNodeId]: { [emotion]: url ? { url } : null } } });
+    save({
+      character_bgm: {
+        ...audio.character_bgm,
+        [charNodeId]: { ...audio.character_bgm?.[charNodeId], [emotion]: url ? { url } : null },
+      },
+    });
 
   return (
     <section className="panel audio-panel">

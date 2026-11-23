@@ -202,7 +202,7 @@
 
 남은 것:
 - 인물의 `export.exclude`를 Studio가 아직 모른다(인물 폴더는 로컬에만 있다). 지금은 작가가 해당 초안을 직접 지운다.
-- 출처를 노드 자체 필드로 옮기려면 backend `_FIELDS`에 추가가 필요하다. 저장도 원자적이지 않다.
+- 출처는 이제 노드마다 `provenance` 필드에 적는다(backend `720e8b5`가 world·character·event·scene에 열고 모양을 검사, 발행물엔 안 실음). 옛 `publish_settings.harvest` 장부는 읽기만 한다. **backend를 먼저 배포해야** 운영 Studio에서 거두기가 된다(배포 전엔 서버가 모르는 필드로 거부한다). 저장은 여전히 원자적이지 않다.
 - contract 엔진: 둘 수가 없는 차례에 `playableMoves`가 남의 수를 내놓는다(stratego-mini 등). Definition에 좌석 범위 필드가 없다.
 - society: 큰 `rate`에서 한 틱보다 짧은 시간대는 건너뛸 수 있다. `calendar`는 저장만 한다.
 - `VITE_SOCIETY_URL`·`SOCIETY_URL`은 비어 있다(society는 이 Mac 로컬에만 열려 있다). 배포 환경에서 쓰려면 공개 주소와 CORS 출처가 필요하다.

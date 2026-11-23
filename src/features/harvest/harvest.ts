@@ -3,11 +3,11 @@
 // 여기는 순수 함수만 둔다. 사건을 읽어 오는 것(society.ts)과 노드를 쓰는 것(화면)은
 // 밖에 있고, 이 모듈은 «무엇을 만들지»만 정한다.
 //
-// **출처(provenance)는 작품(work) 노드의 `publish_settings.harvest`에 적는다.**
-// 서버가 노드 타입별 허용 필드를 거르는데(`_FIELDS`), 출처를 담을 자리가 어느 타입에도
-// 없다 — scene·world에는 사전형 필드조차 없다. 그래서 거둔 노드를 담는 작품 하나에
-// `{ [node_id]: Provenance }` 장부로 모은다. publish_settings는 발행이 `audio`·
-// `multiplayer`·`comic_layout`처럼 **자기 키만** 읽으므로 발행물로 새지 않는다.
+// **출처(provenance)는 거둔 노드마다 제 `provenance` 필드에 적는다**(world·character·
+// event·scene). 서버가 받고 모양을 검사하며, 발행물에는 싣지 않는다.
+// 전에는 서버에 자리가 없어 작품(work) 노드의 `publish_settings.harvest`에
+// `{ [node_id]: Provenance }` 장부로 모았다. 그때 거둔 작품을 위해 장부는 **읽기만** 한다 —
+// 노드에 출처가 없으면 장부를 본다. 새로 적지는 않는다.
 import { StudioNode } from "../nodes/useNodes";
 
 export interface SocietyPlace {
@@ -50,7 +50,7 @@ export interface Provenance {
   harvested_at: string;
   /** 인물만 — society 쪽 이름. 작가가 이름을 고쳐도 다시 거둘 때 같은 인물로 잇는다. */
   member?: string;
-  /** 사건만 — society의 사건 꼬리표를 그대로 싣는다. */
+  /** 사건만 — society의 사건 꼬리표를 그대로 싣는다. 없으면 뺀다(옛 장부에는 null이 있다). */
   touches?: Record<string, number> | null;
   intensity?: number | null;
 }
@@ -79,22 +79,34 @@ export interface Harvested {
   /** society 이름 → node_id */
   characters: Map<string, string>;
   event_ids: Set<number>;
+  /** node_id → 지금 그 노드의 출처. 이미 있는 노드에 사건을 더할 때 합칠 바탕이다. */
+  provenance: Map<string, Provenance>;
 }
 
+/** 옛 장부 — 이 변경 전에 거둔 작품만 가지고 있다. 읽기 전용. */
 export function harvestLedger(work: StudioNode | null | undefined): HarvestLedger {
   const settings = work?.publish_settings as { harvest?: HarvestLedger } | undefined;
   return settings?.harvest ?? {};
 }
 
-/** 이 작품이 이 세계에서 이미 거둔 것. 지워진 노드의 출처는 세지 않는다 — 다시 거둘 수 있다. */
+/**
+ * 이 작품이 이 세계에서 이미 거둔 것 — 작품이 잇는 노드의 출처(없으면 옛 장부)로 센다.
+ * 지워진 노드의 출처는 세지 않는다 — 다시 거둘 수 있다.
+ */
 export function harvestedFrom(
   work: StudioNode | null | undefined, all: StudioNode[], world: string,
 ): Harvested {
   const byId = new Map(all.map((n) => [n.node_id, n]));
-  const out: Harvested = { characters: new Map(), event_ids: new Set() };
-  for (const [nodeId, p] of Object.entries(harvestLedger(work))) {
+  const ledger = harvestLedger(work);
+  const refs = Array.isArray(work?.refs)
+    ? (work.refs as { node_id?: string }[]).map((r) => r.node_id).filter((id): id is string => !!id)
+    : [];
+  const out: Harvested = { characters: new Map(), event_ids: new Set(), provenance: new Map() };
+  for (const nodeId of new Set([...refs, ...Object.keys(ledger)])) {
     const node = byId.get(nodeId);
-    if (!node || p.world !== world) continue;
+    const p = (node?.provenance as Provenance | undefined) ?? ledger[nodeId];
+    if (!node || !p || p.world !== world) continue;
+    out.provenance.set(nodeId, p);
     p.event_ids.forEach((id) => out.event_ids.add(id));
     if (node.type === "world") out.world_node_id = nodeId;
     if (node.type === "character" && p.member) out.characters.set(p.member, nodeId);
@@ -256,59 +268,51 @@ export function resolveData(draft: Draft, ids: Map<string, string>): Record<stri
 }
 
 /**
- * 고른 초벌을 노드로 쓴다. 쓰는 일은 `create`가 하고(화면이 기존 노드 API를 넘긴다),
- * 여기서는 순서·참조 결선·출처 장부만 맡는다.
- * 돌려주는 `refs`는 작품에 새로 이을 노드, `ledger`는 이번에 적을 출처다.
+ * 고른 초벌을 노드로 쓴다. 쓰는 일은 `create`·`update`가 하고(화면이 기존 노드 API를 넘긴다),
+ * 여기서는 순서·참조 결선·출처만 맡는다. 출처는 새 노드에는 만들 때 싣고, 이미 있는
+ * 노드에는 `previous`와 사건 id를 합쳐 **통째로** 보낸다 — 서버는 필드를 덮어쓴다.
+ * 돌려주는 `refs`는 작품에 새로 이을 노드다.
  */
 export async function saveDrafts(
   drafts: Draft[],
   opts: {
     world: string;
     harvestedAt: string;
+    previous?: Map<string, Provenance>;
     create: (type: DraftType, data: Record<string, unknown>) => Promise<{ node_id: string }>;
+    update: (nodeId: string, data: { provenance: Provenance }) => Promise<unknown>;
   },
-): Promise<{ refs: string[]; ledger: HarvestLedger }> {
+): Promise<{ refs: string[] }> {
   const ids = new Map<string, string>();
   const refs: string[] = [];
-  const ledger: HarvestLedger = {};
   const kept = new Set(drafts.flatMap((d) => d.event_ids));
   for (const d of drafts) {
-    let nodeId = d.existing_id;
-    if (!nodeId) {
-      nodeId = (await opts.create(d.type, resolveData(d, ids))).node_id;
-      refs.push(nodeId);
-    }
-    ids.set(d.key, nodeId);
-    ledger[nodeId] = {
+    const provenance: Provenance = {
       source: "society",
       world: opts.world,
       // 세계는 이번에 거둔 것 전부를 덮는다 — 버린 초벌의 사건은 빼고.
       event_ids: d.type === "world" ? [...kept] : d.event_ids,
       harvested_at: opts.harvestedAt,
       ...(d.member ? { member: d.member } : {}),
-      ...(d.type === "event" ? { touches: d.touches ?? null, intensity: d.intensity ?? null } : {}),
+      ...(d.touches ? { touches: d.touches } : {}),
+      ...(typeof d.intensity === "number" ? { intensity: d.intensity } : {}),
     };
+    let nodeId = d.existing_id;
+    if (nodeId) {
+      const prev = opts.previous?.get(nodeId);
+      const event_ids = [...new Set([...(prev?.event_ids ?? []), ...provenance.event_ids])];
+      await opts.update(nodeId, { provenance: { ...provenance, event_ids } });
+    } else {
+      nodeId = (await opts.create(d.type, { ...resolveData(d, ids), provenance })).node_id;
+      refs.push(nodeId);
+    }
+    ids.set(d.key, nodeId);
   }
-  return { refs, ledger };
+  return { refs };
 }
 
-/** 작품에 적을 패치 — 새 노드를 refs 뒤에 잇고, 장부는 같은 노드면 사건 id를 합친다. */
-export function workPatch(
-  work: StudioNode | null, saved: { refs: string[]; ledger: HarvestLedger },
-): Record<string, unknown> {
-  const old = harvestLedger(work);
-  const merged: HarvestLedger = { ...old };
-  for (const [nodeId, p] of Object.entries(saved.ledger)) {
-    const prev = old[nodeId];
-    merged[nodeId] = prev
-      ? { ...p, event_ids: [...new Set([...prev.event_ids, ...p.event_ids])] }
-      : p;
-  }
+/** 작품에 적을 패치 — 새 노드를 refs 뒤에 잇는다. publish_settings는 건드리지 않는다. */
+export function workPatch(work: StudioNode | null, saved: { refs: string[] }): Record<string, unknown> {
   const oldRefs = Array.isArray(work?.refs) ? (work.refs as unknown[]) : [];
-  // publish_settings는 통째로 덮인다 — 다른 설정(audio 등)을 들고 간다.
-  const settings = (work?.publish_settings as Record<string, unknown> | undefined) ?? {};
-  return {
-    refs: [...oldRefs, ...saved.refs.map((node_id) => ({ node_id }))],
-    publish_settings: { ...settings, harvest: merged },
-  };
+  return { refs: [...oldRefs, ...saved.refs.map((node_id) => ({ node_id }))] };
 }

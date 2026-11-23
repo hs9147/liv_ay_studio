@@ -62,11 +62,12 @@ describe("HarvestScreen", () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     const chars = posts.filter((p) => p.type === "character");
-    expect(chars.map((c) => c.data)).toEqual([{ static: { name: "노에(초벌)" } }]);
+    expect(chars.map((c) => c.data.static)).toEqual([{ name: "노에(초벌)" }]);
     const work = posts[posts.length - 1];
     expect(work.type).toBe("work");
-    const ledger = (work.data.publish_settings as { harvest: Record<string, { source: string }> }).harvest;
-    expect(Object.values(ledger).every((p) => p.source === "society")).toBe(true);
+    expect(work.data.publish_settings).toBeUndefined();
+    const nodes = posts.slice(0, -1);
+    expect(nodes.every((p) => (p.data.provenance as { source: string }).source === "society")).toBe(true);
     expect(navigate).toHaveBeenCalledWith(`/works/nd_${posts.length}`);
   });
 });

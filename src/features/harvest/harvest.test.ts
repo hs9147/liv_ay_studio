@@ -6,6 +6,7 @@ import fixture from "./fixtures/main-events.json";
 import {
   Draft,
   HIGH_PRIORITY,
+  Provenance,
   SocietyEvent,
   SocietyWorld,
   buildDrafts,
@@ -18,7 +19,7 @@ import {
 
 const WORLD = fixture.world as SocietyWorld;
 const EVENTS = fixture.events.events as SocietyEvent[];
-const NONE = { characters: new Map<string, string>(), event_ids: new Set<number>() };
+const NONE = { characters: new Map<string, string>(), event_ids: new Set<number>(), provenance: new Map() };
 const ofType = (drafts: Draft[], type: Draft["type"]) => drafts.filter((d) => d.type === type);
 
 describe("splitScenes", () => {
@@ -81,7 +82,7 @@ describe("buildDrafts", () => {
 
   it("reuses already harvested world and characters instead of creating them", () => {
     const out = buildDrafts(WORLD, EVENTS, {
-      world_node_id: "nd_w", characters: new Map([["노에", "nd_noe"]]), event_ids: new Set(),
+      world_node_id: "nd_w", characters: new Map([["노에", "nd_noe"]]), event_ids: new Set(), provenance: new Map(),
     });
     expect(ofType(out, "world")[0].existing_id).toBe("nd_w");
     expect(ofType(out, "character").map((c) => c.existing_id)).toEqual(["nd_noe", undefined]);
@@ -89,28 +90,32 @@ describe("buildDrafts", () => {
 });
 
 describe("re-harvest", () => {
-  it("records provenance, then shows a diff and reuses nodes on the next harvest", async () => {
+  it("writes provenance on each node, then shows a diff and reuses nodes on the next harvest", async () => {
     let n = 0;
-    const created: { type: string; data: Record<string, unknown> }[] = [];
+    const created: StudioNode[] = [];
+    const updates: { nodeId: string; data: { provenance: Provenance } }[] = [];
+    const create = async (type: string, data: Record<string, unknown>) => {
+      const node = { node_id: `nd_${++n}`, type, ...data } as StudioNode;
+      created.push(node);
+      return node;
+    };
+    const update = async (nodeId: string, data: { provenance: Provenance }) => { updates.push({ nodeId, data }); };
     const first = EVENTS.filter((e) => e.id <= 102);
     const saved = await saveDrafts(buildDrafts(WORLD, first, NONE), {
-      world: "main",
-      harvestedAt: "2026-11-25T05:00:00Z",
-      create: async (type, data) => {
-        created.push({ type, data });
-        return { node_id: `nd_${++n}` };
-      },
+      world: "main", harvestedAt: "2026-11-25T05:00:00Z", create, update,
     });
     // 참조가 실제 node_id로 이어졌다.
     const scene = created.find((c) => c.type === "scene")!;
-    expect(scene.data.character_refs).toEqual(["nd_2", "nd_3"]);
-    expect(saved.ledger.nd_4).toMatchObject({
+    expect(scene.character_refs).toEqual(["nd_2", "nd_3"]);
+    expect(created.find((c) => c.node_id === "nd_4")!.provenance).toMatchObject({
       source: "society", world: "main", event_ids: [101], harvested_at: "2026-11-25T05:00:00Z",
     });
+    expect(created.find((c) => c.node_id === "nd_5")!.provenance).toMatchObject({ touches: { 소속: 2 }, intensity: 0.6 });
+    expect(created.find((c) => c.node_id === "nd_2")!.provenance).toMatchObject({ member: "노에" });
 
     const work = { node_id: "nd_work", type: "work", ...workPatch(null, saved) } as unknown as StudioNode;
-    const all = [work, ...saved.refs.map((id, i) => ({ node_id: id, type: created[i].type }) as StudioNode)];
-    const harvested = harvestedFrom(work, all, "main");
+    expect(work.publish_settings).toBeUndefined();   // 장부는 더 쓰지 않는다
+    const harvested = harvestedFrom(work, [work, ...created], "main");
 
     const diff = diffEvents(EVENTS, harvested.event_ids);
     expect(diff.already.map((e) => e.id)).toEqual([101, 102]);
@@ -120,24 +125,43 @@ describe("re-harvest", () => {
     expect(ofType(next, "world")[0].existing_id).toBe("nd_1");
     expect(ofType(next, "character").map((c) => c.existing_id)).toEqual(["nd_2"]);
     expect(next.filter((d) => !d.existing_id).some((d) => d.event_ids.includes(101))).toBe(false);
+
+    // 이미 있는 노드에는 출처를 합쳐 통째로 보낸다 — 서버는 필드를 덮어쓴다.
+    await saveDrafts(next, { world: "main", harvestedAt: "b", previous: harvested.provenance, create, update });
+    const noe = updates.find((u) => u.nodeId === "nd_2")!.data.provenance;
+    expect(noe).toMatchObject({ member: "노에", harvested_at: "b" });
+    expect(noe.event_ids).toEqual(expect.arrayContaining([101, 102, 103, 104]));
+    expect(updates.find((u) => u.nodeId === "nd_1")!.data.provenance.event_ids)
+      .toEqual(expect.arrayContaining([101, 102, 103, 104, 105, 106]));
   });
 
-  it("merges event ids for reused nodes and keeps other publish settings", () => {
+  it("still reads the old publish_settings ledger for works harvested before", () => {
     const work = {
-      node_id: "nd_work", type: "work", refs: [{ node_id: "nd_1" }],
+      node_id: "nd_work", type: "work", refs: [{ node_id: "nd_1" }, { node_id: "nd_2" }, { node_id: "nd_3" }],
       publish_settings: {
         audio: { bgm: "x" },
-        harvest: { nd_1: { source: "society", world: "main", event_ids: [101], harvested_at: "a" } },
+        harvest: {
+          nd_1: { source: "society", world: "main", event_ids: [101, 102], harvested_at: "a" },
+          nd_2: { source: "society", world: "main", event_ids: [101], harvested_at: "a", member: "노에" },
+        },
       },
     } as unknown as StudioNode;
-    const patch = workPatch(work, {
-      refs: ["nd_9"],
-      ledger: { nd_1: { source: "society", world: "main", event_ids: [104], harvested_at: "b" } },
-    });
-    expect(patch.refs).toEqual([{ node_id: "nd_1" }, { node_id: "nd_9" }]);
-    expect(patch.publish_settings).toEqual({
-      audio: { bgm: "x" },
-      harvest: { nd_1: { source: "society", world: "main", event_ids: [101, 104], harvested_at: "b" } },
-    });
+    const all = [
+      work,
+      { node_id: "nd_1", type: "world" },
+      { node_id: "nd_2", type: "character" },
+      // 노드에 적힌 출처가 장부보다 앞선다.
+      { node_id: "nd_3", type: "event", provenance: { source: "society", world: "main", event_ids: [104], harvested_at: "b" } },
+    ] as StudioNode[];
+    const harvested = harvestedFrom(work, all, "main");
+    expect([...harvested.event_ids].sort()).toEqual([101, 102, 104]);
+    expect(harvested.world_node_id).toBe("nd_1");
+    expect(harvested.characters.get("노에")).toBe("nd_2");
+    expect(harvestedFrom(work, all, "other").event_ids.size).toBe(0);
+  });
+
+  it("appends new refs and leaves publish settings alone", () => {
+    const work = { node_id: "nd_work", type: "work", refs: [{ node_id: "nd_1" }], publish_settings: { audio: {} } } as unknown as StudioNode;
+    expect(workPatch(work, { refs: ["nd_9"] })).toEqual({ refs: [{ node_id: "nd_1" }, { node_id: "nd_9" }] });
   });
 });

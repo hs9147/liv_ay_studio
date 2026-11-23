@@ -87,7 +87,12 @@ export function HarvestScreen() {
       const saved = await saveDrafts(kept, {
         world: worldName,
         harvestedAt: new Date().toISOString(),
+        previous: harvested.provenance,
         create: (type, data) => createNode.mutateAsync({ type, data }),
+        update: (nodeId, data) => {
+          const node = (all ?? []).find((n) => n.node_id === nodeId);
+          return saveNode.mutateAsync({ nodeId, baseUpdatedAt: node?.updated_at ?? "", data });
+        },
       });
       const patch = workPatch(target, saved);
       const workId = target

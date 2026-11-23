@@ -185,3 +185,24 @@
 | R-4 | 세계 놀이를 Cosmos에서 돌릴지 Stage에서 돌릴지 | 1차는 Cosmos(텍스트 결과만), 보여 줄 때만 Stage |
 | R-5 | 거둔 노드의 소유자 | 세계를 만든 작가. 다른 작가의 세계에서 거두려면 기존 노드 사용권 규칙(§4 of schema v3)을 따름 |
 | R-6 | `main` 세계 공개 범위 | 비공개. 현실 연결 세계라 공개 회차는 작가가 하나씩 연다 |
+
+---
+
+## 8. 구현 현황 (2026-11-25)
+
+| # | 상태 | 커밋 |
+|---|---|---|
+| 1·2·3, 6(society) | 세계 시계(`set_world_clock`), 공전 창(`link_worlds` orbit·hold), `list_events` + `GET /api/worlds`·`/api/events`, 장소 놀이(`set_place_games`·`record_game`). 배포됨 | society `d02d158`, `0316ee5` |
+| 4·5 | `/harvest` 화면, 출처는 `work.publish_settings.harvest`에 기록, 재거두기 diff | studio `862580b`..`aa35a37`, `d647376`(다른 패널이 출처를 지우던 문제) |
+| 6(contract) | `npm run play` — Definition 한 판 헤드리스 실행, `record_game` 대응표 | contract `ce13d0d` |
+| 7 | persona-play `state.json` `export`(허락 축·제외 범위), 관계 축 대응(R-3) | persona-play `18b7743` |
+| 8 | universe 커뮤니티 → 세계 페이지(궤도 그림, 열림/닫힘 카운트다운) | universe `84fa2ad`, `c43e2c2` |
+
+실서버(main, 사건 114건)로 거두기 매핑을 돌려 world 1 · character 4 · event 71 · scene 6이 나오는 것까지 확인했다.
+
+남은 것:
+- 인물의 `export.exclude`를 Studio가 아직 모른다(인물 폴더는 로컬에만 있다). 지금은 작가가 해당 초안을 직접 지운다.
+- 출처를 노드 자체 필드로 옮기려면 backend `_FIELDS`에 추가가 필요하다. 저장도 원자적이지 않다.
+- contract 엔진: 둘 수가 없는 차례에 `playableMoves`가 남의 수를 내놓는다(stratego-mini 등). Definition에 좌석 범위 필드가 없다.
+- society: 큰 `rate`에서 한 틱보다 짧은 시간대는 건너뛸 수 있다. `calendar`는 저장만 한다.
+- `VITE_SOCIETY_URL`·`SOCIETY_URL`은 비어 있다(society는 이 Mac 로컬에만 열려 있다). 배포 환경에서 쓰려면 공개 주소와 CORS 출처가 필요하다.

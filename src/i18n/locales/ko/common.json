@@ -875,5 +875,34 @@
       "BOOT_TIMEOUT": "Unity 준비 시간이 초과되었습니다.",
       "BOOT_FAILED": "Unity 실행에 실패했습니다."
     }
+  },
+  "harvest": {
+    "nav": "세계에서 거두기",
+    "title": "세계에서 거두기",
+    "description": "society 세계의 공개 사건을 읽어 세계·인물·사건·씬 초벌 노드를 만듭니다. 고르고 고친 뒤 작품에 담으세요. 인물은 이름만 가져옵니다.",
+    "notConfigured": "society 주소(VITE_SOCIETY_URL)를 설정해야 합니다.",
+    "loadFailed": "society에서 세계 목록을 읽지 못했습니다.",
+    "world": "세계",
+    "pickWorld": "세계 선택",
+    "from": "시작",
+    "to": "끝",
+    "places": "장소 (비우면 전체)",
+    "members": "인물",
+    "membersHint": "쉼표로 구분, 비우면 전체",
+    "gap": "씬을 나눌 시간 간격(분)",
+    "target": "담을 작품",
+    "newWork": "새 작품",
+    "read": "사건 읽기",
+    "reading": "읽는 중…",
+    "readFailed": "사건을 읽지 못했습니다.",
+    "diff": "새 사건 {{fresh}}개 · 이미 거둔 사건 {{already}}개",
+    "nothingNew": "새로 거둘 사건이 없습니다.",
+    "existing": "이미 거둔 노드 — 출처만 넓힙니다",
+    "label": "이름",
+    "text": "초벌 본문",
+    "save": "작품에 담기",
+    "saving": "담는 중…",
+    "saveFailed": "저장하지 못했습니다. 일부 노드는 만들어졌을 수 있습니다.",
+    "newWorkTitle": "{{world}}에서 거둔 이야기"
   }
 }

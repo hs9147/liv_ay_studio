@@ -875,5 +875,34 @@
       "BOOT_TIMEOUT": "Unity startup timed out.",
       "BOOT_FAILED": "Unity failed to start."
     }
+  },
+  "harvest": {
+    "nav": "Harvest from world",
+    "title": "Harvest from world",
+    "description": "Read public events from a society world and draft world, character, event and scene nodes. Pick and edit them, then save them into a work. Characters bring only their names.",
+    "notConfigured": "Set the society URL (VITE_SOCIETY_URL).",
+    "loadFailed": "Could not load worlds from society.",
+    "world": "World",
+    "pickWorld": "Choose a world",
+    "from": "From",
+    "to": "To",
+    "places": "Places (empty = all)",
+    "members": "Members",
+    "membersHint": "Comma separated, empty = all",
+    "gap": "Scene split gap (minutes)",
+    "target": "Save into",
+    "newWork": "New work",
+    "read": "Read events",
+    "reading": "Reading…",
+    "readFailed": "Could not read events.",
+    "diff": "{{fresh}} new events · {{already}} already harvested",
+    "nothingNew": "No new events to harvest.",
+    "existing": "Already harvested — provenance is extended",
+    "label": "Name",
+    "text": "Draft text",
+    "save": "Save into work",
+    "saving": "Saving…",
+    "saveFailed": "Could not save. Some nodes may have been created.",
+    "newWorkTitle": "Harvested from {{world}}"
   }
 }

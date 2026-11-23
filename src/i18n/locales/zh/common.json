@@ -875,5 +875,34 @@
       "BOOT_TIMEOUT": "Unity启动超时。",
       "BOOT_FAILED": "Unity启动失败。"
     }
+  },
+  "harvest": {
+    "nav": "从世界收获",
+    "title": "从世界收获",
+    "description": "读取 society 世界的公开事件，生成世界、人物、事件、场景草稿节点。挑选并修改后存入作品。人物只带入名字。",
+    "notConfigured": "需要设置 society 地址(VITE_SOCIETY_URL)。",
+    "loadFailed": "无法从 society 读取世界列表。",
+    "world": "世界",
+    "pickWorld": "选择世界",
+    "from": "开始",
+    "to": "结束",
+    "places": "地点(留空为全部)",
+    "members": "人物",
+    "membersHint": "用逗号分隔，留空为全部",
+    "gap": "划分场景的时间间隔(分钟)",
+    "target": "存入作品",
+    "newWork": "新作品",
+    "read": "读取事件",
+    "reading": "读取中…",
+    "readFailed": "无法读取事件。",
+    "diff": "新事件 {{fresh}} 个 · 已收获 {{already}} 个",
+    "nothingNew": "没有可收获的新事件。",
+    "existing": "已收获的节点 — 仅扩展来源",
+    "label": "名称",
+    "text": "草稿正文",
+    "save": "存入作品",
+    "saving": "保存中…",
+    "saveFailed": "保存失败。部分节点可能已创建。",
+    "newWorkTitle": "从{{world}}收获的故事"
   }
 }

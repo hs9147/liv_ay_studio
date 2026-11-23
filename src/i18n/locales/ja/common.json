@@ -875,5 +875,34 @@
       "BOOT_TIMEOUT": "Unityの準備がタイムアウトしました。",
       "BOOT_FAILED": "Unityの起動に失敗しました。"
     }
+  },
+  "harvest": {
+    "nav": "世界から収穫",
+    "title": "世界から収穫",
+    "description": "society の世界の公開イベントを読み込み、世界・人物・事件・シーンの下書きノードを作ります。選んで直してから作品に入れてください。人物は名前だけを取り込みます。",
+    "notConfigured": "society のアドレス(VITE_SOCIETY_URL)を設定してください。",
+    "loadFailed": "society から世界一覧を読み込めませんでした。",
+    "world": "世界",
+    "pickWorld": "世界を選択",
+    "from": "開始",
+    "to": "終了",
+    "places": "場所(空欄なら全部)",
+    "members": "人物",
+    "membersHint": "カンマ区切り、空欄なら全員",
+    "gap": "シーンを分ける時間間隔(分)",
+    "target": "入れる作品",
+    "newWork": "新しい作品",
+    "read": "イベントを読む",
+    "reading": "読み込み中…",
+    "readFailed": "イベントを読み込めませんでした。",
+    "diff": "新しいイベント {{fresh}}件 · 収穫済み {{already}}件",
+    "nothingNew": "新しく収穫するイベントはありません。",
+    "existing": "収穫済みノード — 出典だけを広げます",
+    "label": "名前",
+    "text": "下書き本文",
+    "save": "作品に入れる",
+    "saving": "保存中…",
+    "saveFailed": "保存できませんでした。一部のノードは作成された可能性があります。",
+    "newWorkTitle": "{{world}}から収穫した物語"
   }
 }

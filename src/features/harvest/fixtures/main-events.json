@@ -1,0 +1,23 @@
+{
+  "world": {
+    "name": "main",
+    "description": "실제 KST 시각과 실제 지명·날씨에 붙어 있는 첫 세계.",
+    "clock": null,
+    "places": [
+      { "name": "여의도공원", "description": "새벽에도 산책하는 사람이 있는 넓은 공원." },
+      { "name": "편의점", "description": "공원 앞 24시간 편의점." }
+    ],
+    "links": []
+  },
+  "events": {
+    "world": "main",
+    "events": [
+      { "id": 101, "at": "2026-11-25T03:00:00+09:00", "world_at": "2026-11-25T03:00:00+09:00", "kind": "act", "actor": "노에", "action": "벤치에 앉아 숨을 골랐다", "target": null, "place": "여의도공원", "touches": { "안정": 1 }, "intensity": 0.2 },
+      { "id": 102, "at": "2026-11-25T03:10:00+09:00", "world_at": "2026-11-25T03:10:00+09:00", "kind": "act", "actor": "하루", "action": "노에에게 따뜻한 캔커피를 건넸다", "target": "노에", "place": "여의도공원", "touches": { "소속": 2 }, "intensity": 0.6 },
+      { "id": 103, "at": "2026-11-25T03:20:00+09:00", "world_at": "2026-11-25T03:20:00+09:00", "kind": "move", "actor": "노에", "action": "편의점으로 갔다", "target": null, "place": "편의점", "touches": null, "intensity": null },
+      { "id": 104, "at": "2026-11-25T03:25:00+09:00", "world_at": "2026-11-25T03:25:00+09:00", "kind": "act", "actor": "노에", "action": "계산대 옆에서 카드를 섞었다", "target": null, "place": "편의점", "touches": { "쾌락": 1 }, "intensity": 0.3 },
+      { "id": 105, "at": "2026-11-25T03:30:00+09:00", "world_at": "2026-11-25T03:30:00+09:00", "kind": "world", "actor": "세계", "action": "dreamland와의 연결 창이 열렸다", "target": null, "place": "", "touches": null, "intensity": null },
+      { "id": 106, "at": "2026-11-25T04:40:00+09:00", "world_at": "2026-11-25T04:40:00+09:00", "kind": "act", "actor": "노에", "action": "편의점 문을 나섰다", "target": null, "place": "편의점", "touches": null, "intensity": 0.1 }
+    ]
+  }
+}

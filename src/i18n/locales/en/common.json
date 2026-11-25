@@ -879,9 +879,9 @@
   "harvest": {
     "nav": "Harvest from world",
     "title": "Harvest from world",
-    "description": "Read public events from a society world and draft world, character, event and scene nodes. Pick and edit them, then save them into a work. Characters bring only their names.",
-    "notConfigured": "Set the society URL (VITE_SOCIETY_URL).",
-    "loadFailed": "Could not load worlds from society.",
+    "description": "Read public events from an orrery world and draft world, character, event and scene nodes. Pick and edit them, then save them into a work. Characters bring only their names.",
+    "notConfigured": "Set the orrery URL (VITE_ORRERY_URL).",
+    "loadFailed": "Could not load worlds from orrery.",
     "world": "World",
     "pickWorld": "Choose a world",
     "from": "From",

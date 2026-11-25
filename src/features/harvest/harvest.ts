@@ -1,6 +1,6 @@
-// 세계에서 거두기 — society의 공개 사건 → Studio 초벌 노드 (첫 세계 초안 v0.1 §4).
+// 세계에서 거두기 — orrery의 공개 사건 → Studio 초벌 노드 (첫 세계 초안 v0.1 §4).
 //
-// 여기는 순수 함수만 둔다. 사건을 읽어 오는 것(society.ts)과 노드를 쓰는 것(화면)은
+// 여기는 순수 함수만 둔다. 사건을 읽어 오는 것(orrery.ts)과 노드를 쓰는 것(화면)은
 // 밖에 있고, 이 모듈은 «무엇을 만들지»만 정한다.
 //
 // **출처(provenance)는 거둔 노드마다 제 `provenance` 필드에 적는다**(world·character·
@@ -10,21 +10,21 @@
 // 노드에 출처가 없으면 장부를 본다. 새로 적지는 않는다.
 import { StudioNode } from "../nodes/useNodes";
 
-export interface SocietyPlace {
+export interface OrreryPlace {
   name: string;
   description: string;
   location?: unknown;
 }
 
-export interface SocietyWorld {
+export interface OrreryWorld {
   name: string;
   description: string;
   clock: unknown | null;
-  places: SocietyPlace[];
+  places: OrreryPlace[];
   links: unknown[];
 }
 
-export interface SocietyEvent {
+export interface OrreryEvent {
   id: number;
   at: string;
   world_at: string;
@@ -43,14 +43,17 @@ export const DEFAULT_GAP_MINUTES = 60;
 /** 연결 창 열림·닫힘 같은 세계 사건 — 크로스오버 회차의 축이라 앞에 선다(§4.1). */
 export const HIGH_PRIORITY = 5;
 
+/** 출처의 엔진 이름. 새로 거두면 "orrery", 이름을 바꾸기 전에 거둔 노드에는 "society"가 남아 있다. */
+export type ProvenanceSource = "orrery" | "society";
+
 export interface Provenance {
-  source: "society";
+  source: ProvenanceSource;
   world: string;
   event_ids: number[];
   harvested_at: string;
-  /** 인물만 — society 쪽 이름. 작가가 이름을 고쳐도 다시 거둘 때 같은 인물로 잇는다. */
+  /** 인물만 — orrery 쪽 이름. 작가가 이름을 고쳐도 다시 거둘 때 같은 인물로 잇는다. */
   member?: string;
-  /** 사건만 — society의 사건 꼬리표를 그대로 싣는다. 없으면 뺀다(옛 장부에는 null이 있다). */
+  /** 사건만 — orrery의 사건 꼬리표를 그대로 싣는다. 없으면 뺀다(옛 장부에는 null이 있다). */
   touches?: Record<string, number> | null;
   intensity?: number | null;
 }
@@ -76,7 +79,7 @@ export interface Draft {
 
 export interface Harvested {
   world_node_id?: string;
-  /** society 이름 → node_id */
+  /** orrery 이름 → node_id */
   characters: Map<string, string>;
   event_ids: Set<number>;
   /** node_id → 지금 그 노드의 출처. 이미 있는 노드에 사건을 더할 때 합칠 바탕이다. */
@@ -115,19 +118,19 @@ export function harvestedFrom(
 }
 
 /** 재거두기 diff — 새 사건과 이미 거둔 사건. */
-export function diffEvents(events: SocietyEvent[], harvested: Set<number>) {
+export function diffEvents(events: OrreryEvent[], harvested: Set<number>) {
   return {
     fresh: events.filter((e) => !harvested.has(e.id)),
     already: events.filter((e) => harvested.has(e.id)),
   };
 }
 
-const byTime = (a: SocietyEvent, b: SocietyEvent) =>
+const byTime = (a: OrreryEvent, b: OrreryEvent) =>
   Date.parse(a.at) - Date.parse(b.at) || a.id - b.id;
 
 export interface SceneSlice {
   place: string;
-  acts: SocietyEvent[];
+  acts: OrreryEvent[];
   /** 이 씬이 덮는 사건 id — 행동과, 이 씬을 연 이동. */
   event_ids: number[];
 }
@@ -137,7 +140,7 @@ export interface SceneSlice {
  * 간격이 `gapMinutes`를 넘으면 끊는다. 간격은 기준 시계(`at`)로 잰다 — `world_at`은
  * 세계 고유 달력일 수 있어 늘 읽히지는 않는다.
  */
-export function splitScenes(events: SocietyEvent[], gapMinutes = DEFAULT_GAP_MINUTES): SceneSlice[] {
+export function splitScenes(events: OrreryEvent[], gapMinutes = DEFAULT_GAP_MINUTES): SceneSlice[] {
   const scenes: SceneSlice[] = [];
   let current: SceneSlice | null = null;
   let moves: number[] = [];
@@ -163,7 +166,7 @@ export function splitScenes(events: SocietyEvent[], gapMinutes = DEFAULT_GAP_MIN
   return scenes;
 }
 
-const line = (e: SocietyEvent) => `${e.actor}${e.target ? ` → ${e.target}` : ""}: ${e.action}`;
+const line = (e: OrreryEvent) => `${e.actor}${e.target ? ` → ${e.target}` : ""}: ${e.action}`;
 
 /**
  * 씬 초벌 본문. 지금은 행동 문장을 순서대로 잇기만 한다.
@@ -172,7 +175,7 @@ const line = (e: SocietyEvent) => `${e.actor}${e.target ? ` → ${e.target}` : "
  * 그 호출이 생기면 이 함수를 대신하면 된다 — 입력(씬의 행동들)과 출력(본문 문자열)이
  * 같으므로 나머지는 바뀌지 않는다.
  */
-export function draftSceneText(acts: SocietyEvent[]): string {
+export function draftSceneText(acts: OrreryEvent[]): string {
   return acts.map(line).join("\n");
 }
 
@@ -184,9 +187,9 @@ const isMember = (name: string | null | undefined): name is string =>
  * `events`는 이미 diff를 거친 새 사건이어야 한다.
  */
 export function buildDrafts(
-  world: SocietyWorld, events: SocietyEvent[], harvested: Harvested, gapMinutes = DEFAULT_GAP_MINUTES,
+  world: OrreryWorld, events: OrreryEvent[], harvested: Harvested, gapMinutes = DEFAULT_GAP_MINUTES,
 ): Draft[] {
-  // society는 private 사건을 내주지 않는다. 그래도 섞여 들어오면 여기서 버린다(§4.3).
+  // orrery는 private 사건을 내주지 않는다. 그래도 섞여 들어오면 여기서 버린다(§4.3).
   const visible = events.filter((e) => !(e as { private?: unknown }).private).sort(byTime);
   const worldKey = `world:${world.name}`;
   const worldDraft: Draft = {
@@ -225,7 +228,7 @@ export function buildDrafts(
     }
   }
 
-  const eventKey = (e: SocietyEvent) => `event:${e.id}`;
+  const eventKey = (e: OrreryEvent) => `event:${e.id}`;
   const eventDrafts: Draft[] = visible
     .filter((e) => e.kind === "act" || e.kind === "world" || e.kind === "link")
     .map((e) => ({
@@ -288,7 +291,7 @@ export async function saveDrafts(
   const kept = new Set(drafts.flatMap((d) => d.event_ids));
   for (const d of drafts) {
     const provenance: Provenance = {
-      source: "society",
+      source: "orrery",
       world: opts.world,
       // 세계는 이번에 거둔 것 전부를 덮는다 — 버린 초벌의 사건은 빼고.
       event_ids: d.type === "world" ? [...kept] : d.event_ids,

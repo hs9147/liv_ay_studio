@@ -879,9 +879,9 @@
   "harvest": {
     "nav": "从世界收获",
     "title": "从世界收获",
-    "description": "读取 society 世界的公开事件，生成世界、人物、事件、场景草稿节点。挑选并修改后存入作品。人物只带入名字。",
-    "notConfigured": "需要设置 society 地址(VITE_SOCIETY_URL)。",
-    "loadFailed": "无法从 society 读取世界列表。",
+    "description": "读取 orrery 世界的公开事件，生成世界、人物、事件、场景草稿节点。挑选并修改后存入作品。人物只带入名字。",
+    "notConfigured": "需要设置 orrery 地址(VITE_ORRERY_URL)。",
+    "loadFailed": "无法从 orrery 读取世界列表。",
     "world": "世界",
     "pickWorld": "选择世界",
     "from": "开始",

@@ -879,9 +879,9 @@
   "harvest": {
     "nav": "세계에서 거두기",
     "title": "세계에서 거두기",
-    "description": "society 세계의 공개 사건을 읽어 세계·인물·사건·씬 초벌 노드를 만듭니다. 고르고 고친 뒤 작품에 담으세요. 인물은 이름만 가져옵니다.",
-    "notConfigured": "society 주소(VITE_SOCIETY_URL)를 설정해야 합니다.",
-    "loadFailed": "society에서 세계 목록을 읽지 못했습니다.",
+    "description": "orrery 세계의 공개 사건을 읽어 세계·인물·사건·씬 초벌 노드를 만듭니다. 고르고 고친 뒤 작품에 담으세요. 인물은 이름만 가져옵니다.",
+    "notConfigured": "orrery 주소(VITE_ORRERY_URL)를 설정해야 합니다.",
+    "loadFailed": "orrery에서 세계 목록을 읽지 못했습니다.",
     "world": "세계",
     "pickWorld": "세계 선택",
     "from": "시작",

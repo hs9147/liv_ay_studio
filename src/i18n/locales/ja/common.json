@@ -879,9 +879,9 @@
   "harvest": {
     "nav": "世界から収穫",
     "title": "世界から収穫",
-    "description": "society の世界の公開イベントを読み込み、世界・人物・事件・シーンの下書きノードを作ります。選んで直してから作品に入れてください。人物は名前だけを取り込みます。",
-    "notConfigured": "society のアドレス(VITE_SOCIETY_URL)を設定してください。",
-    "loadFailed": "society から世界一覧を読み込めませんでした。",
+    "description": "orrery の世界の公開イベントを読み込み、世界・人物・事件・シーンの下書きノードを作ります。選んで直してから作品に入れてください。人物は名前だけを取り込みます。",
+    "notConfigured": "orrery のアドレス(VITE_ORRERY_URL)を設定してください。",
+    "loadFailed": "orrery から世界一覧を読み込めませんでした。",
     "world": "世界",
     "pickWorld": "世界を選択",
     "from": "開始",

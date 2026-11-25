@@ -7,8 +7,8 @@ import {
   Draft,
   HIGH_PRIORITY,
   Provenance,
-  SocietyEvent,
-  SocietyWorld,
+  OrreryEvent,
+  OrreryWorld,
   buildDrafts,
   diffEvents,
   harvestedFrom,
@@ -17,8 +17,8 @@ import {
   workPatch,
 } from "./harvest";
 
-const WORLD = fixture.world as SocietyWorld;
-const EVENTS = fixture.events.events as SocietyEvent[];
+const WORLD = fixture.world as OrreryWorld;
+const EVENTS = fixture.events.events as OrreryEvent[];
 const NONE = { characters: new Map<string, string>(), event_ids: new Set<number>(), provenance: new Map() };
 const ofType = (drafts: Draft[], type: Draft["type"]) => drafts.filter((d) => d.type === type);
 
@@ -74,7 +74,7 @@ describe("buildDrafts", () => {
   });
 
   it("drops anything marked private even if it slips in", () => {
-    const leaked = { ...EVENTS[1], id: 999, private: true } as SocietyEvent;
+    const leaked = { ...EVENTS[1], id: 999, private: true } as OrreryEvent;
     const out = buildDrafts(WORLD, [EVENTS[0], leaked], NONE);
     expect(out.some((d) => d.event_ids.includes(999))).toBe(false);
     expect(ofType(out, "character").map((c) => c.member)).toEqual(["노에"]);
@@ -108,7 +108,7 @@ describe("re-harvest", () => {
     const scene = created.find((c) => c.type === "scene")!;
     expect(scene.character_refs).toEqual(["nd_2", "nd_3"]);
     expect(created.find((c) => c.node_id === "nd_4")!.provenance).toMatchObject({
-      source: "society", world: "main", event_ids: [101], harvested_at: "2026-11-25T05:00:00Z",
+      source: "orrery", world: "main", event_ids: [101], harvested_at: "2026-11-25T05:00:00Z",
     });
     expect(created.find((c) => c.node_id === "nd_5")!.provenance).toMatchObject({ touches: { 소속: 2 }, intensity: 0.6 });
     expect(created.find((c) => c.node_id === "nd_2")!.provenance).toMatchObject({ member: "노에" });

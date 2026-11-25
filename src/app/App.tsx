@@ -5,7 +5,7 @@ import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProGateScreen } from "../features/auth/ProGateScreen";
 import { logout, useAuth } from "../features/auth/useAuth";
-import { societyConfigured } from "../features/harvest/society";
+import { orreryConfigured } from "../features/harvest/orrery";
 import { NodeListScreen } from "../features/nodes/NodeListScreen";
 import { useNodes } from "../features/nodes/useNodes";
 import { ApiError } from "../shared/api/client";
@@ -137,8 +137,8 @@ function StudioApp() {
         <nav>
           {/* 순서는 저작 흐름이다: 설정(관계도) → 매체별 산출물 → 발행 후 관리.
               커뮤니티는 이미 낸 것을 돌보는 자리라 끝에 선다. */}
-          {/* 세계에서 거두기는 원천의 출발점이라 맨 앞. society 주소가 없는 배포본에는 서지 않는다. */}
-          {societyConfigured && <NavLink to="/harvest">{t("harvest.nav")}</NavLink>}
+          {/* 세계에서 거두기는 원천의 출발점이라 맨 앞. orrery 주소가 없는 배포본에는 서지 않는다. */}
+          {orreryConfigured && <NavLink to="/harvest">{t("harvest.nav")}</NavLink>}
           <NavLink to="/works" data-section="works">{t("works.title")}</NavLink>
           <NavLink to="/relations" data-section="graph">{t("graph.title")}</NavLink>
           <NavLink to="/books" data-section="books">{t("books.title")}</NavLink>

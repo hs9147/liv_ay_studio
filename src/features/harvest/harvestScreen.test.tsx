@@ -9,10 +9,10 @@ vi.mock("../../shared/api/client", async (importOriginal) => {
   const mod = await importOriginal<typeof import("../../shared/api/client")>();
   return { ...mod, api: vi.fn() };
 });
-vi.mock("./society", async () => {
+vi.mock("./orrery", async () => {
   const fx = (await import("./fixtures/main-events.json")).default;
   return {
-    societyConfigured: true,
+    orreryConfigured: true,
     fetchWorlds: vi.fn(async () => [fx.world]),
     fetchEvents: vi.fn(async () => fx.events.events),
   };
@@ -67,7 +67,7 @@ describe("HarvestScreen", () => {
     expect(work.type).toBe("work");
     expect(work.data.publish_settings).toBeUndefined();
     const nodes = posts.slice(0, -1);
-    expect(nodes.every((p) => (p.data.provenance as { source: string }).source === "society")).toBe(true);
+    expect(nodes.every((p) => (p.data.provenance as { source: string }).source === "orrery")).toBe(true);
     expect(navigate).toHaveBeenCalledWith(`/works/nd_${posts.length}`);
   });
 });

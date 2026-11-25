@@ -1,4 +1,4 @@
-// 세계에서 거두기 — 세계·시간 범위·장소·인물을 골라 society 공개 사건을 읽고,
+// 세계에서 거두기 — 세계·시간 범위·장소·인물을 골라 orrery 공개 사건을 읽고,
 // 초벌 노드를 고르고 고쳐서 작품에 담는다 (첫 세계 초안 v0.1 §4.2).
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -9,14 +9,14 @@ import { nodeLabel, useCreateNode, useNodes, useSaveNode } from "../nodes/useNod
 import {
   DEFAULT_GAP_MINUTES,
   Draft,
-  SocietyEvent,
+  OrreryEvent,
   buildDrafts,
   diffEvents,
   harvestedFrom,
   saveDrafts,
   workPatch,
 } from "./harvest";
-import { fetchEvents, fetchWorlds, societyConfigured } from "./society";
+import { fetchEvents, fetchWorlds, orreryConfigured } from "./orrery";
 
 /** 초벌마다 작가가 고친 것 — 버림과 덮어쓴 필드. */
 type Edits = Record<string, { drop?: boolean; data?: Record<string, unknown> }>;
@@ -39,7 +39,7 @@ const toIso = (local: string) => (local ? new Date(local).toISOString() : "");
 export function HarvestScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const worlds = useQuery({ queryKey: ["society-worlds"], queryFn: fetchWorlds, retry: false, enabled: societyConfigured });
+  const worlds = useQuery({ queryKey: ["orrery-worlds"], queryFn: fetchWorlds, retry: false, enabled: orreryConfigured });
   const { data: all } = useNodes();
   const createNode = useCreateNode();
   const saveNode = useSaveNode();
@@ -51,7 +51,7 @@ export function HarvestScreen() {
   const [members, setMembers] = useState("");
   const [gap, setGap] = useState(DEFAULT_GAP_MINUTES);
   const [targetId, setTargetId] = useState("");
-  const [events, setEvents] = useState<SocietyEvent[] | null>(null);
+  const [events, setEvents] = useState<OrreryEvent[] | null>(null);
   const [edits, setEdits] = useState<Edits>({});
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -108,7 +108,7 @@ export function HarvestScreen() {
     }
   };
 
-  if (!societyConfigured) return <p role="alert">{t("harvest.notConfigured")}</p>;
+  if (!orreryConfigured) return <p role="alert">{t("harvest.notConfigured")}</p>;
 
   return (
     <section className="panel harvest-screen">

@@ -6,13 +6,14 @@ import { api, ApiError } from "../../shared/api/client";
 import i18n from "../../i18n";
 import { VnPlaytestPanel } from "./VnPlaytestPanel";
 
-const scene = { situation: "First", choices: [{ id: 2, text: "Go forward" }], coin_balance: 100 };
+const result = (narration: string) => ({ session_id: "session", scene: { narration, dialogue: [], choices: ["Stay", "Go forward", "Run"] } });
+const scene = result("First");
 describe("VN shared engine test", () => {
   beforeEach(async () => { vi.mocked(api).mockReset(); await i18n.changeLanguage("ko"); });
   it("runs a draft, submits choices and custom actions, then deletes the session", async () => {
-    vi.mocked(api).mockResolvedValueOnce({ session_id: "session", first_scene: scene })
-      .mockResolvedValueOnce({ ...scene, situation: "Second" })
-      .mockResolvedValueOnce({ ...scene, situation: "Third" }).mockResolvedValue({});
+    vi.mocked(api).mockResolvedValueOnce(scene)
+      .mockResolvedValueOnce(result("Second"))
+      .mockResolvedValueOnce(result("Third")).mockResolvedValue({});
     render(<VnPlaytestPanel workId="work" />);
     expect(api).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText(i18n.t("playtest.start")));
@@ -20,7 +21,7 @@ describe("VN shared engine test", () => {
     expect(api).toHaveBeenCalledWith("/api/v1/studio/vn-preview/works/work/start", { method: "POST" });
     fireEvent.click(screen.getByText("Go forward"));
     await screen.findByText("Second");
-    expect(api).toHaveBeenLastCalledWith("/api/v1/studio/vn-preview/sessions/session/next", { method: "POST", body: '{"choice_id":2}' });
+    expect(api).toHaveBeenLastCalledWith("/api/v1/studio/vn-preview/sessions/session/next", { method: "POST", body: '{"choice_id":1}' });
     fireEvent.change(screen.getByLabelText(i18n.t("playtest.custom")), { target: { value: "Look around" } });
     fireEvent.click(screen.getByText(i18n.t("playtest.send")));
     await screen.findByText("Third");
@@ -30,7 +31,7 @@ describe("VN shared engine test", () => {
     expect(api).toHaveBeenLastCalledWith("/api/v1/studio/vn-preview/sessions/session", { method: "DELETE" });
   });
   it("shows credit rejection without advancing the current scene", async () => {
-    vi.mocked(api).mockResolvedValueOnce({ session_id: "session", first_scene: scene })
+    vi.mocked(api).mockResolvedValueOnce(scene)
       .mockRejectedValueOnce(new ApiError("INSUFFICIENT_COIN_BALANCE", 402)).mockResolvedValue({});
     render(<VnPlaytestPanel workId="work" />);
     fireEvent.click(screen.getByText(i18n.t("playtest.start"))); await screen.findByText("First");
@@ -43,12 +44,12 @@ describe("VN shared engine test", () => {
     vi.mocked(api).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; })).mockResolvedValue({});
     const { unmount } = render(<VnPlaytestPanel workId="work" />);
     fireEvent.click(screen.getByText(i18n.t("playtest.start"))); unmount();
-    await act(async () => { finish({ session_id: "late", first_scene: scene }); });
+    await act(async () => { finish({ ...scene, session_id: "late" }); });
     expect(api).toHaveBeenLastCalledWith("/api/v1/studio/vn-preview/sessions/late", { method: "DELETE" });
   });
   it("waits for an in-flight action before deleting on unmount", async () => {
     let finish!: (value: unknown) => void;
-    vi.mocked(api).mockResolvedValueOnce({ session_id: "session", first_scene: scene })
+    vi.mocked(api).mockResolvedValueOnce(scene)
       .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; })).mockResolvedValue({});
     const { unmount } = render(<VnPlaytestPanel workId="work" />);
     fireEvent.click(screen.getByText(i18n.t("playtest.start"))); await screen.findByText("First");

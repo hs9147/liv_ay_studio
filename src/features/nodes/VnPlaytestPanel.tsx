@@ -2,21 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../../shared/api/client";
 
+// 미리보기는 앱과 같은 플레이 엔진의 결과를 그대로 돌려준다(start·next 같은 모양).
 interface Scene {
-  situation?: string;
-  outcome_description?: string;
-  background_image_url?: string;
-  dialogue?: { character_id: string; speech?: string; action?: string }[];
-  characters_on_scene?: { character_id: string; image_url?: string; current_state?: Record<string, unknown> }[];
-  choices?: { id: number; text: string; is_custom?: boolean }[];
-  coin_balance?: number;
-  coin_costs?: Record<string, number>;
+  narration?: string;
+  dialogue?: { speaker: string; text: string; emotion?: string }[];
+  choices?: string[];
 }
-interface Started { session_id: string; first_scene: Scene }
+interface PlayResult {
+  session_id: string;
+  scene: Scene;
+  present?: { character_id: string; name: string; image_url?: string | null; [state: string]: unknown }[];
+  facts?: string[];
+}
 
 export function VnPlaytestPanel({ workId }: { workId: string }) {
   const { t } = useTranslation();
-  const [scene, setScene] = useState<Scene | null>(null);
+  const [scene, setScene] = useState<PlayResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [custom, setCustom] = useState("");
@@ -41,12 +42,12 @@ export function VnPlaytestPanel({ workId }: { workId: string }) {
     setBusy(true); setError(null);
     try {
       if (!session.current) {
-        const result = await api<Started>(`/api/v1/studio/vn-preview/works/${workId}/start`, { method: "POST" });
+        const result = await api<PlayResult>(`/api/v1/studio/vn-preview/works/${workId}/start`, { method: "POST" });
         if (!mounted.current) { await close(result.session_id); return; }
         session.current = result.session_id;
-        setScene(result.first_scene);
+        setScene(result);
       } else {
-        const result = await api<Scene>(`/api/v1/studio/vn-preview/sessions/${session.current}/next`, {
+        const result = await api<PlayResult>(`/api/v1/studio/vn-preview/sessions/${session.current}/next`, {
           method: "POST", body: JSON.stringify(choice ?? {}),
         });
         if (mounted.current) { setScene(result); setCustom(""); }
@@ -84,23 +85,18 @@ export function VnPlaytestPanel({ workId }: { workId: string }) {
       {busy && <p role="status">{t("playtest.running")}</p>}
       {error && <p role="alert">{t("playtest.failed", { code: error })}</p>}
       {scene && <>
-        {scene.background_image_url && <img src={scene.background_image_url} alt={t("preview.backgroundLabel")} />}
-        <p>{scene.outcome_description}</p><p>{scene.situation}</p>
-        {scene.characters_on_scene?.map((c) => <div key={c.character_id}>
-          {c.image_url && <img src={c.image_url} alt={c.character_id} />}
-          <details><summary>{c.character_id}</summary><pre>{JSON.stringify(c.current_state, null, 2)}</pre></details>
+        <p>{scene.scene.narration}</p>
+        {scene.present?.map(({ character_id, name, image_url, ...state }) => <div key={character_id}>
+          {image_url && <img src={image_url} alt={name} />}
+          <details><summary>{name}</summary><pre>{JSON.stringify(state, null, 2)}</pre></details>
         </div>)}
-        {scene.dialogue?.map((line, i) => <p key={i}><strong>{line.character_id}</strong>{" "}{line.speech}{" "}{line.action}</p>)}
-        {scene.coin_balance != null && <p>{t("playtest.balance", { count: scene.coin_balance })}</p>}
-        {scene.coin_costs && <dl>{Object.entries(scene.coin_costs).map(([kind, cost]) =>
-          <div key={kind}><dt>{t(`playtest.cost.${kind}`, { defaultValue: kind })}</dt><dd>{cost}</dd></div>)}</dl>}
-        {scene.choices?.filter((c) => !c.is_custom).map((c) => <button key={c.id} type="button" disabled={busy}
-          onClick={() => void run({ choice_id: c.id })}>{c.text}</button>)}
+        {scene.scene.dialogue?.map((line, i) => <p key={i}><strong>{line.speaker}</strong>{" "}{line.text}</p>)}
+        {scene.scene.choices?.map((text, i) => <button key={i} type="button" disabled={busy}
+          onClick={() => void run({ choice_id: i })}>{text}</button>)}
         <form onSubmit={(e) => { e.preventDefault(); if (custom.trim()) void run({ custom_text: custom.trim() }); }}>
           <label>{t("playtest.custom")}<input maxLength={200} value={custom} onChange={(e) => setCustom(e.target.value)} disabled={busy} /></label>
           <button type="submit" disabled={busy || !custom.trim()}>{t("playtest.send")}</button>
         </form>
-        <button type="button" disabled={busy} onClick={() => void run({})}>{t("playtest.reload")}</button>
         <button type="button" disabled={busy} onClick={() => void stop()}>{t("playtest.stop")}</button>
       </>}
     </section>
